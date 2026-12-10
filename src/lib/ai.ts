@@ -244,7 +244,7 @@ function cvWordCount(cv: Record<string, unknown>): number {
     total += countWords(exp?.description) + countWords(exp?.company) + countWords(exp?.role);
   }
   for (const edu of (cv.education as Array<Record<string, unknown>>) || []) {
-    total += countWords(edu?.institution) + countWords(edu?.degree);
+    total += countWords(edu?.institution || edu?.school) + countWords(edu?.degree);
   }
   return total;
 }

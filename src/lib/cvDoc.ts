@@ -27,7 +27,8 @@ export interface CvDoc {
   certifications: string;
 }
 
-const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+// Niente trim: l'editor passa di qui a ogni tasto e mangerebbe gli spazi.
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const list = (v: unknown): Record<string, unknown>[] =>
   Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : [];
 
@@ -55,6 +56,25 @@ export function toCvDoc(row: Record<string, unknown> | null | undefined): CvDoc 
   };
 }
 
+/** Unici campi del CV che l'utente puo' scrivere via API (niente score, userId, ...). */
+export const EDITABLE_CV_FIELDS = [
+  "template",
+  "personalInfo",
+  "summary",
+  "experience",
+  "education",
+  "skills",
+  "languages",
+  "certifications",
+] as const;
+
+export function pickEditable(input: unknown): Record<string, unknown> {
+  const src = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const key of EDITABLE_CV_FIELDS) if (src[key] !== undefined) out[key] = src[key];
+  return out;
+}
+
 /** Elenco da testo libero: una voce per riga o separata da virgola. */
 export function splitItems(text: string): string[] {
   return text
@@ -65,6 +85,6 @@ export function splitItems(text: string): string[] {
 
 /** Nome file sicuro per download: "CV-Mario-Rossi". */
 export function cvFileName(doc: CvDoc): string {
-  const base = doc.personalInfo.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const base = doc.personalInfo.name.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `CV-${base || "Curriculum"}`;
 }

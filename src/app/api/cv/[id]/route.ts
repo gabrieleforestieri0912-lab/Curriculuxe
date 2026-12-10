@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
 import { getRequestUser } from "@/lib/apiAuth";
+import { pickEditable } from "@/lib/cvDoc";
 
 export async function GET(
   request: NextRequest,
@@ -76,11 +77,11 @@ export async function PUT(
       );
     }
 
-    const updates = await request.json() as Record<string, unknown>;
-
-    // Impedisce di cambiare il proprietario del CV tramite payload.
-    delete updates.userId;
-    delete updates.id;
+    // Solo campi di contenuto: prima si potevano scrivere score, userId, ecc.
+    const updates = pickEditable(await request.json());
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
+    }
 
     const { error } = await supabase
       .from("cvs")
