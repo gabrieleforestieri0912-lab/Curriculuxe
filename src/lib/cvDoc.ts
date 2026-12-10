@@ -33,8 +33,24 @@ export interface CvDocCustomSection {
 export const BUILTIN_SECTIONS = ["summary", "experience", "education", "skills", "languages", "certifications"] as const;
 export const SIDEBAR_SECTIONS = new Set<string>(["skills", "languages", "certifications"]);
 
+/** Lingue del CV: titoli delle sezioni stampati nella lingua del contenuto. */
+export const CV_LANGUAGES: Record<string, { label: string; titles: Record<(typeof BUILTIN_SECTIONS)[number] | "other", string> }> = {
+  it: { label: "Italiano", titles: { summary: "Profilo professionale", experience: "Esperienza lavorativa", education: "Istruzione", skills: "Competenze", languages: "Lingue", certifications: "Certificazioni", other: "Altro" } },
+  en: { label: "English", titles: { summary: "Professional summary", experience: "Work experience", education: "Education", skills: "Skills", languages: "Languages", certifications: "Certifications", other: "Other" } },
+  es: { label: "Español", titles: { summary: "Perfil profesional", experience: "Experiencia laboral", education: "Formación", skills: "Competencias", languages: "Idiomas", certifications: "Certificaciones", other: "Otros" } },
+  fr: { label: "Français", titles: { summary: "Profil professionnel", experience: "Expérience professionnelle", education: "Formation", skills: "Compétences", languages: "Langues", certifications: "Certifications", other: "Autre" } },
+  de: { label: "Deutsch", titles: { summary: "Profil", experience: "Berufserfahrung", education: "Ausbildung", skills: "Kenntnisse", languages: "Sprachen", certifications: "Zertifikate", other: "Sonstiges" } },
+  pt: { label: "Português", titles: { summary: "Perfil profissional", experience: "Experiência profissional", education: "Formação", skills: "Competências", languages: "Idiomas", certifications: "Certificações", other: "Outros" } },
+};
+
+/** Titolo stampato di una sezione standard nella lingua del CV. */
+export const sectionTitle = (doc: Pick<CvDoc, "language">, id: keyof (typeof CV_LANGUAGES)["it"]["titles"]) =>
+  (CV_LANGUAGES[doc.language] || CV_LANGUAGES.it).titles[id];
+
 export interface CvDoc {
   template: string;
+  /** Codice di CV_LANGUAGES; decide i titoli delle sezioni e il lang per il correttore. */
+  language: string;
   personalInfo: { name: string; email: string; phone: string; city: string; photo: string; showPhoto: boolean };
   summary: string;
   experience: CvDocExperience[];
@@ -67,6 +83,7 @@ export function toCvDoc(row: Record<string, unknown> | null | undefined): CvDoc 
   const pi = (r.personalInfo && typeof r.personalInfo === "object" ? r.personalInfo : {}) as Record<string, unknown>;
   return {
     template: str(r.template) || "moderno",
+    language: CV_LANGUAGES[str(r.language)] ? str(r.language) : "it",
     personalInfo: {
       name: str(pi.name),
       email: str(pi.email),
@@ -132,6 +149,7 @@ export const showsPhoto = (doc: CvDoc) => !!doc.personalInfo.photo && doc.person
 /** Unici campi del CV che l'utente puo' scrivere via API (niente score, userId, ...). */
 export const EDITABLE_CV_FIELDS = [
   "template",
+  "language",
   "personalInfo",
   "summary",
   "experience",

@@ -10,6 +10,7 @@ import CvEditor from "@/components/CvEditor";
 import CvHistoryPanel from "@/components/CvHistoryPanel";
 import CvSharePanel from "@/components/CvSharePanel";
 import { useCvAutosave, type SaveStatus } from "@/components/useCvAutosave";
+import CvTranslateButton from "@/components/CvTranslateButton";
 import { toCvDoc } from "@/lib/cvDoc";
 
 const STATUS_LABEL: Record<SaveStatus, string> = {
@@ -290,6 +291,12 @@ export default function CVPage() {
                       >
                         Scarica DOCX
                       </button>
+                      {/* La copia parte dal CV salvato: aspetta che le modifiche in corso siano scritte. */}
+                      <CvTranslateButton
+                        cvId={String(params.id)}
+                        language={doc.language}
+                        disabled={editor.status === "pending" || editor.status === "saving"}
+                      />
                     </div>
                   </div>
 

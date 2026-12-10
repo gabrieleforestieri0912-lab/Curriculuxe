@@ -12,3 +12,6 @@ ALTER TABLE cvs ADD COLUMN IF NOT EXISTS "sectionOrder" JSONB;
 ALTER TABLE cvs ADD COLUMN IF NOT EXISTS "isPublic" BOOLEAN DEFAULT false;
 ALTER TABLE cvs ADD COLUMN IF NOT EXISTS "publicSlug" TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_cvs_public_slug ON cvs("publicSlug");
+
+-- Lingua del CV (titoli delle sezioni, traduzione AI).
+ALTER TABLE cvs ADD COLUMN IF NOT EXISTS language TEXT DEFAULT 'it';

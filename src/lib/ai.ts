@@ -333,6 +333,32 @@ ${text.slice(0, 15000)}`;
   }
 }
 
+/** Traduce i testi del CV (stessa struttura JSON in ingresso e in uscita). null se l'AI fallisce. */
+export async function translateCVWithAI(content: Record<string, unknown>, targetLanguage: string): Promise<Record<string, unknown> | null> {
+  const prompt = `Traduci in ${targetLanguage} questo curriculum in formato JSON.
+
+REGOLE:
+- Traduci solo i VALORI testuali, mai le chiavi. Stessa struttura e stesso numero di voci in ogni lista.
+- Traduzione professionale e naturale, come la scriverebbe un recruiter madrelingua: niente calchi.
+- NON tradurre nomi propri: persone, aziende, universita', prodotti, tecnologie. Lascia invariati email e "id".
+- Nei periodi traduci solo le parole (es. "Oggi" -> "Present"), non le date.
+- Non aggiungere, togliere o abbellire contenuti.
+
+RISPONDI SOLO CON IL JSON.
+
+${JSON.stringify(content)}`;
+
+  try {
+    const raw = await callAI(prompt, { maxTokens: 6000, temperature: 0.2 });
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (error) {
+    console.error("Error translating CV with AI:", error);
+    return null;
+  }
+}
+
 export async function generateCoverLetterWithAI({
   cv,
   jobDescription,

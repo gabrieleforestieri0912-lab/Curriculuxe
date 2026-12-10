@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { getTemplateById } from "@/lib/templates/cvTemplates";
-import { SIDEBAR_SECTIONS, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
+import { SIDEBAR_SECTIONS, sectionTitle, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
 
 /**
  * Il CV impaginato con il template scelto. Unico componente usato per
@@ -59,21 +59,21 @@ export default function CvDocument({ doc, id }: { doc: CvDoc; id?: string }) {
   const render = (id: string): ReactNode => {
     switch (id) {
       case "summary":
-        return doc.summary && section("Profilo professionale", <p style={{ margin: 0, whiteSpace: "pre-line" }}>{doc.summary}</p>);
+        return doc.summary && section(sectionTitle(doc, "summary"), <p style={{ margin: 0, whiteSpace: "pre-line" }}>{doc.summary}</p>);
       case "experience":
-        return doc.experience.length > 0 && section("Esperienza lavorativa", doc.experience.map((e, i) => entryRow(i, e.role, e.period, e.company, e.description)));
+        return doc.experience.length > 0 && section(sectionTitle(doc, "experience"), doc.experience.map((e, i) => entryRow(i, e.role, e.period, e.company, e.description)));
       case "education":
-        return doc.education.length > 0 && section("Istruzione", doc.education.map((e, i) => entryRow(i, e.degree, e.year, e.school)));
+        return doc.education.length > 0 && section(sectionTitle(doc, "education"), doc.education.map((e, i) => entryRow(i, e.degree, e.year, e.school)));
       case "skills":
-        return doc.skills && section("Competenze", items(doc.skills));
+        return doc.skills && section(sectionTitle(doc, "skills"), items(doc.skills));
       case "languages":
-        return doc.languages && section("Lingue", items(doc.languages));
+        return doc.languages && section(sectionTitle(doc, "languages"), items(doc.languages));
       case "certifications":
-        return doc.certifications && section("Certificazioni", items(doc.certifications));
+        return doc.certifications && section(sectionTitle(doc, "certifications"), items(doc.certifications));
       default: {
         const custom = doc.customSections.find((c) => `custom:${c.id}` === id);
         if (!custom || (!custom.title && custom.entries.length === 0)) return null;
-        return section(custom.title || "Altro", custom.entries.map((e, i) => entryRow(i, e.title, e.period, e.subtitle, e.description)));
+        return section(custom.title || sectionTitle(doc, "other"), custom.entries.map((e, i) => entryRow(i, e.title, e.period, e.subtitle, e.description)));
       }
     }
   };
@@ -85,6 +85,7 @@ export default function CvDocument({ doc, id }: { doc: CvDoc; id?: string }) {
   return (
     <article
       id={id}
+      lang={doc.language}
       className="cv-document"
       style={{
         background: t.bgColor,

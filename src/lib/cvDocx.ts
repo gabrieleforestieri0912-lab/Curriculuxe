@@ -1,6 +1,6 @@
 import { BorderStyle, Document, ImageRun, Packer, Paragraph, TabStopType, TextRun } from "docx";
 import { getTemplateById } from "@/lib/templates/cvTemplates";
-import { cvFileName, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
+import { cvFileName, sectionTitle, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
 
 // A4 con margini di 2 cm: larghezza utile in twip per il tab a destra delle date.
 const RIGHT_TAB = 11906 - 2 * 1134;
@@ -54,20 +54,20 @@ export function buildCvDocx(doc: CvDoc): Document {
 
   // Stesso ordine scelto nell'editor (in DOCX sempre a colonna singola).
   for (const id of doc.sectionOrder) {
-    if (id === "summary" && doc.summary) children.push(heading("Profilo professionale"), ...lines(doc.summary));
+    if (id === "summary" && doc.summary) children.push(heading(sectionTitle(doc, "summary")), ...lines(doc.summary));
     else if (id === "experience" && doc.experience.length) {
-      children.push(heading("Esperienza lavorativa"));
+      children.push(heading(sectionTitle(doc, "experience")));
       doc.experience.forEach((e) => entry(e.role, e.period, e.company, e.description));
     } else if (id === "education" && doc.education.length) {
-      children.push(heading("Istruzione"));
+      children.push(heading(sectionTitle(doc, "education")));
       doc.education.forEach((e) => entry(e.degree, e.year, e.school, ""));
-    } else if (id === "skills" && doc.skills) children.push(heading("Competenze"), ...bullets(doc.skills));
-    else if (id === "languages" && doc.languages) children.push(heading("Lingue"), ...bullets(doc.languages));
-    else if (id === "certifications" && doc.certifications) children.push(heading("Certificazioni"), ...bullets(doc.certifications));
+    } else if (id === "skills" && doc.skills) children.push(heading(sectionTitle(doc, "skills")), ...bullets(doc.skills));
+    else if (id === "languages" && doc.languages) children.push(heading(sectionTitle(doc, "languages")), ...bullets(doc.languages));
+    else if (id === "certifications" && doc.certifications) children.push(heading(sectionTitle(doc, "certifications")), ...bullets(doc.certifications));
     else {
       const custom = doc.customSections.find((c) => `custom:${c.id}` === id);
       if (custom && (custom.title || custom.entries.length)) {
-        children.push(heading(custom.title || "Altro"));
+        children.push(heading(custom.title || sectionTitle(doc, "other")));
         custom.entries.forEach((e) => entry(e.title, e.period, e.subtitle, e.description));
       }
     }

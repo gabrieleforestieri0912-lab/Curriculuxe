@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { cvTemplates } from "@/lib/templates/cvTemplates";
 import SortableList from "@/components/SortableList";
-import { MAX_PHOTO_CHARS, moveItem, photoAllowed, type CvDoc, type CvDocCustomSection, type CvDocEducation, type CvDocEntry, type CvDocExperience } from "@/lib/cvDoc";
+import { CV_LANGUAGES, MAX_PHOTO_CHARS, moveItem, photoAllowed, type CvDoc, type CvDocCustomSection, type CvDocEducation, type CvDocEntry, type CvDocExperience } from "@/lib/cvDoc";
 
 const SECTION_NAMES: Record<string, string> = {
   summary: "Profilo professionale",
@@ -121,6 +121,17 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
             </option>
           ))}
         </select>
+      </Group>
+
+      <Group title="Lingua del CV">
+        <select value={doc.language} onChange={(e) => set("language", e.target.value)} className={input} aria-label="Lingua del CV">
+          {Object.entries(CV_LANGUAGES).map(([code, l]) => (
+            <option key={code} value={code} className="bg-zinc-900">
+              {l.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-zinc-500">Decide i titoli delle sezioni e il correttore ortografico. Per tradurre il contenuto usa &quot;Traduci&quot;.</p>
       </Group>
 
       <Group title="Ordine delle sezioni">
