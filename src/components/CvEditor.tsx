@@ -53,7 +53,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function Group({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <fieldset className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
+    <fieldset aria-label={title} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <legend className="text-sm font-semibold text-white">{title}</legend>
         {action}
@@ -112,7 +112,8 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
     SECTION_NAMES[id] || doc.customSections.find((c) => `custom:${c.id}` === id)?.title || "Sezione personalizzata";
 
   return (
-    <div className="space-y-4">
+    // lang + spellCheck si ereditano: il correttore del browser usa la lingua del CV in tutti i campi.
+    <div className="space-y-4" lang={doc.language} spellCheck>
       <Group title="Template">
         <select value={doc.template} onChange={(e) => set("template", e.target.value)} className={input}>
           {cvTemplates.map((t) => (
@@ -149,7 +150,7 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
       <Group title="Dati personali">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Nome e cognome">
-            <input className={input} value={doc.personalInfo.name} onChange={(e) => setInfo("name", e.target.value)} autoComplete="name" />
+            <input className={input} value={doc.personalInfo.name} onChange={(e) => setInfo("name", e.target.value)} autoComplete="name" spellCheck={false} />
           </Field>
           <Field label="Email">
             <input className={input} type="email" value={doc.personalInfo.email} onChange={(e) => setInfo("email", e.target.value)} autoComplete="email" />

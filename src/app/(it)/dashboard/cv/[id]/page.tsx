@@ -11,6 +11,7 @@ import CvHistoryPanel from "@/components/CvHistoryPanel";
 import CvSharePanel from "@/components/CvSharePanel";
 import { useCvAutosave, type SaveStatus } from "@/components/useCvAutosave";
 import CvTranslateButton from "@/components/CvTranslateButton";
+import CvLengthMeter from "@/components/CvLengthMeter";
 import { toCvDoc } from "@/lib/cvDoc";
 
 const STATUS_LABEL: Record<SaveStatus, string> = {
@@ -335,6 +336,9 @@ export default function CVPage() {
                       <CvDocument doc={doc} />
                     </div>
                   )}
+                  <div className="mt-3">
+                    <CvLengthMeter doc={doc} />
+                  </div>
                   <p className="text-xs text-zinc-500 mt-3">
                     Nella finestra di stampa scegli &quot;Salva come PDF&quot;: il testo resta selezionabile e leggibile dai sistemi ATS.
                   </p>
