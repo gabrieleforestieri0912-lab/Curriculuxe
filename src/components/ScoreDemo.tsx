@@ -538,9 +538,11 @@ export default function ScoreDemo() {
                   Cover letter generata
                 </p>
                 <p className="text-zinc-300 text-sm leading-relaxed italic">
-                  &ldquo;Gentile team, in 4 anni nel SaaS B2B ho lanciato 3 funzionalità che hanno
-                  alzato l&apos;attivazione del 22% su 12.000 utenti. Porto messaggistica per buyer
-                  persona e kit sales-enablement: esattamente ciò che cercate per questo ruolo.&rdquo;
+                  {/* Stringa JS, non testo JSX: SWC (server) e React Compiler (client) tagliavano
+                      diversamente gli spazi a fine riga dopo &rdquo; + caratteri accentati -> errore #418. */}
+                  {"“Gentile team, in 4 anni nel SaaS B2B ho lanciato 3 funzionalità che hanno " +
+                    "alzato l'attivazione del 22% su 12.000 utenti. Porto messaggistica per buyer " +
+                    "persona e kit sales-enablement: esattamente ciò che cercate per questo ruolo.”"}
                 </p>
               </div>
 
