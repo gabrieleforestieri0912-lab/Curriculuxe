@@ -8,6 +8,7 @@ import CvDocument from "@/components/CvDocument";
 import { CvPrintPortal, printCv } from "@/components/CvPrint";
 import CvEditor from "@/components/CvEditor";
 import CvHistoryPanel from "@/components/CvHistoryPanel";
+import CvSharePanel from "@/components/CvSharePanel";
 import { useCvAutosave, type SaveStatus } from "@/components/useCvAutosave";
 import { toCvDoc } from "@/lib/cvDoc";
 
@@ -32,6 +33,8 @@ interface CVData {
   atsScore?: number;
   createdAt?: string;
   applicationVersions?: Array<Record<string, unknown>>;
+  isPublic?: boolean;
+  publicSlug?: string | null;
 }
 
 interface Version {
@@ -368,6 +371,10 @@ export default function CVPage() {
                     {cv?.score && cv.score >= 80 ? "Ottimo profilo!" : cv?.score && cv.score >= 60 ? "Buon profilo, migliorabile" : "Profilo da migliorare"}
                   </p>
                 </motion.div>
+
+                {cv && (
+                  <CvSharePanel cvId={String(params.id)} initialPublic={!!cv.isPublic} initialSlug={cv.publicSlug ?? null} />
+                )}
 
                 {editor.doc && (
                   <CvHistoryPanel cvId={String(params.id)} current={editor.doc} onSave={editor.saveSnapshot} onRestore={editor.restore} />
