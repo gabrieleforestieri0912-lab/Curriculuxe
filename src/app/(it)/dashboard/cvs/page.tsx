@@ -22,6 +22,7 @@ interface CVItem {
   _id?: string;
   id?: string;
   name?: string;
+  personalInfo?: { name?: string };
   template?: string;
   createdAt?: string;
   applicationStatus?: string;
@@ -90,10 +91,22 @@ export default function CVListPage() {
       });
 
       if (res.ok) {
-        setCvs(cvs.filter(cv => cv._id !== cvId));
+        setCvs(cvs.filter(cv => (cv._id || cv.id) !== cvId));
       }
     } catch (err) {
       console.error("Error deleting CV:", err);
+    }
+  };
+
+  const handleDuplicate = async (cvId: string) => {
+    setError("");
+    try {
+      const res = await fetch(`/api/cv/${cvId}/duplicate`, { method: "POST" });
+      if (!res.ok) throw new Error();
+      const copy = (await res.json()) as CVItem;
+      setCvs((list) => [copy, ...list]);
+    } catch {
+      setError(tDash.duplicateError);
     }
   };
 
@@ -181,7 +194,7 @@ export default function CVListPage() {
                         </div>
                         <div>
                           <h3 className="text-lg font-semibold text-white">
-                            {cv.name || tDash.withoutName}
+                            {cv.name || cv.personalInfo?.name || tDash.withoutName}
                           </h3>
                           <p className="text-zinc-500 text-sm">
                             {new Date(cv.createdAt || Date.now()).toLocaleDateString("it-IT")} &middot; Template: {cv.template || "moderno"}
@@ -210,7 +223,15 @@ export default function CVListPage() {
                           {tDash.view}
                         </Link>
                         <button
+                          type="button"
+                          onClick={() => handleDuplicate(cv._id || cv.id as string)}
+                          className="px-3 py-1.5 text-sm text-zinc-300 hover:bg-white/10 rounded-lg transition-colors"
+                        >
+                          {tDash.duplicate}
+                        </button>
+                        <button
                           onClick={() => handleDelete(cv._id || cv.id as string)}
+                          aria-label="Elimina"
                           className="px-3 py-1.5 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

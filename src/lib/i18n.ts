@@ -424,6 +424,8 @@ const it: Record<string, unknown> = {
     completed: "Completato",
     draft: "In bozza",
     withoutName: "Curriculum senza nome",
+    duplicate: "Duplica",
+    duplicateError: "Duplicazione non riuscita",
   },
   analyze: {
     title: "Analizza il tuo Curriculum",
@@ -1239,6 +1241,8 @@ const en: Record<string, unknown> = {
     completed: "Completed",
     draft: "Draft",
     withoutName: "Untitled CV",
+    duplicate: "Duplicate",
+    duplicateError: "Could not duplicate the CV",
   },
   analyze: {
     title: "Analyze your CV",
