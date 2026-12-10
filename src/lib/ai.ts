@@ -1,11 +1,9 @@
 import type { InterviewFeedback, BulletRewrite, SummaryResult } from "@/lib/supabase/types";
+import { pseudonymize } from "@/lib/aiPrivacy";
 
-// Provider AI: gateway compatibile con le API OpenAI (una sola chiamata
-// chat/completions con output forzato in JSON, senza provider di fallback).
-const AI_API_URL =
-  process.env.AI_API_URL || "https://api.xkiro.com/v1/chat/completions";
-const AI_MODEL = process.env.AI_MODEL || "qwen/qwen3.5-plus:free";
-
+// Provider AI: gateway compatibile con le API OpenAI (chat/completions).
+// Nessun default: endpoint, modello e chiave vanno scelti esplicitamente, perche'
+// ricevono i testi degli utenti (serve un fornitore con DPA e senza training sui dati).
 const AI_TIMEOUT_MS = 30_000;
 
 interface CallAIOptions {
@@ -13,87 +11,53 @@ interface CallAIOptions {
   temperature?: number;
 }
 
+async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: boolean): Promise<string | null> {
+  const { AI_API_URL, AI_API_KEY, AI_MODEL } = process.env;
+  if (!AI_API_URL || !AI_API_KEY || !AI_MODEL) {
+    console.warn("AI_API_URL, AI_API_KEY o AI_MODEL non configurati: nessuna funzionalità AI attiva.");
+    return null;
+  }
+
+  // Email e telefoni non lasciano mai il server: segnaposto all'andata, valori veri al ritorno.
+  const { text, restore } = pseudonymize(prompt);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  try {
+    const response = await fetch(AI_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${AI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        messages: [{ role: "user", content: text }],
+        ...(json ? { response_format: { type: "json_object" } } : {}),
+        max_tokens: opts?.maxTokens ?? (json ? 2000 : 1500),
+        temperature: opts?.temperature ?? (json ? 0.5 : 0.7),
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`AI provider HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data?.choices?.[0]?.message?.content;
+    return typeof content === "string" && content.trim() ? restore(content) : null;
+  } catch (error) {
+    console.warn("AI provider non disponibile:", error);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /** Chiamata free-text (senza response_format JSON): per chat e contenuti liberi. */
-export async function callAIText(prompt: string, opts?: CallAIOptions): Promise<string | null> {
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    console.warn("AI_API_KEY non configurata: nessuna funzionalità AI attiva.");
-    return null;
-  }
+export const callAIText = (prompt: string, opts?: CallAIOptions) => requestAI(prompt, opts, false);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const response = await fetch(AI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: opts?.maxTokens ?? 1500,
-        temperature: opts?.temperature ?? 0.7,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI provider HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    return typeof content === "string" && content.trim() ? content : null;
-  } catch (error) {
-    console.warn("AI provider non disponibile:", error);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function callAI(prompt: string, opts?: CallAIOptions): Promise<string | null> {
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    console.warn("AI_API_KEY non configurata: nessuna funzionalità AI attiva.");
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const response = await fetch(AI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [{ role: "user", content: prompt }],
-        response_format: { type: "json_object" },
-        max_tokens: opts?.maxTokens ?? 2000,
-        temperature: opts?.temperature ?? 0.5,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI provider HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    return typeof content === "string" && content.trim() ? content : null;
-  } catch (error) {
-    console.warn("AI provider non disponibile:", error);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const callAI = (prompt: string, opts?: CallAIOptions) => requestAI(prompt, opts, true);
 
 export async function getInterviewFeedback(
   question: string,
