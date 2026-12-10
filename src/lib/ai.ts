@@ -291,6 +291,48 @@ Genera un CV completo e professionale basato su questa descrizione. Dedici gli a
   }
 }
 
+/**
+ * Estrae i campi di un CV esistente (PDF/DOCX/export LinkedIn) senza
+ * inventare nulla: e' un import, non una riscrittura.
+ */
+export async function extractCVWithAI(text: string): Promise<Record<string, unknown> | null> {
+  const prompt = `Sei un parser di curriculum. Dal testo qui sotto (un CV o l'export PDF di un profilo LinkedIn, in qualsiasi lingua) estrai i dati in JSON.
+
+REGOLE:
+- Copia FEDELMENTE: non inventare, non riassumere, non aggiungere risultati o metriche. Campo assente = stringa vuota o lista vuota.
+- Mantieni la lingua originale del testo.
+- Una voce di "experience" per ogni ruolo, dalla piu' recente. "description" = attivita' e risultati del ruolo, un punto per riga.
+- "skills", "languages", "certifications": voci separate da virgola.
+- Sezioni che non rientrano (progetti, volontariato, pubblicazioni, premi...) vanno in "customSections".
+
+Struttura ESATTA:
+{
+  "personalInfo": { "name": "", "email": "", "phone": "", "city": "" },
+  "summary": "",
+  "experience": [{ "role": "", "company": "", "period": "", "description": "" }],
+  "education": [{ "degree": "", "school": "", "year": "" }],
+  "skills": "",
+  "languages": "",
+  "certifications": "",
+  "customSections": [{ "title": "", "entries": [{ "title": "", "subtitle": "", "period": "", "description": "" }] }]
+}
+
+RISPONDI SOLO CON IL JSON.
+
+=== TESTO DEL CV ===
+${text.slice(0, 15000)}`;
+
+  try {
+    const raw = await callAI(prompt, { maxTokens: 4000, temperature: 0.1 });
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (error) {
+    console.error("Error extracting CV with AI:", error);
+    return null;
+  }
+}
+
 export async function generateCoverLetterWithAI({
   cv,
   jobDescription,

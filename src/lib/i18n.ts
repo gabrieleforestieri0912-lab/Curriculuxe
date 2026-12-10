@@ -426,6 +426,10 @@ const it: Record<string, unknown> = {
     withoutName: "Curriculum senza nome",
     duplicate: "Duplica",
     duplicateError: "Duplicazione non riuscita",
+    importCv: "Importa CV",
+    importing: "Importazione…",
+    importHint: "Carica un PDF, DOCX o l'export PDF di LinkedIn (Profilo → Altro → Salva in PDF): i campi si compilano da soli.",
+    importError: "Import non riuscito",
   },
   analyze: {
     title: "Analizza il tuo Curriculum",
@@ -1243,6 +1247,10 @@ const en: Record<string, unknown> = {
     withoutName: "Untitled CV",
     duplicate: "Duplicate",
     duplicateError: "Could not duplicate the CV",
+    importCv: "Import CV",
+    importing: "Importing…",
+    importHint: "Upload a PDF, DOCX or your LinkedIn PDF export (Profile → More → Save to PDF): fields fill in automatically.",
+    importError: "Import failed",
   },
   analyze: {
     title: "Analyze your CV",

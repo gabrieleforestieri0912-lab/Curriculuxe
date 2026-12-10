@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
 import { getRequestUser } from "@/lib/apiAuth";
 import { isValidPhoto, pickEditable } from "@/lib/cvDoc";
+import { writeWithColumnFallback } from "@/lib/cvImport";
 
 export async function GET(
   request: NextRequest,
@@ -87,19 +88,12 @@ export async function PUT(
       return NextResponse.json({ error: "Foto non valida: usa JPG, PNG o WebP sotto i 300 KB" }, { status: 400 });
     }
 
-    const payload: Record<string, unknown> = { ...updates, updatedAt: new Date() };
-    const save = () => supabase.from("cvs").update(payload).eq("id", cvId);
-    let { error } = await save();
-    // Migrazione non ancora eseguita: si salva il resto senza le colonne nuove.
-    const skipped: string[] = [];
-    while (error && skipped.length < 3) {
-      const column = /Could not find the '([^']+)' column/.exec(error.message || "")?.[1];
-      if (!column || !(column in payload)) break;
-      delete payload[column];
-      skipped.push(column);
-      ({ error } = await save());
-    }
-    if (skipped.length) console.warn("Colonne cvs mancanti (eseguire supabase-migration-cv-builder.sql):", skipped);
+    const {
+      result: { error },
+      skipped,
+    } = await writeWithColumnFallback({ ...updates, updatedAt: new Date() }, (payload) =>
+      supabase.from("cvs").update(payload).eq("id", cvId)
+    );
 
     if (error) throw error;
 

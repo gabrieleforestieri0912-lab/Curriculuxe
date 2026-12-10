@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -35,6 +36,8 @@ export default function CVListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     // L'autenticazione è già garantita dal layout dashboard.
@@ -110,6 +113,23 @@ export default function CVListPage() {
     }
   };
 
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return;
+    setError("");
+    setImporting(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/cv/import", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      router.push(`/dashboard/cv/${data.id}?edit=1`);
+    } catch (e) {
+      setError((e as Error).message || tDash.importError);
+      setImporting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -131,13 +151,29 @@ export default function CVListPage() {
               <h1 className="text-3xl font-bold text-white mb-2">{tDash.myCVs}</h1>
               <p className="text-zinc-400">{tDash.emptyStateDesc}</p>
             </div>
-            <Link
-              href="/dashboard/create"
-              className="btn-primary px-6 py-3 rounded-full font-medium whitespace-nowrap"
-            >
-              + {tDash.createNew}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <label
+                title={tDash.importHint}
+                className={`px-6 py-3 rounded-full font-medium whitespace-nowrap border border-white/15 bg-white/5 text-white hover:bg-white/10 cursor-pointer ${importing ? "opacity-60 pointer-events-none" : ""}`}
+              >
+                {importing ? tDash.importing : tDash.importCv}
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                  className="sr-only"
+                  disabled={importing}
+                  onChange={(e) => handleImport(e.target.files?.[0])}
+                />
+              </label>
+              <Link
+                href="/dashboard/create"
+                className="btn-primary px-6 py-3 rounded-full font-medium whitespace-nowrap"
+              >
+                + {tDash.createNew}
+              </Link>
+            </div>
           </motion.div>
+          <p className="text-xs text-zinc-500 -mt-6 mb-8">{tDash.importHint}</p>
 
           {error && (
             <div className="bg-red-500/20 border border-red-500/30 text-red-400 p-4 rounded-xl mb-6">

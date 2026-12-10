@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import mammoth from "mammoth";
 import { analyzeResume, normalizeText } from "@/lib/cvAnalysis";
+import { extractTextFromFile } from "@/lib/extractText";
 import { generateCoverAssets, suggestSkills } from "@/lib/careerKit";
 import { analyzeCVWithAI } from "@/lib/ai";
 import { verifyUserToken } from "@/lib/auth";
@@ -8,43 +8,6 @@ import { consumeCredit, getCreditsInfo } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 
 export const runtime = "nodejs";
-
-async function extractPdfText(buffer: Buffer) {
-  const { PDFParse } = await import("pdf-parse");
-  const parser = new PDFParse({ data: buffer });
-
-  try {
-    const result = await parser.getText();
-    return result.text || "";
-  } finally {
-    await parser.destroy();
-  }
-}
-
-async function extractTextFromFile(file: File) {
-  if (!file) return "";
-
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const fileName = file.name.toLowerCase();
-
-  if (file.type === "application/pdf" || fileName.endsWith(".pdf")) {
-    return extractPdfText(buffer);
-  }
-
-  if (
-    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-    fileName.endsWith(".docx")
-  ) {
-    const result = await mammoth.extractRawText({ buffer });
-    return result.value || "";
-  }
-
-  if (file.type.startsWith("text/") || fileName.endsWith(".txt")) {
-    return buffer.toString("utf-8");
-  }
-
-  return "";
-}
 
 export async function POST(request: NextRequest) {
   let lang: "it" | "en" = "it";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import CvSideChat from "@/components/CvSideChat";
 import CvDocument from "@/components/CvDocument";
@@ -72,7 +72,9 @@ export default function CVPage() {
   const [aiCoverId, setAiCoverId] = useState<string | null>(null);
   const [aiCoverError, setAiCoverError] = useState("");
   const [aiCoverErrorId, setAiCoverErrorId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"preview" | "edit">("preview");
+  const searchParams = useSearchParams();
+  // ?edit=1 (es. dopo un import): si apre direttamente il form.
+  const [mode, setMode] = useState<"preview" | "edit">(searchParams.get("edit") === "1" ? "edit" : "preview");
   const editor = useCvAutosave(String(params.id));
   const { load } = editor;
 
