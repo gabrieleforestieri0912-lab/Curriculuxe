@@ -20,33 +20,38 @@ export async function getCreditsInfo(userId: string) {
 
 /**
  * Consuma 1 credito AI per l'utente (tutti i piani sono a crediti).
- * - Crediti disponibili: decremento di 1, ok = true.
- * - Crediti esauriti: ok = false.
- *
- * L'update usa un filtro condizionale `credits > 0` per evitare la race
- * condition read-then-write che poteva portare i crediti in negativo con
- * richieste concorrenti.
+ * Update condizionale sul valore letto (compare-and-set): due richieste
+ * concorrenti non possono spendere lo stesso credito. Se un'altra richiesta
+ * ha cambiato il saldo nel frattempo, si rilegge e si riprova.
  */
 export async function consumeCredit(userId: string) {
-  const info = await getCreditsInfo(userId);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const info = await getCreditsInfo(userId);
+    if (info.credits <= 0) return { ok: false, credits: 0 };
 
-  if (info.credits <= 0) {
-    return { ok: false, credits: 0 };
+    const { data } = await supabase
+      .from("users")
+      .update({ credits: info.credits - 1 })
+      .eq("id", userId)
+      .eq("credits", info.credits)
+      .select("credits");
+
+    const row = (data as { credits: number }[] | null)?.[0];
+    if (row) return { ok: true, credits: row.credits };
   }
+  return { ok: false, credits: 0 };
+}
 
-  const { data, error } = await supabase
-    .from("users")
-    .update({ credits: info.credits - 1 })
-    .eq("id", userId)
-    .gte("credits", 1)
-    .select("credits")
-    .single();
-
-  // Se l'update condizionale non ha toccato righe (crediti cambiati nel
-  // frattempo o esauriti), consideriamo il consumo fallito.
-  if (error || !data) {
-    return { ok: false, credits: 0 };
+/** Restituisce il credito quando la chiamata AI pagata fallisce. */
+export async function refundCredit(userId: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const info = await getCreditsInfo(userId);
+    const { data } = await supabase
+      .from("users")
+      .update({ credits: info.credits + 1 })
+      .eq("id", userId)
+      .eq("credits", info.credits)
+      .select("credits");
+    if ((data as unknown[] | null)?.length) return;
   }
-
-  return { ok: true, credits: (data as { credits: number }).credits };
 }

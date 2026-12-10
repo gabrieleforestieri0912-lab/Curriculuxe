@@ -31,27 +31,6 @@ export const CREDITS_PER_PACK: Record<string, number> = {
   credits10: 10,
 };
 
-export async function createPaymentIntent(amount: number, userId: string, userEmail: string, plan: string) {
-  try {
-    console.log("Creating payment intent with:", { amount, userId, userEmail, plan });
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount,
-      currency: "eur",
-      automatic_payment_methods: { enabled: true },
-      receipt_email: userEmail,
-      metadata: {
-        userId: String(userId),
-        plan,
-      },
-    });
-    console.log("Payment intent created:", paymentIntent.id);
-    return paymentIntent;
-  } catch (error: any) {
-    console.error("Stripe PaymentIntent error:", error.message, error.type);
-    throw error;
-  }
-}
-
 export async function createCheckoutSession(amount: number, userId: string, userEmail: string, plan: string) {
   try {
     console.log("Creating checkout session with:", { amount, userId, userEmail, plan });

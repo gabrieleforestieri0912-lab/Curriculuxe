@@ -26,39 +26,49 @@ export async function POST(request: Request) {
       const userId = metadata?.userId as string | undefined;
       const plan = metadata?.plan as string | undefined;
 
+      // Idempotenza: Stripe ritenta i webhook; una sessione gia' registrata
+      // non deve accreditare i crediti una seconda volta.
+      const { data: already } = await supabase
+        .from("payments")
+        .select("id")
+        .eq("stripeSessionId", session.id as string)
+        .eq("status", "completed")
+        .limit(1);
+      if (already?.length) break;
+
       if (userId) {
-        const updateData: Record<string, unknown> = {
-          stripe_customer_id: session.customer,
-          [`paidPlan_${plan}`]: true,
-          [`paidAt_${plan}`]: new Date(),
-        };
+        // Solo colonne esistenti: prima scriveva `paidPlan_<piano>`/`paidAt_<piano>`,
+        // assenti nello schema, e PostgREST rifiutava l'intero update
+        // (niente piano, niente crediti dopo il pagamento).
+        const updateData: Record<string, unknown> = {};
+        // Un acquisto one-time senza customer non deve cancellare l'id
+        // dell'abbonamento (servirebbe ai rinnovi e alla disdetta).
+        if (session.customer) updateData.stripe_customer_id = session.customer;
 
-        if (plan === "pro" || plan === "enterprise" || plan === "starter") {
-          // Abbonamento ricorrente: imposta il piano e accredita i crediti iniziali.
-          updateData.plan = plan;
-          const { data: currentUser } = await supabase
-            .from("users")
-            .select("credits")
-            .eq("id", userId)
-            .single();
+        const extraCredits =
+          plan === "pro" || plan === "enterprise" || plan === "starter"
+            ? CREDITS_PER_PLAN[plan] ?? 0
+            : plan === "credits10"
+              ? CREDITS_PER_PACK[plan] ?? 10
+              : 0;
+        if (plan === "pro" || plan === "enterprise" || plan === "starter") updateData.plan = plan;
 
-          updateData.credits =
-            ((currentUser as Record<string, unknown>)?.credits as number || 0) + (CREDITS_PER_PLAN[plan] ?? 0);
-        } else if (plan === "credits10") {
-          const { data: currentUser } = await supabase
-            .from("users")
-            .select("credits")
-            .eq("id", userId)
-            .single();
+        const { data: currentUser } = await supabase
+          .from("users")
+          .select("credits")
+          .eq("id", userId)
+          .single();
+        updateData.credits = ((currentUser as { credits?: number } | null)?.credits || 0) + extraCredits;
 
-          updateData.credits =
-            ((currentUser as Record<string, unknown>)?.credits as number || 0) + (CREDITS_PER_PACK[plan] ?? 10);
-        }
-
-        await supabase
+        const { error: updateError } = await supabase
           .from("users")
           .update(updateData)
           .eq("id", userId);
+        if (updateError) {
+          // 500 = Stripe ritenta: meglio che perdere un pagamento in silenzio.
+          console.error("Webhook: aggiornamento utente fallito:", updateError.message);
+          return NextResponse.json({ error: "User update failed" }, { status: 500 });
+        }
       }
 
       await supabase

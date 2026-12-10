@@ -35,12 +35,12 @@ export async function POST(request: NextRequest) {
     // (prima restava solo in localStorage e ogni API rispondeva 401).
     const token = signUserToken({
       id: user.id,
-      email,
+      email: user.email,
       name,
     });
 
     const response = NextResponse.json({
-      user: { id: user.id, email, name },
+      user: { id: user.id, email: user.email, name },
       message: "Registrazione completata con successo"
     });
     response.cookies.set("user", token, {

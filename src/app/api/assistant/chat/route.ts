@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callAIText } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit, getCreditsInfo } from "@/lib/credits";
+import { consumeCredit, refundCredit, getCreditsInfo } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 import { jobCatalog } from "@/lib/jobs";
 
@@ -174,6 +174,7 @@ ${message}`;
 
     const reply = await callAIText(prompt, { maxTokens: 1500, temperature: 0.7 });
     if (!reply) {
+      await refundCredit(user.id);
       return NextResponse.json(
         { error: en ? "AI unavailable, try again." : "AI non disponibile, riprova." },
         { status: 502 }

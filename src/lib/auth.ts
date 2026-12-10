@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
 import { supabase } from "@/lib/supabase/client";
 import { SIGNUP_CREDITS } from "@/lib/credits";
@@ -15,8 +15,12 @@ function getJwtSecret(): string {
   return secret || DEV_FALLBACK_SECRET;
 }
 
+/** Durata della sessione: uguale al maxAge del cookie `user`. */
+export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
+
 export function signUserToken(payload: Record<string, unknown>): string {
-  const data = JSON.stringify(payload);
+  // exp lato server: senza, un cookie copiato restava valido per sempre.
+  const data = JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS });
   const signature = createHmac("sha256", getJwtSecret()).update(data).digest("hex");
   return `${Buffer.from(data).toString("base64")}.${signature}`;
 }
@@ -27,21 +31,33 @@ export function verifyUserToken(token: string): Record<string, unknown> | null {
     if (parts.length !== 2) return null;
     const data = Buffer.from(parts[0], "base64").toString("utf-8");
     const expectedSig = createHmac("sha256", getJwtSecret()).update(data).digest("hex");
-    if (parts[1] !== expectedSig) return null;
-    return JSON.parse(data);
+    const given = Buffer.from(parts[1]);
+    const expected = Buffer.from(expectedSig);
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    const payload = JSON.parse(data) as Record<string, unknown>;
+    if (typeof payload.exp !== "number" || payload.exp * 1000 < Date.now()) return null;
+    return payload;
   } catch {
     return null;
   }
 }
 
-export async function registerUser(email: string, password: string, name: string) {
+/** Varianti con cui cercare un'email: normalizzata + come scritta (account storici). */
+function emailVariants(email: string): string[] {
+  const raw = email.trim();
+  return [...new Set([raw.toLowerCase(), raw])];
+}
+
+export async function registerUser(rawEmail: string, password: string, name: string) {
+  // Minuscolo come nel callback Google: evita doppioni Mario@ / mario@.
+  const email = rawEmail.trim().toLowerCase();
   const { data: existing } = await supabase
     .from("users")
     .select("id")
-    .eq("email", email)
-    .single();
+    .in("email", emailVariants(rawEmail))
+    .limit(1);
 
-  if (existing) {
+  if (existing?.length) {
     throw new Error("Email già registrata");
   }
 
@@ -65,11 +81,12 @@ export async function registerUser(email: string, password: string, name: string
 }
 
 export async function loginUser(email: string, password: string) {
-  const { data: user, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("users")
     .select("*")
-    .eq("email", email)
-    .single();
+    .in("email", emailVariants(email))
+    .limit(1);
+  const user = rows?.[0] as User | undefined;
 
   if (error || !user) {
     throw new Error("Credenziali non valide");
@@ -86,58 +103,6 @@ export async function loginUser(email: string, password: string) {
     name: user.name,
     credits: user.credits ?? 0,
     language: user.language || "it",
-  };
-}
-
-export async function findOrCreateGoogleUser(googleUser: {
-  email: string;
-  name: string;
-  picture?: string;
-  googleId: string;
-}) {
-  const { data: existing } = await supabase
-    .from("users")
-    .select("*")
-    .eq("email", googleUser.email)
-    .single();
-
-  if (existing) {
-    if (existing.provider !== "google") {
-      throw new Error("Email già registrata con altro metodo. Usa il metodo originale.");
-    }
-    return {
-      id: existing.id,
-      email: existing.email,
-      name: existing.name,
-      picture: existing.picture,
-      credits: existing.credits ?? 0,
-      language: existing.language || "it",
-    };
-  }
-
-  const { data, error } = await supabase
-    .from("users")
-    .insert({
-      email: googleUser.email,
-      name: googleUser.name,
-      picture: googleUser.picture,
-      credits: SIGNUP_CREDITS,
-      language: "it",
-      provider: "google",
-      google_id: googleUser.googleId,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  return {
-    id: data.id,
-    email: data.email,
-    name: data.name,
-    picture: data.picture,
-    credits: data.credits ?? 0,
-    language: data.language || "it",
   };
 }
 

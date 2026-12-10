@@ -96,7 +96,7 @@ export async function GET(
 
     const { data: cv, error } = await supabase
       .from("cvs")
-      .select("applicationStatus, statusHistory, fileName, template, userId")
+      .select("applicationStatus, statusHistory, template, userId")
       .eq("id", cvId)
       .single();
 

@@ -18,30 +18,61 @@ function periodOf(feature: UsageFeature): UsagePeriod {
   return feature === "atlas_turn" ? "daily" : "monthly";
 }
 
+/** Inizio del periodo corrente (UTC): giorno per i limiti daily, mese per i monthly. */
+export function periodStart(period: UsagePeriod, now = new Date()): Date {
+  return period === "daily"
+    ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+/** Conteggio valido nel periodo corrente: un contatore di un periodo passato vale 0. */
+export function currentCount(row: { count?: number | null; resetAt?: string | null } | null, period: UsagePeriod, now = new Date()): number {
+  if (!row?.resetAt || new Date(row.resetAt) < periodStart(period, now)) return 0;
+  return row.count ?? 0;
+}
+
+async function readCounter(userId: string, feature: UsageFeature, period: UsagePeriod) {
+  const { data } = await supabase
+    .from("usage_counters")
+    .select("count, resetAt")
+    .eq("userId", userId)
+    .eq("feature", feature)
+    .eq("period", period)
+    .maybeSingle();
+  return data as { count: number; resetAt: string } | null;
+}
+
 export async function checkUsage(userId: string, feature: UsageFeature, plan: string): Promise<{ allowed: boolean; remaining: number; limit: number }> {
   const period = periodOf(feature);
   const limit = LIMITS[plan]?.[feature] ?? LIMITS.free[feature] ?? 0;
   if (limit === 0) return { allowed: false, remaining: 0, limit };
 
   try {
-    const { data } = await supabase.from("usage_counters").select("count").eq("userId", userId).eq("feature", feature).eq("period", period).single();
-    const count = data?.count ?? 0;
+    const count = currentCount(await readCounter(userId, feature, period), period);
     return { allowed: count < limit, remaining: Math.max(0, limit - count), limit };
   } catch {
     return { allowed: true, remaining: limit, limit };
   }
 }
 
+/**
+ * Prima chiamava una RPC `increment_usage` che non esiste in nessuna
+ * migrazione: supabase.rpc non lancia eccezioni, quindi i contatori non
+ * salivano mai e i limiti dei piani non erano mai applicati.
+ * shortcut: read-then-upsert, due richieste simultanee possono contare 1 invece di 2; se serve precisione, una funzione SQL atomica.
+ */
 export async function incrementUsage(userId: string, feature: UsageFeature) {
   const period = periodOf(feature);
-  try {
-    await supabase.rpc("increment_usage", { p_user_id: userId, p_feature: feature, p_period: period });
-  } catch {
-    // fallback upsert
-    const { data } = await supabase.from("usage_counters").select("count").eq("userId", userId).eq("feature", feature).eq("period", period).single();
-    const next = (data?.count ?? 0) + 1;
-    await supabase.from("usage_counters").upsert({ userId, feature, period, count: next, resetAt: new Date().toISOString() }, { onConflict: "userId,feature,period" });
-  }
+  const now = new Date();
+  const row = await readCounter(userId, feature, period);
+  const current = currentCount(row, period, now);
+  // Periodo nuovo: si riparte da 1 e resetAt segna quando e' iniziato il conteggio.
+  const count = current + 1;
+  const resetAt = current === 0 || !row ? now.toISOString() : row.resetAt;
+  const { error } = await supabase
+    .from("usage_counters")
+    .upsert({ userId, feature, period, count, resetAt }, { onConflict: "userId,feature,period" });
+  if (error) console.error("incrementUsage fallito:", error.message);
 }
 
 export interface PlanLimitCheck {
@@ -70,7 +101,7 @@ export function planLimitResponse(check: PlanLimitCheck): NextResponse {
   const periodLabel = periodOf(check.feature) === "daily" ? "giornalieri" : "mensili";
   return NextResponse.json(
     {
-      error: `Hai raggiunto il limite ${periodLabel} di questa funzione per il piano ${check.plan} (${check.limit}/mese). Passa a un piano superiore o attendi il rinnovo.`,
+      error: `Hai raggiunto il limite ${periodLabel} di questa funzione per il piano ${check.plan} (${check.limit}/${periodOf(check.feature) === "daily" ? "giorno" : "mese"}). Passa a un piano superiore o attendi il rinnovo.`,
       upgradeRequired: true,
       remaining: 0,
       limit: check.limit,

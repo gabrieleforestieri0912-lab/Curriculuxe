@@ -28,7 +28,10 @@ async function isValidToken(token: string): Promise<boolean> {
     const hex = Array.from(new Uint8Array(signature))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-    return hex === parts[1];
+    if (hex !== parts[1]) return false;
+    // Stessa regola di verifyUserToken: token senza exp o scaduto = non valido.
+    const { exp } = JSON.parse(payload) as { exp?: unknown };
+    return typeof exp === "number" && exp * 1000 >= Date.now();
   } catch {
     return false;
   }

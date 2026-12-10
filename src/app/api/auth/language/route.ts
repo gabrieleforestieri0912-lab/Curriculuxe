@@ -5,6 +5,9 @@ import { supabase } from "@/lib/supabase/client";
 export async function PATCH(request: NextRequest) {
   try {
     const { language } = await request.json() as { language: string };
+    if (language !== "it" && language !== "en") {
+      return NextResponse.json({ error: "Lingua non valida" }, { status: 400 });
+    }
     const userCookie = request.cookies.get("user");
 
     if (!userCookie || !userCookie.value) {
