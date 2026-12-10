@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 export async function POST(request: NextRequest) {
   try {
     // Rate limit: 10 tentativi / 15 minuti per IP (anti brute-force).
-    const limit = checkRateLimit(`login:${getClientIp(request)}`, 10, 15 * 60 * 1000);
+    const limit = await checkRateLimit(`login:${getClientIp(request)}`, 10, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json(
         { error: "Troppi tentativi. Riprova più tardi." },

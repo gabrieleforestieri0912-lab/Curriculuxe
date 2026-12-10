@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { verifyUserToken } from "@/lib/auth";
 
 export interface AuthedUser {
@@ -26,4 +27,11 @@ export function getRequestUser(request: NextRequest): AuthedUser | null {
     name: user.name ? String(user.name) : undefined,
     picture: user.picture ? String(user.picture) : undefined,
   };
+}
+
+/** Come getRequestUser, per Server Components (legge il cookie da next/headers). */
+export async function getServerUser(): Promise<AuthedUser | null> {
+  const token = (await cookies()).get("user")?.value;
+  const user = token ? verifyUserToken(token) : null;
+  return user?.id ? { id: String(user.id) } : null;
 }

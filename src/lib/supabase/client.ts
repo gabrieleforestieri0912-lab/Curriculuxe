@@ -1,33 +1,31 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Client Supabase condiviso (server + eventuali usi legacy nel browser).
- * - Nel browser usa ESCLUSIVAMENTE la anon key (mai la service_role).
- * - Sul server usa la service_role quando disponibile (bypassa RLS per le
- *   query interne su `users`), altrimenti la anon key.
- * Per l'OAuth Google usare getSupabaseBrowserClient() da ./browser.
+ * Client Supabase del server: sempre con la service_role.
+ * Le tabelle hanno RLS attiva senza policy per anon/authenticated (vedi
+ * supabase/supabase-migration-security.sql): la anon key non legge nulla, e
+ * nel browser questo modulo non va mai importato. Per l'OAuth Google usare
+ * getSupabaseBrowserClient() da ./browser.
  */
 let client: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client;
+  if (typeof window !== "undefined") {
+    throw new Error("@/lib/supabase/client è solo per il server");
+  }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const isServer = typeof window === "undefined";
-
   if (!supabaseUrl) {
     throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL");
   }
-  // Sul server preferisci la service_role (query interne con RLS attiva),
-  // nel browser solo la anon key.
-  const key = (isServer && serviceKey ? serviceKey : supabaseAnonKey) || "";
-  if (!key) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  // Niente ripiego sulla anon key: con RLS attiva fallirebbe in silenzio.
+  if (!serviceKey) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY");
   }
 
-  client = createClient(supabaseUrl, key);
+  client = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
   return client;
 }
 

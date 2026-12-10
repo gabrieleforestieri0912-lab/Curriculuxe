@@ -3,15 +3,15 @@ import { NextRequest, NextResponse } from "next/server";
 const DEV_FALLBACK_SECRET = "curriculuxe-dev-secret-change-in-production";
 
 /**
- * Verifica la firma HMAC-SHA256 del token utente usando Web Crypto
- * (disponibile su Edge runtime). Restituisce true se il token è valido.
+ * Verifica la firma HMAC-SHA256 del token utente usando Web Crypto.
+ * Restituisce l'id utente se il token è valido, altrimenti null.
  */
-async function isValidToken(token: string): Promise<boolean> {
+async function tokenUserId(token: string): Promise<string | null> {
   const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
 
   const secret = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? "" : DEV_FALLBACK_SECRET);
-  if (!secret) return false;
+  if (!secret) return null;
 
   try {
     const key = await crypto.subtle.importKey(
@@ -28,23 +28,49 @@ async function isValidToken(token: string): Promise<boolean> {
     const hex = Array.from(new Uint8Array(signature))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-    if (hex !== parts[1]) return false;
+    if (hex !== parts[1]) return null;
     // Stessa regola di verifyUserToken: token senza exp o scaduto = non valido.
-    const { exp } = JSON.parse(payload) as { exp?: unknown };
-    return typeof exp === "number" && exp * 1000 >= Date.now();
+    const { exp, id } = JSON.parse(payload) as { exp?: unknown; id?: unknown };
+    if (typeof exp !== "number" || exp * 1000 < Date.now() || !id) return null;
+    return String(id);
   } catch {
-    return false;
+    return null;
+  }
+}
+
+/**
+ * Il token è firmato ma non revocabile: un account cancellato resterebbe
+ * "loggato" sugli altri dispositivi fino alla scadenza. Una lettura per chiave
+ * primaria chiude il buco. Se il database non risponde si lascia passare:
+ * le API rifiutano comunque un utente che non esiste più.
+ */
+async function userExists(id: string): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return true;
+  try {
+    const res = await fetch(`${url}/rest/v1/users?select=id&id=eq.${encodeURIComponent(id)}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return true;
+    return ((await res.json()) as unknown[]).length > 0;
+  } catch {
+    return true;
   }
 }
 
 export async function proxy(request: NextRequest) {
   const userCookie = request.cookies.get("user");
+  const userId = userCookie?.value ? await tokenUserId(userCookie.value) : null;
 
-  if (!userCookie?.value || !(await isValidToken(userCookie.value))) {
+  if (!userId || !(await userExists(userId))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    if (userCookie) response.cookies.delete("user");
+    return response;
   }
 
   return NextResponse.next();
