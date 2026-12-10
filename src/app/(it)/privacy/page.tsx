@@ -137,8 +137,10 @@ export default function PrivacyPage() {
             <p>
               Conserviamo i dati finché l&apos;account è attivo e per il tempo
               necessario alle finalità descritte o agli obblighi di legge (es. dati
-              fiscali legati ai pagamenti). Puoi chiedere in qualsiasi momento la
-              cancellazione dell&apos;account e dei dati associati scrivendo a{" "}
+              fiscali legati ai pagamenti, conservati senza collegamento al tuo account). Puoi
+              scaricare tutti i tuoi dati o eliminare subito l&apos;account da{" "}
+              <Link href="/dashboard/settings" className="text-indigo-300 hover:text-indigo-200">Impostazioni → Privacy e dati</Link>
+              , oppure chiederlo dalla{" "}
               <Link href="/contatti" className="text-indigo-300 hover:text-indigo-200">pagina contatti</Link>
               .
             </p>

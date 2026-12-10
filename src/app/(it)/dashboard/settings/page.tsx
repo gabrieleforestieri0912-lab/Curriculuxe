@@ -45,6 +45,10 @@ export default function SettingsPage() {
   const [prefs, setPrefs] = useState<JobPrefs>({ market: "", seniority: "", remoteOnly: false });
   const [reduceMotion, setReduceMotion] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     try {
@@ -143,22 +147,9 @@ export default function SettingsPage() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const get = async (path: string) => {
-        try {
-          const res = await fetch(path);
-          if (!res.ok) return null;
-          return await res.json();
-        } catch {
-          return null;
-        }
-      };
-      const [me, cvs, history, targets, onboarding] = await Promise.all([
-        get("/api/auth/me"),
-        get("/api/cv"),
-        get("/api/cv/history"),
-        get("/api/targets"),
-        get("/api/onboarding/status"),
-      ]);
+      const res = await fetch("/api/account");
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as Record<string, unknown>;
       const local: Record<string, string | null> = {};
       try {
         for (let i = 0; i < localStorage.length; i += 1) {
@@ -170,10 +161,7 @@ export default function SettingsPage() {
       } catch {
         // ignore
       }
-      const blob = new Blob(
-        [JSON.stringify({ exportedAt: new Date().toISOString(), me, cvs, history, targets, onboarding, local }, null, 2)],
-        { type: "application/json" }
-      );
+      const blob = new Blob([JSON.stringify({ ...data, local }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -183,8 +171,38 @@ export default function SettingsPage() {
       a.remove();
       URL.revokeObjectURL(url);
       flash(tSettings.saved as string);
+    } catch {
+      flash(tSettings.exportError as string);
     } finally {
       setExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: deleteConfirm }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setDeleteError(data.error || (tSettings.deleteError as string));
+        return;
+      }
+      try {
+        localStorage.clear();
+      } catch {
+        // ignore
+      }
+      router.push("/?account_deleted=1");
+    } catch {
+      setDeleteError(tSettings.deleteError as string);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -463,13 +481,44 @@ export default function SettingsPage() {
                     <p className="text-sm text-white font-medium">{tSettings.deleteAccount}</p>
                     <p className="text-xs text-zinc-500">{tSettings.deleteAccountDesc}</p>
                   </div>
-                  <Link
-                    href="/contatti"
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen((open) => !open)}
+                    aria-expanded={deleteOpen}
                     className="inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 transition-colors"
                   >
                     {tSettings.deleteAccount}
-                  </Link>
+                  </button>
                 </div>
+                {deleteOpen && (
+                  <form onSubmit={handleDeleteAccount} className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 space-y-3">
+                    <p className="text-sm text-red-200">{tSettings.deleteWarning}</p>
+                    <label className="block text-xs text-zinc-400">
+                      {tSettings.deleteConfirmLabel}
+                      <input
+                        type="email"
+                        value={deleteConfirm}
+                        onChange={(e) => setDeleteConfirm(e.target.value)}
+                        autoComplete="off"
+                        required
+                        className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
+                      />
+                    </label>
+                    {deleteError && (
+                      <p role="alert" className="text-xs text-red-300">
+                        {deleteError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={deleting || !deleteConfirm.trim()}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-500 disabled:opacity-50 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      {deleting ? tSettings.deleting : tSettings.deleteConfirmButton}
+                    </button>
+                  </form>
+                )}
               </div>
             </motion.div>
 
