@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { navHref } from "@/lib/seo";
 import { resources } from "@/content/resources";
+import { openCookiePreferences } from "@/components/CookieConsent";
 
 export default function Footer() {
   const { t, lang } = useLanguage();
@@ -130,6 +131,13 @@ export default function Footer() {
             >
               Contatti
             </Link>
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="text-xs font-semibold text-zinc-500 hover:text-zinc-300 transition-colors"
+            >
+              {tFooter.cookiePrefs}
+            </button>
           </div>
         </motion.div>
       </div>

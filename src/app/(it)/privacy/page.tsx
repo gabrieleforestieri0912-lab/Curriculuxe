@@ -99,7 +99,9 @@ export default function PrivacyPage() {
               testo necessario (CV, job description, risposte alle simulazioni) viene
               trasmesso al nostro fornitore di intelligenza artificiale
               (infrastruttura compatibile OpenAI) esclusivamente per produrre il
-              risultato richiesto. I contenuti non vengono usati per addestrare
+              risultato richiesto. Prima dell&apos;invio email e numeri di telefono
+              vengono sostituiti con segnaposto e reinseriti solo sui nostri server:
+              il fornitore non li riceve. I contenuti non vengono usati per addestrare
               modelli pubblici né condivisi con altri utenti. Le analisi salvate
               restano nel tuo storico personale finché non le elimini.
             </p>
@@ -175,10 +177,12 @@ export default function PrivacyPage() {
               <li><strong className="text-white">Cookie di sessione</strong> (tecnico, httpOnly): mantiene il login in modo sicuro.</li>
               <li><strong className="text-white">Preferenza lingua</strong> (tecnico): ricorda italiano/inglese.</li>
               <li><strong className="text-white">Stripe e Google OAuth</strong> (tecnici di terze parti): necessari per pagamenti e login social durante l&apos;uso di tali funzioni.</li>
-              <li><strong className="text-white">Analytics anonime</strong> (Vercel): statistiche aggregate senza profilazione.</li>
+              <li><strong className="text-white">Preferenze locali</strong> (tecnico, memoria del browser): impostazioni dell&apos;app e la tua scelta sui cookie.</li>
+              <li><strong className="text-white">Statistiche anonime</strong> (Vercel Analytics e Speed Insights): visite e prestazioni in forma aggregata, senza profilazione. Si attivano solo se le accetti dal banner.</li>
             </ul>
             <p className="mt-2">
-              Non usiamo cookie di profilazione o marketing. Puoi comunque gestire o
+              Puoi cambiare scelta in qualsiasi momento da &quot;Preferenze cookie&quot; in
+              fondo a ogni pagina. Non usiamo cookie di profilazione o marketing. Puoi comunque gestire o
               bloccare i cookie dalle impostazioni del browser (il blocco dei cookie
               tecnici può impedire login e pagamenti).
             </p>
