@@ -2,7 +2,21 @@
 
 import type { ReactNode } from "react";
 import { cvTemplates } from "@/lib/templates/cvTemplates";
-import type { CvDoc, CvDocEducation, CvDocExperience } from "@/lib/cvDoc";
+import SortableList from "@/components/SortableList";
+import { moveItem, type CvDoc, type CvDocCustomSection, type CvDocEducation, type CvDocEntry, type CvDocExperience } from "@/lib/cvDoc";
+
+const SECTION_NAMES: Record<string, string> = {
+  summary: "Profilo professionale",
+  experience: "Esperienza lavorativa",
+  education: "Istruzione",
+  skills: "Competenze",
+  languages: "Lingue",
+  certifications: "Certificazioni",
+};
+
+const PRESETS = ["Progetti", "Volontariato", "Pubblicazioni", "Premi", "Interessi"];
+const newSectionId = () => Math.random().toString(36).slice(2, 10);
+const emptyEntry: CvDocEntry = { title: "", subtitle: "", period: "", description: "" };
 
 const input =
   "w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm placeholder:text-zinc-600 focus:outline-none focus:border-indigo-400/60";
@@ -41,6 +55,27 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
   const setEdu = (i: number, patch: Partial<CvDocEducation>) =>
     set("education", doc.education.map((e, j) => (j === i ? { ...e, ...patch } : e)));
 
+  const setCustom = (id: string, patch: Partial<CvDocCustomSection>) =>
+    set("customSections", doc.customSections.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const setEntry = (c: CvDocCustomSection, i: number, patch: Partial<CvDocEntry>) =>
+    setCustom(c.id, { entries: c.entries.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
+  const addCustom = (title: string) => {
+    const id = newSectionId();
+    onChange({
+      ...doc,
+      customSections: [...doc.customSections, { id, title, entries: [{ ...emptyEntry }] }],
+      sectionOrder: [...doc.sectionOrder, `custom:${id}`],
+    });
+  };
+  const removeCustom = (id: string) =>
+    onChange({
+      ...doc,
+      customSections: doc.customSections.filter((c) => c.id !== id),
+      sectionOrder: doc.sectionOrder.filter((s) => s !== `custom:${id}`),
+    });
+  const sectionName = (id: string) =>
+    SECTION_NAMES[id] || doc.customSections.find((c) => `custom:${c.id}` === id)?.title || "Sezione personalizzata";
+
   return (
     <div className="space-y-4">
       <Group title="Template">
@@ -51,6 +86,18 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
             </option>
           ))}
         </select>
+      </Group>
+
+      <Group title="Ordine delle sezioni">
+        <p className="text-xs text-zinc-500">Trascina o usa le frecce. Nei template a due colonne competenze, lingue e certificazioni restano nella colonna laterale.</p>
+        <SortableList items={doc.sectionOrder} itemLabel={sectionName} onMove={(a, b) => set("sectionOrder", moveItem(doc.sectionOrder, a, b))}>
+          {(id, _i, controls) => (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5">
+              <span className="text-sm text-zinc-200 truncate">{sectionName(id)}</span>
+              {controls}
+            </div>
+          )}
+        </SortableList>
       </Group>
 
       <Group title="Dati personali">
@@ -83,8 +130,10 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
         }
       >
         {doc.experience.length === 0 && <p className="text-xs text-zinc-500">Nessuna esperienza: aggiungine una.</p>}
-        {doc.experience.map((exp, i) => (
-          <div key={i} className="rounded-xl border border-white/10 p-3 space-y-3">
+        <SortableList items={doc.experience} itemLabel={(e, i) => e.role || `Esperienza ${i + 1}`} onMove={(a, b) => set("experience", moveItem(doc.experience, a, b))}>
+        {(exp, i, controls) => (
+          <div className="rounded-xl border border-white/10 p-3 space-y-3">
+            <div className="flex justify-end">{controls}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Ruolo"><input className={input} value={exp.role} onChange={(e) => setExp(i, { role: e.target.value })} /></Field>
               <Field label="Azienda"><input className={input} value={exp.company} onChange={(e) => setExp(i, { company: e.target.value })} /></Field>
@@ -97,7 +146,8 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
               Rimuovi esperienza
             </button>
           </div>
-        ))}
+        )}
+        </SortableList>
       </Group>
 
       <Group
@@ -109,8 +159,10 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
         }
       >
         {doc.education.length === 0 && <p className="text-xs text-zinc-500">Nessun titolo di studio: aggiungine uno.</p>}
-        {doc.education.map((edu, i) => (
-          <div key={i} className="rounded-xl border border-white/10 p-3 space-y-3">
+        <SortableList items={doc.education} itemLabel={(e, i) => e.degree || `Titolo ${i + 1}`} onMove={(a, b) => set("education", moveItem(doc.education, a, b))}>
+        {(edu, i, controls) => (
+          <div className="rounded-xl border border-white/10 p-3 space-y-3">
+            <div className="flex justify-end">{controls}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Titolo"><input className={input} value={edu.degree} onChange={(e) => setEdu(i, { degree: e.target.value })} /></Field>
               <Field label="Scuola / Università"><input className={input} value={edu.school} onChange={(e) => setEdu(i, { school: e.target.value })} /></Field>
@@ -120,7 +172,8 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
               Rimuovi titolo
             </button>
           </div>
-        ))}
+        )}
+        </SortableList>
       </Group>
 
       <Group title="Competenze, lingue, certificazioni">
@@ -133,6 +186,56 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
         <Field label="Certificazioni">
           <textarea className={`${input} h-16 resize-y`} value={doc.certifications} onChange={(e) => set("certifications", e.target.value)} />
         </Field>
+      </Group>
+
+      {doc.customSections.map((c) => (
+        <Group
+          key={c.id}
+          title={c.title || "Sezione personalizzata"}
+          action={
+            <button type="button" className={smallBtn} onClick={() => removeCustom(c.id)}>
+              Elimina sezione
+            </button>
+          }
+        >
+          <Field label="Titolo della sezione">
+            <input className={input} value={c.title} onChange={(e) => setCustom(c.id, { title: e.target.value })} />
+          </Field>
+          <SortableList items={c.entries} itemLabel={(e, i) => e.title || `Voce ${i + 1}`} onMove={(a, b) => setCustom(c.id, { entries: moveItem(c.entries, a, b) })}>
+            {(entry, i, controls) => (
+              <div className="rounded-xl border border-white/10 p-3 space-y-3">
+                <div className="flex justify-end">{controls}</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Field label="Titolo"><input className={input} value={entry.title} onChange={(e) => setEntry(c, i, { title: e.target.value })} /></Field>
+                  <Field label="Sottotitolo / Ente"><input className={input} value={entry.subtitle} onChange={(e) => setEntry(c, i, { subtitle: e.target.value })} /></Field>
+                  <Field label="Periodo"><input className={input} value={entry.period} onChange={(e) => setEntry(c, i, { period: e.target.value })} /></Field>
+                </div>
+                <Field label="Descrizione">
+                  <textarea className={`${input} h-20 resize-y`} value={entry.description} onChange={(e) => setEntry(c, i, { description: e.target.value })} />
+                </Field>
+                <button type="button" className={smallBtn} onClick={() => setCustom(c.id, { entries: c.entries.filter((_, j) => j !== i) })}>
+                  Rimuovi voce
+                </button>
+              </div>
+            )}
+          </SortableList>
+          <button type="button" className={smallBtn} onClick={() => setCustom(c.id, { entries: [...c.entries, { ...emptyEntry }] })}>
+            + Aggiungi voce
+          </button>
+        </Group>
+      ))}
+
+      <Group title="Aggiungi una sezione">
+        <div className="flex flex-wrap gap-2">
+          {PRESETS.map((title) => (
+            <button key={title} type="button" className={smallBtn} onClick={() => addCustom(title)}>
+              + {title}
+            </button>
+          ))}
+          <button type="button" className={smallBtn} onClick={() => addCustom("")}>
+            + Sezione vuota
+          </button>
+        </div>
       </Group>
     </div>
   );

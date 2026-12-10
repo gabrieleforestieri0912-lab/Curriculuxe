@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { getTemplateById } from "@/lib/templates/cvTemplates";
-import { splitItems, type CvDoc } from "@/lib/cvDoc";
+import { SIDEBAR_SECTIONS, splitItems, type CvDoc } from "@/lib/cvDoc";
 
 /**
  * Il CV impaginato con il template scelto. Unico componente usato per
@@ -44,46 +44,43 @@ export default function CvDocument({ doc, id }: { doc: CvDoc; id?: string }) {
       </div>
     );
 
-  const main = (
-    <>
-      {doc.summary && section("Profilo professionale", <p style={{ margin: 0, whiteSpace: "pre-line" }}>{doc.summary}</p>)}
-      {doc.experience.length > 0 &&
-        section(
-          "Esperienza lavorativa",
-          doc.experience.map((e, i) => (
-            <div key={i} style={{ marginBottom: 10, breakInside: "avoid" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                <strong>{e.role}</strong>
-                <span style={{ color: t.secondaryText, fontSize: 11.5, whiteSpace: "nowrap" }}>{e.period}</span>
-              </div>
-              {e.company && <div style={{ color: t.secondaryText }}>{e.company}</div>}
-              {e.description && <p style={{ margin: "3px 0 0", whiteSpace: "pre-line" }}>{e.description}</p>}
-            </div>
-          ))
-        )}
-      {doc.education.length > 0 &&
-        section(
-          "Istruzione",
-          doc.education.map((e, i) => (
-            <div key={i} style={{ marginBottom: 8, breakInside: "avoid" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                <strong>{e.degree}</strong>
-                <span style={{ color: t.secondaryText, fontSize: 11.5 }}>{e.year}</span>
-              </div>
-              {e.school && <div style={{ color: t.secondaryText }}>{e.school}</div>}
-            </div>
-          ))
-        )}
-    </>
+  const entryRow = (key: number, title: string, period: string, subtitle: string, description = "") => (
+    <div key={key} style={{ marginBottom: 10, breakInside: "avoid" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <strong>{title}</strong>
+        <span style={{ color: t.secondaryText, fontSize: 11.5, whiteSpace: "nowrap" }}>{period}</span>
+      </div>
+      {subtitle && <div style={{ color: t.secondaryText }}>{subtitle}</div>}
+      {description && <p style={{ margin: "3px 0 0", whiteSpace: "pre-line" }}>{description}</p>}
+    </div>
   );
 
-  const side = (
-    <>
-      {doc.skills && section("Competenze", items(doc.skills))}
-      {doc.languages && section("Lingue", items(doc.languages))}
-      {doc.certifications && section("Certificazioni", items(doc.certifications))}
-    </>
-  );
+  // Ogni sezione per id; null = vuota, non si stampa.
+  const render = (id: string): ReactNode => {
+    switch (id) {
+      case "summary":
+        return doc.summary && section("Profilo professionale", <p style={{ margin: 0, whiteSpace: "pre-line" }}>{doc.summary}</p>);
+      case "experience":
+        return doc.experience.length > 0 && section("Esperienza lavorativa", doc.experience.map((e, i) => entryRow(i, e.role, e.period, e.company, e.description)));
+      case "education":
+        return doc.education.length > 0 && section("Istruzione", doc.education.map((e, i) => entryRow(i, e.degree, e.year, e.school)));
+      case "skills":
+        return doc.skills && section("Competenze", items(doc.skills));
+      case "languages":
+        return doc.languages && section("Lingue", items(doc.languages));
+      case "certifications":
+        return doc.certifications && section("Certificazioni", items(doc.certifications));
+      default: {
+        const custom = doc.customSections.find((c) => `custom:${c.id}` === id);
+        if (!custom || (!custom.title && custom.entries.length === 0)) return null;
+        return section(custom.title || "Altro", custom.entries.map((e, i) => entryRow(i, e.title, e.period, e.subtitle, e.description)));
+      }
+    }
+  };
+
+  const block = (ids: string[]) => ids.map((id) => <Fragment key={id}>{render(id)}</Fragment>);
+  const mainIds = twoCol ? doc.sectionOrder.filter((id) => !SIDEBAR_SECTIONS.has(id)) : doc.sectionOrder;
+  const sideIds = twoCol ? doc.sectionOrder.filter((id) => SIDEBAR_SECTIONS.has(id)) : [];
 
   return (
     <article
@@ -115,14 +112,11 @@ export default function CvDocument({ doc, id }: { doc: CvDoc; id?: string }) {
 
       {twoCol ? (
         <div style={{ display: "flex", gap: 24 }}>
-          <div style={{ flex: 2, minWidth: 0 }}>{main}</div>
-          <div style={{ flex: 1, minWidth: 0 }}>{side}</div>
+          <div style={{ flex: 2, minWidth: 0 }}>{block(mainIds)}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>{block(sideIds)}</div>
         </div>
       ) : (
-        <>
-          {main}
-          {side}
-        </>
+        block(mainIds)
       )}
     </article>
   );

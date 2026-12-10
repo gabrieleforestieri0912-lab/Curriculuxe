@@ -26,3 +26,16 @@ describe("helper", () => {
     expect(cvFileName(toCvDoc({ personalInfo: { name: "Niccolò D'Amato" } }))).toBe("CV-Niccolo-D-Amato");
   });
 });
+
+describe("ordine sezioni", () => {
+  it("scarta id sconosciuti/doppi e accoda le sezioni mancanti", async () => {
+    const { normalizeOrder } = await import("@/lib/cvDoc");
+    const order = normalizeOrder(["skills", "bogus", "skills", "custom:p1"], [{ id: "p1", title: "Progetti", entries: [] }]);
+    expect(order).toEqual(["skills", "custom:p1", "summary", "experience", "education", "languages", "certifications"]);
+  });
+  it("sposta un elemento e ignora indici fuori range", async () => {
+    const { moveItem } = await import("@/lib/cvDoc");
+    expect(moveItem(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
+    expect(moveItem(["a", "b"], 0, 5)).toEqual(["a", "b"]);
+  });
+});

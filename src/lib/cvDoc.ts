@@ -16,6 +16,23 @@ export interface CvDocEducation {
   year: string;
 }
 
+export interface CvDocEntry {
+  title: string;
+  subtitle: string;
+  period: string;
+  description: string;
+}
+
+/** Sezione libera (progetti, volontariato, pubblicazioni...). */
+export interface CvDocCustomSection {
+  id: string;
+  title: string;
+  entries: CvDocEntry[];
+}
+
+export const BUILTIN_SECTIONS = ["summary", "experience", "education", "skills", "languages", "certifications"] as const;
+export const SIDEBAR_SECTIONS = new Set<string>(["skills", "languages", "certifications"]);
+
 export interface CvDoc {
   template: string;
   personalInfo: { name: string; email: string; phone: string; city: string };
@@ -25,6 +42,9 @@ export interface CvDoc {
   skills: string;
   languages: string;
   certifications: string;
+  customSections: CvDocCustomSection[];
+  /** Ordine di stampa: id delle sezioni standard e "custom:<id>". */
+  sectionOrder: string[];
 }
 
 // Niente trim: l'editor passa di qui a ogni tasto e mangerebbe gli spazi.
@@ -34,6 +54,16 @@ const list = (v: unknown): Record<string, unknown>[] =>
 
 export function toCvDoc(row: Record<string, unknown> | null | undefined): CvDoc {
   const r = row || {};
+  const customSections = list(r.customSections).map((c, i) => ({
+    id: str(c.id) || `s${i + 1}`,
+    title: str(c.title),
+    entries: list(c.entries).map((e) => ({
+      title: str(e.title),
+      subtitle: str(e.subtitle),
+      period: str(e.period),
+      description: str(e.description),
+    })),
+  }));
   const pi = (r.personalInfo && typeof r.personalInfo === "object" ? r.personalInfo : {}) as Record<string, unknown>;
   return {
     template: str(r.template) || "moderno",
@@ -53,7 +83,33 @@ export function toCvDoc(row: Record<string, unknown> | null | undefined): CvDoc 
     skills: str(r.skills),
     languages: str(r.languages),
     certifications: str(r.certifications),
+    customSections,
+    sectionOrder: normalizeOrder(r.sectionOrder, customSections),
   };
+}
+
+/** Ordine valido: niente id sconosciuti o doppi, sezioni mancanti in coda. */
+export function normalizeOrder(order: unknown, customSections: CvDocCustomSection[]): string[] {
+  const all = [...BUILTIN_SECTIONS, ...customSections.map((c) => `custom:${c.id}`)];
+  const valid = new Set(all);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const id of Array.isArray(order) ? order : []) {
+    if (typeof id === "string" && valid.has(id) && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return [...out, ...all.filter((id) => !seen.has(id))];
+}
+
+/** Sposta un elemento da una posizione all'altra (drag & drop, frecce). */
+export function moveItem<T>(list: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
 }
 
 /** Unici campi del CV che l'utente puo' scrivere via API (niente score, userId, ...). */
@@ -66,6 +122,8 @@ export const EDITABLE_CV_FIELDS = [
   "skills",
   "languages",
   "certifications",
+  "customSections",
+  "sectionOrder",
 ] as const;
 
 export function pickEditable(input: unknown): Record<string, unknown> {

@@ -36,25 +36,33 @@ export function buildCvDocx(doc: CvDoc): Document {
     new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: [email, phone, city].filter(Boolean).join("  •  "), color: "666666" })] }),
   ];
 
-  if (doc.summary) children.push(heading("Profilo professionale"), ...lines(doc.summary));
-  if (doc.experience.length) {
-    children.push(heading("Esperienza lavorativa"));
-    for (const e of doc.experience) {
-      children.push(titleRow(e.role, e.period));
-      if (e.company) children.push(new Paragraph({ children: [new TextRun({ text: e.company, italics: true, color: "666666" })] }));
-      children.push(...lines(e.description), new Paragraph({ spacing: { after: 80 }, children: [] }));
+  const entry = (title: string, period: string, subtitle: string, description: string) => {
+    children.push(titleRow(title, period));
+    if (subtitle) children.push(new Paragraph({ children: [new TextRun({ text: subtitle, italics: true, color: "666666" })] }));
+    if (description) children.push(...lines(description));
+    children.push(new Paragraph({ spacing: { after: 60 }, children: [] }));
+  };
+
+  // Stesso ordine scelto nell'editor (in DOCX sempre a colonna singola).
+  for (const id of doc.sectionOrder) {
+    if (id === "summary" && doc.summary) children.push(heading("Profilo professionale"), ...lines(doc.summary));
+    else if (id === "experience" && doc.experience.length) {
+      children.push(heading("Esperienza lavorativa"));
+      doc.experience.forEach((e) => entry(e.role, e.period, e.company, e.description));
+    } else if (id === "education" && doc.education.length) {
+      children.push(heading("Istruzione"));
+      doc.education.forEach((e) => entry(e.degree, e.year, e.school, ""));
+    } else if (id === "skills" && doc.skills) children.push(heading("Competenze"), ...bullets(doc.skills));
+    else if (id === "languages" && doc.languages) children.push(heading("Lingue"), ...bullets(doc.languages));
+    else if (id === "certifications" && doc.certifications) children.push(heading("Certificazioni"), ...bullets(doc.certifications));
+    else {
+      const custom = doc.customSections.find((c) => `custom:${c.id}` === id);
+      if (custom && (custom.title || custom.entries.length)) {
+        children.push(heading(custom.title || "Altro"));
+        custom.entries.forEach((e) => entry(e.title, e.period, e.subtitle, e.description));
+      }
     }
   }
-  if (doc.education.length) {
-    children.push(heading("Istruzione"));
-    for (const e of doc.education) {
-      children.push(titleRow(e.degree, e.year));
-      if (e.school) children.push(new Paragraph({ children: [new TextRun({ text: e.school, italics: true, color: "666666" })] }));
-    }
-  }
-  if (doc.skills) children.push(heading("Competenze"), ...bullets(doc.skills));
-  if (doc.languages) children.push(heading("Lingue"), ...bullets(doc.languages));
-  if (doc.certifications) children.push(heading("Certificazioni"), ...bullets(doc.certifications));
 
   return new Document({
     creator: "Curriculuxe",

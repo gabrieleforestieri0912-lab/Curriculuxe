@@ -83,14 +83,23 @@ export async function PUT(
       return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
     }
 
-    const { error } = await supabase
-      .from("cvs")
-      .update({ ...updates, updatedAt: new Date() })
-      .eq("id", cvId);
+    const payload: Record<string, unknown> = { ...updates, updatedAt: new Date() };
+    const save = () => supabase.from("cvs").update(payload).eq("id", cvId);
+    let { error } = await save();
+    // Migrazione non ancora eseguita: si salva il resto senza le colonne nuove.
+    const skipped: string[] = [];
+    while (error && skipped.length < 3) {
+      const column = /Could not find the '([^']+)' column/.exec(error.message || "")?.[1];
+      if (!column || !(column in payload)) break;
+      delete payload[column];
+      skipped.push(column);
+      ({ error } = await save());
+    }
+    if (skipped.length) console.warn("Colonne cvs mancanti (eseguire supabase-migration-cv-builder.sql):", skipped);
 
     if (error) throw error;
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, ...(skipped.length ? { skipped } : {}) });
   } catch (error) {
     console.error("Error updating CV:", error);
     return NextResponse.json(
