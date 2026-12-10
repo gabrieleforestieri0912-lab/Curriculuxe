@@ -46,6 +46,7 @@ export default function SettingsPage() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [openingPortal, setOpeningPortal] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -176,6 +177,22 @@ export default function SettingsPage() {
     } finally {
       setExporting(false);
     }
+  };
+
+  const handleBillingPortal = async () => {
+    setOpeningPortal(true);
+    try {
+      const res = await fetch("/api/billing/portal", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      flash(data.error || (tSettings.portalError as string));
+    } catch {
+      flash(tSettings.portalError as string);
+    }
+    setOpeningPortal(false);
   };
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
@@ -320,6 +337,16 @@ export default function SettingsPage() {
                   >
                     {tSettings.managePlan} →
                   </Link>
+                  {plan !== "Free" && (
+                    <button
+                      type="button"
+                      onClick={handleBillingPortal}
+                      disabled={openingPortal}
+                      className="block mt-1 text-xs font-semibold text-fuchsia-400 hover:text-fuchsia-300 disabled:opacity-50"
+                    >
+                      {openingPortal ? tSettings.openingPortal : tSettings.billingPortal} →
+                    </button>
+                  )}
                 </div>
               </div>
             </motion.div>
