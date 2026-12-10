@@ -260,13 +260,23 @@ export default function CVPage() {
                       <h1 className="text-2xl font-bold text-white">Il tuo Curriculum</h1>
                       <span className="text-sm text-zinc-400 capitalize">Template: {cv?.template}</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => printCv(doc)}
-                      className="btn-primary text-white px-5 py-2.5 rounded-full font-semibold text-sm"
-                    >
-                      Scarica PDF
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => printCv(doc)}
+                        className="btn-primary text-white px-5 py-2.5 rounded-full font-semibold text-sm"
+                      >
+                        Scarica PDF
+                      </button>
+                      <button
+                        type="button"
+                        // Import dinamico: la libreria docx si scarica solo al click.
+                        onClick={() => import("@/lib/cvDocx").then((m) => m.downloadCvDocx(doc))}
+                        className="px-5 py-2.5 rounded-full font-semibold text-sm text-white border border-white/15 bg-white/5 hover:bg-white/10"
+                      >
+                        Scarica DOCX
+                      </button>
+                    </div>
                   </div>
 
                   <div className="rounded-xl overflow-hidden shadow-2xl">
