@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
 import { getRequestUser } from "@/lib/apiAuth";
-import { pickEditable } from "@/lib/cvDoc";
+import { isValidPhoto, pickEditable } from "@/lib/cvDoc";
 
 export async function GET(
   request: NextRequest,
@@ -81,6 +81,10 @@ export async function PUT(
     const updates = pickEditable(await request.json());
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
+    }
+    const photo = (updates.personalInfo as Record<string, unknown> | undefined)?.photo;
+    if (photo && !isValidPhoto(photo)) {
+      return NextResponse.json({ error: "Foto non valida: usa JPG, PNG o WebP sotto i 300 KB" }, { status: 400 });
     }
 
     const payload: Record<string, unknown> = { ...updates, updatedAt: new Date() };

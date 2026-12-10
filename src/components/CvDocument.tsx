@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { getTemplateById } from "@/lib/templates/cvTemplates";
-import { SIDEBAR_SECTIONS, splitItems, type CvDoc } from "@/lib/cvDoc";
+import { SIDEBAR_SECTIONS, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
 
 /**
  * Il CV impaginato con il template scelto. Unico componente usato per
@@ -101,13 +101,25 @@ export default function CvDocument({ doc, id }: { doc: CvDoc; id?: string }) {
         WebkitPrintColorAdjust: "exact",
       }}
     >
-      <header style={{ borderBottom: `2px solid ${t.accentColor}`, paddingBottom: 12, marginBottom: 18 }}>
+      <header style={{ borderBottom: `2px solid ${t.accentColor}`, paddingBottom: 12, marginBottom: 18, display: "flex", alignItems: "center", gap: 18 }}>
+        {showsPhoto(doc) && (
+          // eslint-disable-next-line @next/next/no-img-element -- data URL inline: next/image non ottimizza nulla qui
+          <img
+            src={doc.personalInfo.photo}
+            alt={`Foto di ${name || "profilo"}`}
+            width={84}
+            height={84}
+            style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover", border: `2px solid ${t.accentColor}`, flexShrink: 0 }}
+          />
+        )}
+        <div style={{ minWidth: 0 }}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, color: t.headerStyle === "simple" ? t.textColor : t.accentColor }}>
           {name || "Nome Cognome"}
         </h1>
         {contacts.length > 0 && (
           <p style={{ margin: "6px 0 0", color: t.secondaryText, fontSize: 12 }}>{contacts.join("  •  ")}</p>
         )}
+        </div>
       </header>
 
       {twoCol ? (

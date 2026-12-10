@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cvTemplates } from "@/lib/templates/cvTemplates";
 import SortableList from "@/components/SortableList";
-import { moveItem, type CvDoc, type CvDocCustomSection, type CvDocEducation, type CvDocEntry, type CvDocExperience } from "@/lib/cvDoc";
+import { MAX_PHOTO_CHARS, moveItem, photoAllowed, type CvDoc, type CvDocCustomSection, type CvDocEducation, type CvDocEntry, type CvDocExperience } from "@/lib/cvDoc";
 
 const SECTION_NAMES: Record<string, string> = {
   summary: "Profilo professionale",
@@ -15,6 +15,27 @@ const SECTION_NAMES: Record<string, string> = {
 };
 
 const PRESETS = ["Progetti", "Volontariato", "Pubblicazioni", "Premi", "Interessi"];
+/** Ritaglio quadrato centrato, 320 px, JPEG: ~20-40 KB invece di foto da megabyte. */
+async function resizePhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const size = Math.min(320, side);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    canvas.getContext("2d")?.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 const newSectionId = () => Math.random().toString(36).slice(2, 10);
 const emptyEntry: CvDocEntry = { title: "", subtitle: "", period: "", description: "" };
 
@@ -46,9 +67,23 @@ const smallBtn = "text-xs px-3 py-1.5 rounded-lg border border-white/10 bg-white
 
 /** Form controllato: ogni modifica restituisce un nuovo CvDoc. */
 export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc: CvDoc) => void }) {
+  const [photoError, setPhotoError] = useState("");
   const set = <K extends keyof CvDoc>(key: K, value: CvDoc[K]) => onChange({ ...doc, [key]: value });
-  const setInfo = (key: keyof CvDoc["personalInfo"], value: string) =>
+  const setInfo = <K extends keyof CvDoc["personalInfo"]>(key: K, value: CvDoc["personalInfo"][K]) =>
     set("personalInfo", { ...doc.personalInfo, [key]: value });
+
+  const uploadPhoto = async (file: File | undefined) => {
+    setPhotoError("");
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setPhotoError("Scegli un'immagine (JPG, PNG, WebP).");
+    try {
+      const photo = await resizePhoto(file);
+      if (photo.length > MAX_PHOTO_CHARS) return setPhotoError("Immagine troppo pesante anche dopo il ridimensionamento.");
+      setInfo("photo", photo);
+    } catch {
+      setPhotoError("Impossibile leggere l'immagine.");
+    }
+  };
 
   const setExp = (i: number, patch: Partial<CvDocExperience>) =>
     set("experience", doc.experience.map((e, j) => (j === i ? { ...e, ...patch } : e)));
@@ -115,6 +150,34 @@ export default function CvEditor({ doc, onChange }: { doc: CvDoc; onChange: (doc
             <input className={input} value={doc.personalInfo.city} onChange={(e) => setInfo("city", e.target.value)} autoComplete="address-level2" />
           </Field>
         </div>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {doc.personalInfo.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- anteprima di un data URL locale
+            <img src={doc.personalInfo.photo} alt="Foto profilo" className="w-14 h-14 rounded-full object-cover border border-white/20" />
+          ) : (
+            <div className="w-14 h-14 rounded-full border border-dashed border-white/20 grid place-items-center text-[10px] text-zinc-500">Foto</div>
+          )}
+          <label className={`${smallBtn} cursor-pointer`}>
+            {doc.personalInfo.photo ? "Cambia foto" : "Carica foto"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => uploadPhoto(e.target.files?.[0])} />
+          </label>
+          {doc.personalInfo.photo && (
+            <>
+              <button type="button" className={smallBtn} onClick={() => setInfo("photo", "")}>
+                Rimuovi
+              </button>
+              <label className="flex items-center gap-2 text-xs text-zinc-300">
+                <input type="checkbox" checked={doc.personalInfo.showPhoto} onChange={(e) => setInfo("showPhoto", e.target.checked)} />
+                Mostra nel CV
+              </label>
+            </>
+          )}
+        </div>
+        {photoError && <p className="text-xs text-red-400" role="alert">{photoError}</p>}
+        {doc.personalInfo.photo && !photoAllowed(doc.template) && (
+          <p className="text-xs text-amber-300">Il template ATS non mostra la foto: i sistemi di selezione automatica la scartano.</p>
+        )}
+        <p className="text-xs text-zinc-500">In Italia ed Europa la foto è comune; per candidature in USA e UK è meglio senza.</p>
       </Group>
 
       <Group title="Profilo professionale">

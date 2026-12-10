@@ -1,6 +1,6 @@
-import { BorderStyle, Document, Packer, Paragraph, TabStopType, TextRun } from "docx";
+import { BorderStyle, Document, ImageRun, Packer, Paragraph, TabStopType, TextRun } from "docx";
 import { getTemplateById } from "@/lib/templates/cvTemplates";
-import { cvFileName, splitItems, type CvDoc } from "@/lib/cvDoc";
+import { cvFileName, showsPhoto, splitItems, type CvDoc } from "@/lib/cvDoc";
 
 // A4 con margini di 2 cm: larghezza utile in twip per il tab a destra delle date.
 const RIGHT_TAB = 11906 - 2 * 1134;
@@ -31,10 +31,19 @@ export function buildCvDocx(doc: CvDoc): Document {
   const lines = (text: string) => text.split("\n").filter(Boolean).map((l) => new Paragraph({ children: [new TextRun(l)] }));
   const bullets = (text: string) => splitItems(text).map((s) => new Paragraph({ text: s, bullet: { level: 0 } }));
 
-  const children: Paragraph[] = [
+  const children: Paragraph[] = [];
+  if (showsPhoto(doc)) {
+    const [meta, b64] = doc.personalInfo.photo.split(",");
+    const type = meta.includes("png") ? "png" : "jpg"; // webp non supportato da Word: si salta
+    if (!meta.includes("webp")) {
+      const data = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      children.push(new Paragraph({ children: [new ImageRun({ type, data, transformation: { width: 90, height: 90 } })] }));
+    }
+  }
+  children.push(
     new Paragraph({ children: [new TextRun({ text: name || "Nome Cognome", bold: true, size: 40, color: accent })] }),
-    new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: [email, phone, city].filter(Boolean).join("  •  "), color: "666666" })] }),
-  ];
+    new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: [email, phone, city].filter(Boolean).join("  •  "), color: "666666" })] })
+  );
 
   const entry = (title: string, period: string, subtitle: string, description: string) => {
     children.push(titleRow(title, period));

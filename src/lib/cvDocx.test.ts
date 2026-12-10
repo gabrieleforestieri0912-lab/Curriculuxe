@@ -17,3 +17,14 @@ describe("export DOCX", () => {
     for (const text of ["Mario Rossi", "Developer", "Acme", "Riga 2", "React", "SQL"]) expect(value).toContain(text);
   });
 });
+
+describe("export DOCX con foto", () => {
+  it("include la foto come immagine nel documento", async () => {
+    // PNG 1x1 valido
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const buf = await Packer.toBuffer(buildCvDocx(toCvDoc({ template: "moderno", personalInfo: { name: "A", photo: png } })));
+    expect(buf.includes(Buffer.from("word/media/"))).toBe(true);
+    const ats = await Packer.toBuffer(buildCvDocx(toCvDoc({ template: "ats", personalInfo: { name: "A", photo: png } })));
+    expect(ats.includes(Buffer.from("word/media/"))).toBe(false);
+  });
+});

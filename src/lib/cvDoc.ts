@@ -35,7 +35,7 @@ export const SIDEBAR_SECTIONS = new Set<string>(["skills", "languages", "certifi
 
 export interface CvDoc {
   template: string;
-  personalInfo: { name: string; email: string; phone: string; city: string };
+  personalInfo: { name: string; email: string; phone: string; city: string; photo: string; showPhoto: boolean };
   summary: string;
   experience: CvDocExperience[];
   education: CvDocEducation[];
@@ -67,7 +67,14 @@ export function toCvDoc(row: Record<string, unknown> | null | undefined): CvDoc 
   const pi = (r.personalInfo && typeof r.personalInfo === "object" ? r.personalInfo : {}) as Record<string, unknown>;
   return {
     template: str(r.template) || "moderno",
-    personalInfo: { name: str(pi.name), email: str(pi.email), phone: str(pi.phone), city: str(pi.city) },
+    personalInfo: {
+      name: str(pi.name),
+      email: str(pi.email),
+      phone: str(pi.phone),
+      city: str(pi.city),
+      photo: isValidPhoto(pi.photo) ? (pi.photo as string) : "",
+      showPhoto: pi.showPhoto !== false,
+    },
     summary: str(r.summary),
     experience: list(r.experience).map((e) => ({
       role: str(e.role),
@@ -111,6 +118,16 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   next.splice(to, 0, item);
   return next;
 }
+
+/** Foto ammessa: solo immagine inline (mai URL esterni o javascript:), max ~300 KB. */
+export const MAX_PHOTO_CHARS = 400_000;
+export function isValidPhoto(v: unknown): boolean {
+  return typeof v === "string" && v.length <= MAX_PHOTO_CHARS && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
+
+/** Il template ATS non stampa mai la foto: i sistemi ATS la scartano o sbagliano il parsing. */
+export const photoAllowed = (template: string) => template !== "ats";
+export const showsPhoto = (doc: CvDoc) => !!doc.personalInfo.photo && doc.personalInfo.showPhoto && photoAllowed(doc.template);
 
 /** Unici campi del CV che l'utente puo' scrivere via API (niente score, userId, ...). */
 export const EDITABLE_CV_FIELDS = [

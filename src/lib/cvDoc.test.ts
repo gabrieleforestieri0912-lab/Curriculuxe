@@ -39,3 +39,22 @@ describe("ordine sezioni", () => {
     expect(moveItem(["a", "b"], 0, 5)).toEqual(["a", "b"]);
   });
 });
+
+describe("foto profilo", () => {
+  it("accetta solo immagini inline base64", async () => {
+    const { isValidPhoto } = await import("@/lib/cvDoc");
+    expect(isValidPhoto("data:image/jpeg;base64,/9j/4AAQ==")).toBe(true);
+    expect(isValidPhoto("javascript:alert(1)")).toBe(false);
+    expect(isValidPhoto("https://evil.example/x.jpg")).toBe(false);
+    expect(isValidPhoto('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false);
+    expect(isValidPhoto("data:image/png;base64," + "A".repeat(500_000))).toBe(false);
+  });
+  it("toCvDoc scarta foto non valide e il template ATS la nasconde", async () => {
+    const { toCvDoc, showsPhoto } = await import("@/lib/cvDoc");
+    expect(toCvDoc({ personalInfo: { photo: "javascript:x" } }).personalInfo.photo).toBe("");
+    const doc = toCvDoc({ template: "moderno", personalInfo: { photo: "data:image/png;base64,iVBO" } });
+    expect(showsPhoto(doc)).toBe(true);
+    expect(showsPhoto({ ...doc, template: "ats" })).toBe(false);
+    expect(showsPhoto({ ...doc, personalInfo: { ...doc.personalInfo, showPhoto: false } })).toBe(false);
+  });
+});
