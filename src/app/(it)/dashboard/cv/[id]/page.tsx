@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import CvSideChat from "@/components/CvSideChat";
+import CvDocument from "@/components/CvDocument";
+import { CvPrintPortal, printCv } from "@/components/CvPrint";
+import { toCvDoc } from "@/lib/cvDoc";
 
 interface CVData {
   _id?: string;
@@ -234,6 +237,7 @@ export default function CVPage() {
   }
 
   const versions = cv?.applicationVersions as Version[] | undefined;
+  const doc = toCvDoc(cv as Record<string, unknown> | null);
 
   return (
     <section className="relative min-h-screen overflow-hidden">
@@ -251,68 +255,27 @@ export default function CVPage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="glass-card rounded-2xl p-5 sm:p-8 mb-6"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
-                    <h1 className="text-2xl font-bold text-white">Il tuo Curriculum</h1>
-                    <span className="text-sm text-zinc-400 capitalize">{cv?.template}</span>
-                  </div>
-
-                  <div className="bg-white text-slate-900 rounded-xl p-5 sm:p-8 shadow-2xl overflow-hidden">
-                    <div className="border-b-2 border-slate-900 pb-4 mb-4">
-                      <h2 className="text-2xl font-bold">{cv?.personalInfo?.name || "Nome Cognome"}</h2>
-                      <div className="flex flex-wrap gap-4 mt-2 text-sm text-slate-600">
-                        <span>{cv?.personalInfo?.email}</span>
-                        <span>•</span>
-                        <span>{cv?.personalInfo?.phone}</span>
-                        <span>•</span>
-                        <span>{cv?.personalInfo?.city}</span>
-                      </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                    <div>
+                      <h1 className="text-2xl font-bold text-white">Il tuo Curriculum</h1>
+                      <span className="text-sm text-zinc-400 capitalize">Template: {cv?.template}</span>
                     </div>
-
-                    {cv?.summary && (
-                      <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Profilo Professionale</h3>
-                        <p className="text-sm">{cv.summary}</p>
-                      </div>
-                    )}
-
-                    {cv?.experience && cv.experience.length > 0 && (
-                      <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Esperienza Lavorativa</h3>
-                        {cv.experience.map((exp, i) => (
-                          <div key={i} className="mb-3">
-                            <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                              <span className="font-semibold">{exp.role}</span>
-                              <span className="text-sm text-slate-500">{exp.startDate} - {exp.endDate}</span>
-                            </div>
-                            <p className="text-sm text-slate-600">{exp.company}</p>
-                            <p className="text-sm mt-1">{exp.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {cv?.education && cv.education.length > 0 && (
-                      <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Istruzione</h3>
-                        {cv.education.map((edu, i) => (
-                          <div key={i} className="mb-3">
-                            <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                              <span className="font-semibold">{edu.degree}</span>
-                              <span className="text-sm text-slate-500">{edu.year}</span>
-                            </div>
-                            <p className="text-sm text-slate-600">{edu.school}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {cv?.skills && (
-                      <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Skills</h3>
-                        <p className="text-sm">{cv.skills}</p>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => printCv(doc)}
+                      className="btn-primary text-white px-5 py-2.5 rounded-full font-semibold text-sm"
+                    >
+                      Scarica PDF
+                    </button>
                   </div>
+
+                  <div className="rounded-xl overflow-hidden shadow-2xl">
+                    <CvDocument doc={doc} />
+                  </div>
+                  <p className="text-xs text-zinc-500 mt-3">
+                    Nella finestra di stampa scegli &quot;Salva come PDF&quot;: il testo resta selezionabile e leggibile dai sistemi ATS.
+                  </p>
+                  <CvPrintPortal doc={doc} />
                 </motion.div>
               </div>
 
