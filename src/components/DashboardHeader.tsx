@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 interface UserData {
   name?: string;
@@ -39,8 +40,9 @@ export default function DashboardHeader({
 }: DashboardHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tNav = t.nav as Record<string, string>;
+  const tResources = tNav.resourceItems as unknown as Record<string, { label: string; description: string }>;
   const [user, setUser] = useState<UserData | null>(null);
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
@@ -120,7 +122,7 @@ export default function DashboardHeader({
     localStorage.removeItem("user");
     setUser(null);
     setShowMenu(false);
-    router.push("/login");
+    router.push(navHref(lang, "/login"));
   };
 
   const handleToggleMenu = () => {
@@ -153,7 +155,7 @@ export default function DashboardHeader({
     >
       <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
         <p style={{ color: "white", fontSize: "14px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {user?.name || "Utente"}
+          {user?.name || tNav.user}
         </p>
         <p style={{ color: "#a1a1aa", fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: "4px" }}>
           {user?.email}
@@ -224,10 +226,10 @@ export default function DashboardHeader({
     // restare coerente quando si naviga fuori dal /dashboard.
     if (pathname?.startsWith("/career-market")) return (tNav.careerMarket as string) || "Career Market";
     if (pathname?.startsWith("/templates")) return (tNav.templates as string) || "Template CV";
-    if (pathname?.startsWith("/guides")) return "Guide";
-    if (pathname?.startsWith("/roadmaps")) return "Roadmap";
-    if (pathname?.startsWith("/projects")) return "Progetti";
-    if (pathname?.startsWith("/salaries")) return "Salaries";
+    if (pathname?.startsWith("/guides")) return tResources.guides.label;
+    if (pathname?.startsWith("/roadmaps")) return tResources.roadmaps.label;
+    if (pathname?.startsWith("/projects")) return tResources.projects.label;
+    if (pathname?.startsWith("/salaries")) return tResources.salaries.label;
     if (pathname?.startsWith("/compare")) return (tNav.compare as string) || "Confronta";
     if (pathname?.startsWith("/mcp")) return (tNav.mcp as string) || "Connect AI";
 
@@ -244,15 +246,15 @@ export default function DashboardHeader({
               data-tour="mobile-nav"
               onClick={onToggleSidebar}
               className="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-all cursor-pointer"
-              aria-label="Apri menu"
+              aria-label={tNav.openMenu}
             >
               <Menu className="w-5 h-5" />
             </button>
             <button
               onClick={onToggleCollapse}
               className="hidden lg:flex p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-all cursor-pointer"
-              aria-label="Mostra o nascondi sidebar"
-              title={sidebarCollapsed ? "Mostra sidebar" : "Nascondi sidebar"}
+              aria-label={tNav.toggleSidebar}
+              title={tNav.toggleSidebar}
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="w-5 h-5" />
@@ -295,7 +297,7 @@ export default function DashboardHeader({
                 onClick={handleToggleMenu}
                 aria-haspopup="menu"
                 aria-expanded={showMenu}
-                aria-label={user?.name ? `Menu utente di ${user.name}` : "Menu utente"}
+                aria-label={user?.name ? `${tNav.userMenu}: ${user.name}` : tNav.userMenu}
                 className="w-8 h-8 rounded-full overflow-hidden border border-white/10 hover:border-fuchsia-500/40 transition-colors cursor-pointer flex items-center justify-center bg-zinc-800"
               >
                 {user?.picture ? (

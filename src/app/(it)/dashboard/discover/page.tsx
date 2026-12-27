@@ -113,14 +113,14 @@ export default function DiscoverPage() {
         });
         const data = await res.json();
         if (!res.ok) {
-          setError(data.error || "Errore");
+          setError(data.error || "network");
           return;
         }
         setDigest(data.digest);
         setProfileSource(data.profileSource);
         setGeneratedAt(data.generatedAt);
       } catch {
-        setError("Errore di rete. Riprova.");
+        setError("network");
       } finally {
         setLoading(false);
       }
@@ -240,7 +240,7 @@ export default function DiscoverPage() {
                     </>
                   )}
                 </button>
-                {error && <p className="text-red-400 text-sm mt-3">{error}</p>}
+                {error && <p className="text-red-400 text-sm mt-3">{error !== "network" ? error : lang === "en" ? "Network error. Try again." : "Errore di rete. Riprova."}</p>}
               </div>
             </div>
           </motion.div>
@@ -343,7 +343,7 @@ export default function DiscoverPage() {
 
                             {job.matchedKeywords.length > 0 && (
                               <div className="mb-4">
-                                <p className="text-zinc-500 text-xs font-medium mb-2">Keyword in match</p>
+                                <p className="text-zinc-500 text-xs font-medium mb-2">{lang === "en" ? "Matching keywords" : "Keyword in match"}</p>
                                 <div className="flex flex-wrap gap-2">
                                   {job.matchedKeywords.map((kw) => (
                                     <span key={kw} className="px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs">

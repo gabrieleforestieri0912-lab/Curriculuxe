@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function FeedbackPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tFeedback = t.feedback as Record<string, string>;
   const [formData, setFormData] = useState<{ type: string; message: string }>({ type: "feature", message: "" });
   const [status, setStatus] = useState<string>("idle");
@@ -25,7 +25,7 @@ export default function FeedbackPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Errore durante l'invio");
+        throw new Error(data.error || (lang === "en" ? "Could not send your feedback" : "Errore durante l'invio"));
       }
 
       setStatus("success");

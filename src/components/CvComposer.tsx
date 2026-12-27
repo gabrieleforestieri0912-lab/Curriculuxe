@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import { ArrowUp, FileText, Paperclip, X } from "lucide-react";
 
 const DEFAULT_ACCEPT = ".pdf,.docx,.txt";
@@ -51,6 +52,7 @@ export default function CvComposer({
   children,
   id,
 }: CvComposerProps) {
+  const { lang } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -129,7 +131,7 @@ export default function CvComposer({
               <button
                 type="button"
                 onClick={() => removeFile(file.name)}
-                aria-label={`Rimuovi ${file.name}`}
+                aria-label={`${lang === "en" ? "Remove" : "Rimuovi"} ${file.name}`}
                 className="rounded-full p-0.5 hover:bg-white/10 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />

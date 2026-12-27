@@ -15,7 +15,8 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function ProductShowcase() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const en = lang === "en";
   const tProductShowcase = t.productShowcase as Record<string, string>;
   const [activeHighlight, setActiveHighlight] = useState<string | null>(null);
 
@@ -32,13 +33,13 @@ export default function ProductShowcase() {
           className="text-center mb-16"
         >
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-fuchsia-400 mb-3 px-3 py-1 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10">
-            L&apos;Esperienza Reale
+            {en ? "The Real Experience" : "L'Esperienza Reale"}
           </span>
           <h2 className="text-3xl sm:text-5xl font-bold text-white mb-6">
-            L&apos;analisi <span className="text-gradient">interattiva</span> sul tuo CV
+            {en ? "The" : "L'analisi"} <span className="text-gradient">{en ? "interactive" : "interattiva"}</span> {en ? "analysis of your CV" : "sul tuo CV"}
           </h2>
           <p className="text-zinc-400 text-lg max-w-2xl mx-auto leading-relaxed">
-            Passa il mouse sopra i badge dell&apos;AI per vedere in tempo reale quali parti del tuo curriculum vengono analizzate, valutate e migliorate.
+            {en ? "Hover over the AI badges to see in real time which parts of your resume are analyzed, scored and improved." : "Passa il mouse sopra i badge dell'AI per vedere in tempo reale quali parti del tuo curriculum vengono analizzate, valutate e migliorate."}
           </p>
         </motion.div>
 
@@ -70,7 +71,7 @@ export default function ProductShowcase() {
                   <div>
                     <h4 className="text-sm font-bold text-emerald-400">{tProductShowcase.strengths as string}</h4>
                     <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
-                      Strong technical skills and quantified experience bullets with business impact.
+                      {en ? "Strong technical skills and quantified experience bullets with business impact." : "Competenze tecniche solide ed esperienze quantificate con impatto sul business."}
                     </p>
                   </div>
                 </div>
@@ -82,19 +83,19 @@ export default function ProductShowcase() {
                   <div>
                     <h4 className="text-sm font-bold text-amber-400">{tProductShowcase.improvements as string}</h4>
                     <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
-                      Emphasize technical leadership and add production-level projects.
+                      {en ? "Emphasize technical leadership and add production-level projects." : "Metti in evidenza la leadership tecnica e aggiungi progetti in produzione."}
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-white/5">
-                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Score Breakdown</p>
+                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2">{en ? "Score Breakdown" : "Dettaglio punteggio"}</p>
                   <div className="flex gap-1.5 items-center flex-wrap gap-y-2">
                     <div className="h-1.5 w-8 sm:w-10 bg-violet-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-indigo-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-emerald-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-zinc-700 rounded-full" />
-                    <span className="text-[10px] text-zinc-400 font-semibold ml-2">91% of maximum</span>
+                    <span className="text-[10px] text-zinc-400 font-semibold ml-2">{en ? "91% of maximum" : "91% del massimo"}</span>
                   </div>
                 </div>
               </div>
@@ -120,12 +121,12 @@ export default function ProductShowcase() {
                     <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-emerald-400">Strong Bullet</h4>
+                    <h4 className="text-sm font-bold text-emerald-400">{en ? "Strong Bullet" : "Bullet efficace"}</h4>
                     <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed bg-black/40 p-2.5 rounded-lg border border-white/5 italic">
-                      &ldquo;Optimized a Redis-backed caching layer, increasing cache hit rate from 38% to 91%, resulting in a 58% reduction in p95 latency and saving $11K in monthly infrastructure costs.&rdquo;
+                      {en ? "“Optimized a Redis-backed caching layer, increasing cache hit rate from 38% to 91%, resulting in a 58% reduction in p95 latency and saving $11K in monthly infrastructure costs.”" : "“Ottimizzato il livello di cache su Redis, portando l'hit rate dal 38% al 91%, con una latenza p95 ridotta del 58% e 11.000 $ al mese risparmiati sull'infrastruttura.”"}
                     </p>
                     <p className="text-[10px] text-emerald-400 font-medium italic mt-1.5">
-                      Highly quantified, business impact, technical depth.
+                      {en ? "Highly quantified, business impact, technical depth." : "Numeri chiari, impatto sul business, profondità tecnica."}
                     </p>
                   </div>
                 </div>
@@ -135,15 +136,15 @@ export default function ProductShowcase() {
                     <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-amber-400">How to Improve</h4>
+                    <h4 className="text-sm font-bold text-amber-400">{en ? "How to Improve" : "Come migliorare"}</h4>
                     <div className="space-y-2 mt-2">
                       <div className="text-xs p-2 rounded bg-red-500/10 border border-red-500/20 text-red-300">
-                        <span className="font-bold text-[9px] uppercase tracking-wider block text-red-400">Weak</span>
-                        &ldquo;Developed a Spring Boot app with Docker on AWS EC2.&rdquo;
+                        <span className="font-bold text-[9px] uppercase tracking-wider block text-red-400">{en ? "Weak" : "Debole"}</span>
+                        {en ? "“Developed a Spring Boot app with Docker on AWS EC2.”" : "“Sviluppata un'app Spring Boot con Docker su AWS EC2.”"}
                       </div>
                       <div className="text-xs p-2 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
-                        <span className="font-bold text-[9px] uppercase tracking-wider block text-emerald-400">Better</span>
-                        &ldquo;Reduced deployment overhead by 40% through containerizing Spring Boot apps with Docker.&rdquo;
+                        <span className="font-bold text-[9px] uppercase tracking-wider block text-emerald-400">{en ? "Better" : "Migliore"}</span>
+                        {en ? "“Reduced deployment overhead by 40% through containerizing Spring Boot apps with Docker.”" : "“Ridotto del 40% il lavoro di deployment portando le app Spring Boot in container Docker.”"}
                       </div>
                     </div>
                   </div>
@@ -183,7 +184,7 @@ export default function ProductShowcase() {
               <div className="flex justify-between items-baseline text-xs">
                 <div>
                   <span className="font-bold text-slate-900">Politecnico di Milano</span>
-                  <span className="text-slate-500 italic block">Laurea Magistrale in Ingegneria Informatica</span>
+                  <span className="text-slate-500 italic block">{en ? "MSc in Computer Engineering" : "Laurea Magistrale in Ingegneria Informatica"}</span>
                 </div>
                 <div className="text-right text-[11px] text-slate-500 shrink-0 font-sans">
                   <span>2015 - 2020</span>
@@ -201,12 +202,12 @@ export default function ProductShowcase() {
                     <span className="font-bold text-slate-900">TechCorp S.p.A.</span>
                     <span className="text-slate-500 italic ml-2">Senior Full Stack Developer</span>
                   </div>
-                  <span className="text-[11px] text-slate-500 shrink-0 font-sans">2022 - Presente</span>
+                  <span className="text-[11px] text-slate-500 shrink-0 font-sans">{en ? "2022 - Present" : "2022 - Presente"}</span>
                 </div>
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1">
-                  <li>Guidato lo sviluppo di una piattaforma SaaS utilizzata da oltre 50.000 utenti, architettando il sistema di microservizi con <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">Node.js</strong> e <strong className="text-slate-900 font-sans">AWS</strong>.</li>
-                  <li>Ridotto i tempi di deployment del 60% implementando pipeline CI/CD automatizzate con GitHub Actions e Docker.</li>
-                  <li>Mentoring di 4 sviluppatori junior e revisione del codice per garantire standard di qualità elevati.</li>
+                  <li>{en ? "Led the development of a SaaS platform used by over 50,000 users, designing the microservices system with" : "Guidato lo sviluppo di una piattaforma SaaS utilizzata da oltre 50.000 utenti, architettando il sistema di microservizi con"} <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">Node.js</strong> {en ? "and" : "e"} <strong className="text-slate-900 font-sans">AWS</strong>.</li>
+                  <li>{en ? "Cut deployment time by 60% by building automated CI/CD pipelines with GitHub Actions and Docker." : "Ridotto i tempi di deployment del 60% implementando pipeline CI/CD automatizzate con GitHub Actions e Docker."}</li>
+                  <li>{en ? "Mentored 4 junior developers and reviewed code to keep quality standards high." : "Mentoring di 4 sviluppatori junior e revisione del codice per garantire standard di qualità elevati."}</li>
                 </ul>
               </div>
 
@@ -230,11 +231,11 @@ export default function ProductShowcase() {
                 </div>
                 
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1 relative z-10">
-                  <li>Sviluppato e mantenuto applicazioni web enterprise utilizzando <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">TypeScript</strong> e <strong className="text-slate-900 font-sans">Spring Boot</strong>.</li>
+                  <li>{en ? "Built and maintained enterprise web applications using" : "Sviluppato e mantenuto applicazioni web enterprise utilizzando"} <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">TypeScript</strong> {en ? "and" : "e"} <strong className="text-slate-900 font-sans">Spring Boot</strong>.</li>
                   <li className={`transition-all duration-300 rounded p-0.5 ${activeHighlight === "redis" ? "bg-emerald-100/90 text-emerald-950 font-medium" : ""}`}>
-                    Implementato un sistema di caching con <strong className="text-slate-900 font-sans">Redis</strong>, migliorando le performance del 40% e riducendo i costi di infrastruttura del 25%.
+                    {en ? "Implemented a caching system with" : "Implementato un sistema di caching con"} <strong className="text-slate-900 font-sans">Redis</strong>{en ? ", improving performance by 40% and cutting infrastructure costs by 25%." : ", migliorando le performance del 40% e riducendo i costi di infrastruttura del 25%."}
                   </li>
-                  <li>Coordinato la migrazione dal monolite all&apos;architettura a microservizi, riducendo il downtime del 90%.</li>
+                  <li>{en ? "Coordinated the migration from a monolith to microservices, reducing downtime by 90%." : "Coordinato la migrazione dal monolite all'architettura a microservizi, riducendo il downtime del 90%."}</li>
                 </ul>
               </div>
 
@@ -257,9 +258,9 @@ export default function ProductShowcase() {
                   <span className="text-[11px] text-slate-500 shrink-0 font-sans relative z-10">2018 - 2020</span>
                 </div>
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1 relative z-10">
-                  <li>Realizzato siti web e applicazioni web per clienti enterprise utilizzando <strong className="text-slate-900 font-sans">React</strong> e <strong className="text-slate-900 font-sans">Node.js</strong>.</li>
+                  <li>{en ? "Built websites and web applications for enterprise clients using" : "Realizzato siti web e applicazioni web per clienti enterprise utilizzando"} <strong className="text-slate-900 font-sans">React</strong> {en ? "and" : "e"} <strong className="text-slate-900 font-sans">Node.js</strong>.</li>
                   <li className={`transition-all duration-300 rounded p-0.5 ${activeHighlight === "spring-weak" ? "bg-amber-100/90 text-amber-950 font-medium" : ""}`}>
-                    Sviluppata un&apos;app Spring Boot con Docker su AWS EC2, servendo oltre 30 stakeholder. <span className="text-[9px] font-bold text-amber-600 block sm:inline font-sans ml-1">(Rilevato: Migliorabile)</span>
+                    {en ? "Developed a Spring Boot app with Docker on AWS EC2, serving over 30 stakeholders." : "Sviluppata un'app Spring Boot con Docker su AWS EC2, servendo oltre 30 stakeholder."} <span className="text-[9px] font-bold text-amber-600 block sm:inline font-sans ml-1">{en ? "(Detected: can improve)" : "(Rilevato: Migliorabile)"}</span>
                   </li>
                 </ul>
               </div>
@@ -295,19 +296,19 @@ export default function ProductShowcase() {
                     <span className="text-[10px] text-zinc-500 font-bold uppercase">/ 100</span>
                   </div>
                 </div>
-                <h4 className="text-emerald-400 font-extrabold text-lg">Excellent Resume!</h4>
+                <h4 className="text-emerald-400 font-extrabold text-lg">{en ? "Excellent Resume!" : "CV eccellente!"}</h4>
               </div>
 
               <div className="space-y-3.5">
                 <div className="flex justify-between items-center text-xs text-zinc-400">
-                  <span className="font-medium">Category Breakdown</span>
+                  <span className="font-medium">{en ? "Category Breakdown" : "Dettaglio per categoria"}</span>
                 </div>
                 {[
-                  { label: "ATS Compatibility", score: 25, max: 25, color: "bg-emerald-500" },
-                  { label: "Content Optimization", score: 32, max: 35, color: "bg-emerald-500" },
-                  { label: "Writing Style", score: 9, max: 10, color: "bg-emerald-500" },
-                  { label: "Job Description Match", score: 20, max: 25, color: "bg-amber-500" },
-                  { label: "Format Readiness", score: 5, max: 5, color: "bg-emerald-500" },
+                  { label: en ? "ATS Compatibility" : "Compatibilità ATS", score: 25, max: 25, color: "bg-emerald-500" },
+                  { label: en ? "Content Optimization" : "Qualità dei contenuti", score: 32, max: 35, color: "bg-emerald-500" },
+                  { label: en ? "Writing Style" : "Stile di scrittura", score: 9, max: 10, color: "bg-emerald-500" },
+                  { label: en ? "Job Description Match" : "Match con l'offerta", score: 20, max: 25, color: "bg-amber-500" },
+                  { label: en ? "Format Readiness" : "Formato", score: 5, max: 5, color: "bg-emerald-500" },
                 ].map((crit, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-[11px] font-semibold text-zinc-300">
@@ -353,7 +354,7 @@ export default function ProductShowcase() {
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-fuchsia-500/20 hover:shadow-fuchsia-500/30 transition-all hover:scale-[1.02]"
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  Generate Bullet
+                  {en ? "Generate Bullet" : "Genera bullet"}
                 </button>
               </div>
             </motion.div>

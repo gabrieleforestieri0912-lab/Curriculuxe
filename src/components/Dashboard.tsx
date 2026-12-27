@@ -191,7 +191,7 @@ export default function Dashboard() {
                 <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">
                   {tDash.title as string} <span className="text-gradient">{tDash.titleHighlight as string}</span>
                 </h1>
-                <p className="text-zinc-400 text-lg">{tDash.welcome as string}, {(user?.name as string) || "utente"}</p>
+                <p className="text-zinc-400 text-lg">{tDash.welcome as string}, {(user?.name as string) || ((t.nav as Record<string, string>).user).toLowerCase()}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link

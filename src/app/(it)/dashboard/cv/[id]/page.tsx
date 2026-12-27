@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import CvSideChat from "@/components/CvSideChat";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface CVData {
   _id?: string;
@@ -43,6 +44,8 @@ interface Version {
 export default function CVPage() {
   const router = useRouter();
   const params = useParams();
+  const { lang } = useLanguage();
+  const en = lang === "en";
   const [cv, setCv] = useState<CVData | null>(null);
   const [loading, setLoading] = useState(true);
   const [targetCompany, setTargetCompany] = useState("");
@@ -120,19 +123,19 @@ export default function CVPage() {
           skills: version.tailored?.skills,
           experience: version.tailored?.experience as CVData["experience"],
         }));
-        setApplySuccess("Versione applicata al CV con successo");
+        setApplySuccess(en ? "Version applied to your CV" : "Versione applicata al CV con successo");
       } else {
         const data = await res.json();
-        setVersionError(data.error || "Errore durante l'applicazione della versione");
+        setVersionError(data.error || (en ? "Could not apply the version" : "Errore durante l'applicazione della versione"));
       }
     } catch {
-      setVersionError("Errore di rete durante l'applicazione della versione");
+      setVersionError(en ? "Network error while applying the version" : "Errore di rete durante l'applicazione della versione");
     }
   };
 
   const handleCreateVersion = async () => {
     if (!jobDescription.trim()) {
-      setVersionError("Incolla una job description prima di creare la versione");
+      setVersionError(en ? "Paste a job description before creating the version" : "Incolla una job description prima di creare la versione");
       return;
     }
 
@@ -153,7 +156,7 @@ export default function CVPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        setVersionError(data.error || "Errore durante la creazione della versione");
+        setVersionError(data.error || (en ? "Could not create the version" : "Errore durante la creazione della versione"));
         return;
       }
 
@@ -168,7 +171,7 @@ export default function CVPage() {
       setJobDescription("");
     } catch {
       console.error("Error creating version:");
-      setVersionError("Errore nella comunicazione con il server");
+      setVersionError(en ? "Could not reach the server" : "Errore nella comunicazione con il server");
     } finally {
       setVersionLoading(false);
     }
@@ -192,7 +195,7 @@ export default function CVPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setAiCoverError(data.error || "Errore durante la generazione della cover letter");
+        setAiCoverError(data.error || (en ? "Could not generate the cover letter" : "Errore durante la generazione della cover letter"));
         setAiCoverErrorId(version.id || null);
         return;
       }
@@ -206,7 +209,7 @@ export default function CVPage() {
         return { ...(current || {}), applicationVersions: updated as CVData["applicationVersions"] };
       });
     } catch {
-      setAiCoverError("Errore di rete durante la generazione della cover letter");
+      setAiCoverError(en ? "Network error while generating the cover letter" : "Errore di rete durante la generazione della cover letter");
       setAiCoverErrorId(version.id || null);
     } finally {
       setAiCoverId(null);
@@ -252,13 +255,13 @@ export default function CVPage() {
                   className="glass-card rounded-2xl p-5 sm:p-8 mb-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
-                    <h1 className="text-2xl font-bold text-white">Il tuo Curriculum</h1>
+                    <h1 className="text-2xl font-bold text-white">{en ? "Your CV" : "Il tuo Curriculum"}</h1>
                     <span className="text-sm text-zinc-400 capitalize">{cv?.template}</span>
                   </div>
 
                   <div className="bg-white text-slate-900 rounded-xl p-5 sm:p-8 shadow-2xl overflow-hidden">
                     <div className="border-b-2 border-slate-900 pb-4 mb-4">
-                      <h2 className="text-2xl font-bold">{cv?.personalInfo?.name || "Nome Cognome"}</h2>
+                      <h2 className="text-2xl font-bold">{cv?.personalInfo?.name || (en ? "Full name" : "Nome Cognome")}</h2>
                       <div className="flex flex-wrap gap-4 mt-2 text-sm text-slate-600">
                         <span>{cv?.personalInfo?.email}</span>
                         <span>•</span>
@@ -270,14 +273,14 @@ export default function CVPage() {
 
                     {cv?.summary && (
                       <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Profilo Professionale</h3>
+                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">{en ? "Professional profile" : "Profilo Professionale"}</h3>
                         <p className="text-sm">{cv.summary}</p>
                       </div>
                     )}
 
                     {cv?.experience && cv.experience.length > 0 && (
                       <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Esperienza Lavorativa</h3>
+                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">{en ? "Work experience" : "Esperienza Lavorativa"}</h3>
                         {cv.experience.map((exp, i) => (
                           <div key={i} className="mb-3">
                             <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
@@ -293,7 +296,7 @@ export default function CVPage() {
 
                     {cv?.education && cv.education.length > 0 && (
                       <div className="mb-4">
-                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">Istruzione</h3>
+                        <h3 className="text-sm font-bold uppercase text-slate-500 mb-2">{en ? "Education" : "Istruzione"}</h3>
                         {cv.education.map((edu, i) => (
                           <div key={i} className="mb-3">
                             <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
@@ -323,7 +326,7 @@ export default function CVPage() {
                   transition={{ delay: 0.1 }}
                   className={`glass-card rounded-2xl p-6 border ${getScoreBg(cv?.score || 0)}`}
                 >
-                  <h3 className="text-lg font-semibold text-white mb-4">Score CV</h3>
+                  <h3 className="text-lg font-semibold text-white mb-4">{en ? "CV score" : "Score CV"}</h3>
                   <div className="flex items-center justify-center mb-4">
                     <div className="relative w-32 h-32">
                       <svg className="w-full h-full transform -rotate-90">
@@ -351,7 +354,7 @@ export default function CVPage() {
                     </div>
                   </div>
                   <p className="text-center text-zinc-400 text-sm">
-                    {cv?.score && cv.score >= 80 ? "Ottimo profilo!" : cv?.score && cv.score >= 60 ? "Buon profilo, migliorabile" : "Profilo da migliorare"}
+                    {cv?.score && cv.score >= 80 ? (en ? "Great profile!" : "Ottimo profilo!") : cv?.score && cv.score >= 60 ? (en ? "Good profile, can improve" : "Buon profilo, migliorabile") : en ? "Profile needs work" : "Profilo da migliorare"}
                   </p>
                 </motion.div>
 
@@ -362,6 +365,7 @@ export default function CVPage() {
                 >
                   <CvSideChat
                     cvId={String(params.id)}
+                    lang={lang}
                     onCvUpdated={(updated) =>
                       setCv((current) => ({ ...(current || {}), ...(updated as unknown as CVData) }))
                     }
@@ -374,28 +378,28 @@ export default function CVPage() {
                   transition={{ delay: 0.25 }}
                   className="glass-card rounded-2xl p-6"
                 >
-                  <h3 className="text-lg font-semibold text-white mb-4">Versione per candidatura</h3>
+                  <h3 className="text-lg font-semibold text-white mb-4">{en ? "Version for an application" : "Versione per candidatura"}</h3>
                   <p className="text-zinc-400 text-sm mb-4">
-                    Crea una versione mirata del CV partendo dall&apos;offerta di lavoro.
+                    {en ? "Create a CV version tailored to the job posting." : "Crea una versione mirata del CV partendo dall'offerta di lavoro."}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <input
                       value={targetCompany}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTargetCompany(e.target.value)}
-                      placeholder="Azienda"
+                      placeholder={en ? "Company" : "Azienda"}
                       className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                     />
                     <input
                       value={targetRole}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTargetRole(e.target.value)}
-                      placeholder="Ruolo"
+                      placeholder={en ? "Role" : "Ruolo"}
                       className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                     />
                   </div>
                   <div className="grid grid-cols-3 gap-2 mb-3">
                     {[
-                      { id: "italia", label: "Italia" },
-                      { id: "europa", label: "Europa" },
+                      { id: "italia", label: en ? "Italy" : "Italia" },
+                      { id: "europa", label: en ? "Europe" : "Europa" },
                       { id: "usa", label: "USA" },
                     ].map((market) => (
                       <button
@@ -415,7 +419,7 @@ export default function CVPage() {
                   <textarea
                     value={jobDescription}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setJobDescription(e.target.value)}
-                    placeholder="Incolla la job description: responsabilità, requisiti, tecnologie, seniority..."
+                    placeholder={en ? "Paste the job description: responsibilities, requirements, technologies, seniority..." : "Incolla la job description: responsabilità, requisiti, tecnologie, seniority..."}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm h-32 resize-none"
                   />
                   {versionError && <p className="text-red-400 text-sm mt-2">{versionError}</p>}
@@ -425,7 +429,7 @@ export default function CVPage() {
                     disabled={versionLoading || !jobDescription.trim()}
                     className="btn-primary w-full text-white py-3 rounded-full font-semibold text-sm mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {versionLoading ? "Creo versione..." : "Crea versione mirata"}
+                    {versionLoading ? (en ? "Creating version..." : "Creo versione...") : en ? "Create tailored version" : "Crea versione mirata"}
                   </button>
                 </motion.div>
 
@@ -436,7 +440,7 @@ export default function CVPage() {
                     transition={{ delay: 0.28 }}
                     className="glass-card rounded-2xl p-6"
                   >
-                    <h3 className="text-lg font-semibold text-white mb-4">Candidature salvate</h3>
+                    <h3 className="text-lg font-semibold text-white mb-4">{en ? "Saved applications" : "Candidature salvate"}</h3>
                     <div className="space-y-4">
                       {versions.slice(0, 4).map((version) => (
                         <div key={version.id} className="bg-white/5 rounded-xl p-4 border border-white/10">
@@ -451,7 +455,7 @@ export default function CVPage() {
                           </div>
                           {version.missingKeywords && version.missingKeywords.length > 0 && (
                             <>
-                              <p className="text-zinc-500 text-xs mb-2">Keyword mancanti</p>
+                              <p className="text-zinc-500 text-xs mb-2">{en ? "Missing keywords" : "Keyword mancanti"}</p>
                               <div className="flex flex-wrap gap-2 mb-3">
                                 {version.missingKeywords.slice(0, 8).map((keyword) => (
                                   <span key={keyword} className="px-2 py-1 rounded-full bg-red-500/15 text-red-300 text-xs">
@@ -463,12 +467,12 @@ export default function CVPage() {
                           )}
                           {version.rewrittenBullets && version.rewrittenBullets.length > 0 && (
                             <p className="text-zinc-400 text-xs">
-                              Primo bullet suggerito: {version.rewrittenBullets[0]}
+                              {en ? "First suggested bullet" : "Primo bullet suggerito"}: {version.rewrittenBullets[0]}
                             </p>
                           )}
                           {version.suggestedSkills && version.suggestedSkills.length > 0 && (
                             <div className="mt-3">
-                              <p className="text-zinc-500 text-xs mb-2">Skill da valutare</p>
+                              <p className="text-zinc-500 text-xs mb-2">{en ? "Skills to consider" : "Skill da valutare"}</p>
                               <div className="flex flex-wrap gap-2">
                                 {version.suggestedSkills.slice(0, 8).map((skill) => (
                                   <span key={skill} className="px-2 py-1 rounded-full bg-indigo-500/15 text-indigo-300 text-xs">
@@ -480,7 +484,7 @@ export default function CVPage() {
                           )}
                           {version.marketGuidance && version.marketGuidance.length > 0 && (
                             <div className="mt-3 rounded-lg bg-white/5 p-3">
-                              <p className="text-zinc-500 text-xs mb-2">Regole mercato {version.market}</p>
+                              <p className="text-zinc-500 text-xs mb-2">{en ? "Market rules" : "Regole mercato"} {version.market}</p>
                               <ul className="space-y-1">
                                 {version.marketGuidance.map((tip) => (
                                   <li key={tip} className="text-zinc-400 text-xs">- {tip}</li>
@@ -490,7 +494,7 @@ export default function CVPage() {
                           )}
                           {(version.coverLetter || version.applicationEmail) && (
                             <details className="mt-3">
-                              <summary className="cursor-pointer text-indigo-300 text-sm">Cover letter ed email</summary>
+                              <summary className="cursor-pointer text-indigo-300 text-sm">{en ? "Cover letter and email" : "Cover letter ed email"}</summary>
                               {version.coverLetter && (
                                 <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-black/30 p-3 text-xs text-zinc-300">
                                   {version.coverLetter}
@@ -511,14 +515,14 @@ export default function CVPage() {
                             {aiCoverId === version.id ? (
                               <>
                                 <div className="animate-spin w-3.5 h-3.5 border-2 border-indigo-300 border-t-transparent rounded-full"></div>
-                                Generazione in corso...
+                                {en ? "Generating..." : "Generazione in corso..."}
                               </>
                             ) : (
                               <>
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                                 </svg>
-                                Genera cover letter con AI
+                                {en ? "Generate cover letter with AI" : "Genera cover letter con AI"}
                               </>
                             )}
                           </button>
@@ -528,23 +532,23 @@ export default function CVPage() {
                           {version.tailored && (
                             <details className="mt-3">
                               <summary className="cursor-pointer text-emerald-300 text-sm">
-                                CV personalizzato per questa offerta
+                                {en ? "CV tailored to this posting" : "CV personalizzato per questa offerta"}
                               </summary>
                               {version.tailored.summary && (
                                 <div className="mt-3 rounded-lg bg-white/5 p-3">
-                                  <p className="text-zinc-500 text-xs mb-1">Profilo personalizzato</p>
+                                  <p className="text-zinc-500 text-xs mb-1">{en ? "Tailored profile" : "Profilo personalizzato"}</p>
                                   <p className="text-zinc-300 text-xs leading-relaxed">{version.tailored.summary}</p>
                                 </div>
                               )}
                               {version.tailored.skills && (
                                 <div className="mt-3 rounded-lg bg-white/5 p-3">
-                                  <p className="text-zinc-500 text-xs mb-1">Skills aggiornate</p>
+                                  <p className="text-zinc-500 text-xs mb-1">{en ? "Updated skills" : "Skills aggiornate"}</p>
                                   <p className="text-zinc-300 text-xs">{version.tailored.skills}</p>
                                 </div>
                               )}
                               {version.tailored.experience && version.tailored.experience.length > 0 && (
                                 <div className="mt-3 rounded-lg bg-white/5 p-3">
-                                  <p className="text-zinc-500 text-xs mb-1">Esperienze riscritte</p>
+                                  <p className="text-zinc-500 text-xs mb-1">{en ? "Rewritten experience" : "Esperienze riscritte"}</p>
                                   {version.tailored.experience.map((exp, i) => (
                                     <p key={i} className="text-zinc-300 text-xs leading-relaxed mb-1">
                                       {exp.role && <span className="text-white font-medium">{exp.role}: </span>}
@@ -557,7 +561,7 @@ export default function CVPage() {
                                 onClick={() => handleApplyTailored(version)}
                                 className="w-full mt-3 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/25 transition-all"
                               >
-                                Applica al CV
+                                {en ? "Apply to CV" : "Applica al CV"}
                               </button>
                             </details>
                           )}
@@ -573,20 +577,20 @@ export default function CVPage() {
                   transition={{ delay: 0.3 }}
                   className="glass-card rounded-2xl p-6"
                 >
-                  <h3 className="text-lg font-semibold text-white mb-4">Dettagli CV</h3>
+                  <h3 className="text-lg font-semibold text-white mb-4">{en ? "CV details" : "Dettagli CV"}</h3>
                   <div className="space-y-3 text-sm">
                     <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                       <span className="text-zinc-400">Template</span>
                       <span className="text-white capitalize">{cv?.template}</span>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                      <span className="text-zinc-400">Creato</span>
+                      <span className="text-zinc-400">{en ? "Created" : "Creato"}</span>
                       <span className="text-white">
-                        {cv?.createdAt ? new Date(cv.createdAt).toLocaleDateString("it-IT") : "---"}
+                        {cv?.createdAt ? new Date(cv.createdAt).toLocaleDateString(en ? "en-US" : "it-IT") : "---"}
                       </span>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                      <span className="text-zinc-400">Sezioni compilate</span>
+                      <span className="text-zinc-400">{en ? "Completed sections" : "Sezioni compilate"}</span>
                       <span className="text-white">
                         {[cv?.personalInfo?.name, cv?.summary, cv?.experience?.length, cv?.education?.length, cv?.skills]
                           .filter(Boolean).length}/5

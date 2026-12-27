@@ -49,6 +49,7 @@ const emailTemplates: EmailTemplates = {
 export default function JobSearchPage() {
   const { t, lang } = useLanguage();
   const tJobSearch = t.jobSearch as Record<string, string>;
+  const en = lang === "en";
   const [activeTab, setActiveTab] = useState("strategy");
   const [templateType, setTemplateType] = useState("acceptance");
   const [copied, setCopied] = useState(false);
@@ -80,12 +81,12 @@ export default function JobSearchPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setNegError(data.error || "Errore durante la generazione della negoziazione");
+        setNegError(data.error || (en ? "Could not generate the negotiation" : "Errore durante la generazione della negoziazione"));
         return;
       }
       setNegResult(data);
     } catch {
-      setNegError("Errore di rete. Riprova.");
+      setNegError(en ? "Network error. Try again." : "Errore di rete. Riprova.");
     } finally {
       setNegLoading(false);
     }
@@ -148,10 +149,10 @@ export default function JobSearchPage() {
               <h2 className="text-xl font-bold text-white mb-6">{tJobSearch.strategy}</h2>
               <div className="grid md:grid-cols-2 gap-6">
                 {[
-                  { title: "LinkedIn Optimization", desc: "Profilo completo, banner personalizzato, recommendations strategiche. Posta contenuti di valore per attrarre recruiters." },
-                  { title: "Target Company List", desc: "Crea una lista di 20-30 aziende target. Seguile, interagisci e monitora le aperture di posizioni." },
-                  { title: "Application Tracker", desc: "Tieni traccia di ogni candidatura: data, contatti, stato, follow-up programmati. Organizzati con un sistema." },
-                  { title: "Personal Branding", desc: "Portfolio, GitHub o sito personale. I recruiters cercano candidate che dimostrano competenza attiva." },
+                  { title: "LinkedIn Optimization", desc: en ? "Complete profile, custom banner, strategic recommendations. Post useful content to attract recruiters." : "Profilo completo, banner personalizzato, recommendations strategiche. Posta contenuti di valore per attrarre recruiters." },
+                  { title: "Target Company List", desc: en ? "Build a list of 20-30 target companies. Follow them, interact and watch for openings." : "Crea una lista di 20-30 aziende target. Seguile, interagisci e monitora le aperture di posizioni." },
+                  { title: "Application Tracker", desc: en ? "Track every application: date, contacts, status, planned follow-ups. Use one system." : "Tieni traccia di ogni candidatura: data, contatti, stato, follow-up programmati. Organizzati con un sistema." },
+                  { title: "Personal Branding", desc: en ? "Portfolio, GitHub or personal site. Recruiters look for candidates who show active skills." : "Portfolio, GitHub o sito personale. I recruiters cercano candidate che dimostrano competenza attiva." },
                 ].map((item, i) => (
                   <div key={i} className="rounded-xl bg-white/5 border border-white/10 p-5">
                     <h3 className="text-white font-semibold mb-2">{item.title}</h3>
@@ -171,10 +172,10 @@ export default function JobSearchPage() {
               <h2 className="text-xl font-bold text-white mb-6">{tJobSearch.networking}</h2>
               <div className="space-y-4">
                 {[
-                  { title: "Connect Message", desc: '"Ciao [Nome], ho apprezzato il tuo lavoro su [progetto/articolo]. Sono un [ruolo] e mi piacerebbe connettermi per seguire i tuoi contenuti."' },
-                  { title: "Info Interview Request", desc: '"Ciao [Nome], sono in fase di transizione di carriera e il tuo percorso in [Azienda] mi ispira. Ti andrebbe un caffè virtuale di 15 minuti?"' },
-                  { title: "Referral Request", desc: '"Ciao [Nome], ho visto che [Azienda] sta cercando un [ruolo]. Ho [X anni] di esperienza in [campo]. Se vedi fit, apprezzerei una referral."' },
-                  { title: "Follow-up Template", desc: '"Ciao [Nome], volevo ringraziarti per il tempo dedicato. Ho seguito il tuo consiglio su [tema] e ho trovato [risultato]. Teniamoci in contatto!"' },
+                  { title: "Connect Message", desc: en ? '"Hi [Name], I enjoyed your work on [project/article]. I am a [role] and would love to connect and follow your content."' : '"Ciao [Nome], ho apprezzato il tuo lavoro su [progetto/articolo]. Sono un [ruolo] e mi piacerebbe connettermi per seguire i tuoi contenuti."' },
+                  { title: "Info Interview Request", desc: en ? '"Hi [Name], I am going through a career change and your path at [Company] inspires me. Would you be up for a 15-minute virtual coffee?"' : '"Ciao [Nome], sono in fase di transizione di carriera e il tuo percorso in [Azienda] mi ispira. Ti andrebbe un caffè virtuale di 15 minuti?"' },
+                  { title: "Referral Request", desc: en ? '"Hi [Name], I saw that [Company] is hiring a [role]. I have [X years] of experience in [field]. If you see a fit, I would appreciate a referral."' : '"Ciao [Nome], ho visto che [Azienda] sta cercando un [ruolo]. Ho [X anni] di esperienza in [campo]. Se vedi fit, apprezzerei una referral."' },
+                  { title: "Follow-up Template", desc: en ? '"Hi [Name], thank you for your time. I followed your advice on [topic] and got [result]. Let us keep in touch!"' : '"Ciao [Nome], volevo ringraziarti per il tempo dedicato. Ho seguito il tuo consiglio su [tema] e ho trovato [risultato]. Teniamoci in contatto!"' },
                 ].map((item, i) => (
                   <div key={i} className="rounded-xl bg-white/5 border border-white/10 p-5">
                     <h3 className="text-white font-semibold mb-2">{item.title}</h3>
@@ -195,9 +196,9 @@ export default function JobSearchPage() {
 
               <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
                 {[
-                  { id: "acceptance", label: "Accettazione" },
-                  { id: "rejection", label: "Rifiuto" },
-                  { id: "negotiation", label: "Negoziazione" },
+                  { id: "acceptance", label: en ? "Acceptance" : "Accettazione" },
+                  { id: "rejection", label: en ? "Decline" : "Rifiuto" },
+                  { id: "negotiation", label: en ? "Negotiation" : "Negoziazione" },
                 ].map((type) => (
                   <button
                     key={type.id}
@@ -233,7 +234,7 @@ export default function JobSearchPage() {
                   onClick={() => copyToClipboard(currentTemplate.body)}
                   className="btn-secondary px-6 py-3 rounded-xl font-semibold"
                 >
-                  {copied ? "Copied!" : tJobSearch.useTemplate}
+                  {copied ? (en ? "Copied!" : "Copiato!") : tJobSearch.useTemplate}
                 </button>
               </div>
             </motion.div>
@@ -253,50 +254,50 @@ export default function JobSearchPage() {
                     </svg>
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-white">Negoziatore AI</h2>
-                    <p className="text-zinc-400 text-sm">Inserisci i dati dell&apos;offerta: Atlas genera email, talking points e controproposta basati su benchmark di mercato.</p>
+                    <h2 className="text-xl font-bold text-white">{en ? "AI negotiator" : "Negoziatore AI"}</h2>
+                    <p className="text-zinc-400 text-sm">{en ? "Enter the offer details: Atlas writes the email, talking points and counter-offer from market benchmarks." : "Inserisci i dati dell'offerta: Atlas genera email, talking points e controproposta basati su benchmark di mercato."}</p>
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-zinc-400 mb-2">Azienda</label>
+                    <label className="block text-sm font-medium text-zinc-400 mb-2">{en ? "Company" : "Azienda"}</label>
                     <input
                       type="text"
                       value={negCompany}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNegCompany(e.target.value)}
-                      placeholder="Es. Facile.it"
+                      placeholder={en ? "E.g. Facile.it" : "Es. Facile.it"}
                       className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-zinc-400 mb-2">Ruolo *</label>
+                    <label className="block text-sm font-medium text-zinc-400 mb-2">{en ? "Role *" : "Ruolo *"}</label>
                     <input
                       type="text"
                       value={negRole}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNegRole(e.target.value)}
-                      placeholder="Es. Senior Frontend Engineer"
+                      placeholder={en ? "E.g. Senior Frontend Engineer" : "Es. Senior Frontend Engineer"}
                       className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                     />
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium text-zinc-400 mb-2">Compenso offerto</label>
+                    <label className="block text-sm font-medium text-zinc-400 mb-2">{en ? "Offered pay" : "Compenso offerto"}</label>
                     <input
                       type="text"
                       value={negSalary}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNegSalary(e.target.value)}
-                      placeholder="Es. 55.000€ RAL + bonus"
+                      placeholder={en ? "E.g. €55,000 gross + bonus" : "Es. 55.000€ RAL + bonus"}
                       className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-zinc-400 mb-2">Mercato</label>
+                    <label className="block text-sm font-medium text-zinc-400 mb-2">{en ? "Market" : "Mercato"}</label>
                     <div className="flex gap-2">
                       {[
-                        { id: "italia", label: "Italia" },
-                        { id: "europa", label: "Europa" },
+                        { id: "italia", label: en ? "Italy" : "Italia" },
+                        { id: "europa", label: en ? "Europe" : "Europa" },
                         { id: "usa", label: "USA" },
                       ].map((m) => (
                         <button
@@ -316,12 +317,12 @@ export default function JobSearchPage() {
                   </div>
                 </div>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-zinc-400 mb-2">Punti da negoziare (opzionale)</label>
+                  <label className="block text-sm font-medium text-zinc-400 mb-2">{en ? "Points to negotiate (optional)" : "Punti da negoziare (opzionale)"}</label>
                   <input
                     type="text"
                     value={negPoints}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNegPoints(e.target.value)}
-                    placeholder="Es. RAL, stock options, ferie extra, budget formazione"
+                    placeholder={en ? "E.g. salary, stock options, extra leave, training budget" : "Es. RAL, stock options, ferie extra, budget formazione"}
                     className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-3 text-white text-sm "
                   />
                 </div>
@@ -334,10 +335,10 @@ export default function JobSearchPage() {
                   {negLoading ? (
                     <>
                       <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-                      Generazione in corso...
+                      {en ? "Generating..." : "Generazione in corso..."}
                     </>
                   ) : (
-                    "Genera strategia di negoziazione con AI"
+                    en ? "Generate a negotiation strategy with AI" : "Genera strategia di negoziazione con AI"
                   )}
                 </button>
 
@@ -346,22 +347,22 @@ export default function JobSearchPage() {
                 {negResult && (
                   <div className="mt-6 space-y-4">
                     <div className="rounded-xl bg-white/5 border border-white/10 p-5">
-                      <p className="text-emerald-300 font-semibold mb-2">Oggetto email</p>
+                      <p className="text-emerald-300 font-semibold mb-2">{en ? "Email subject" : "Oggetto email"}</p>
                       <p className="text-zinc-300 text-sm">{negResult.emailSubject as string}</p>
                     </div>
                     <div className="rounded-xl bg-white/5 border border-white/10 p-5">
-                      <p className="text-emerald-300 font-semibold mb-2">Email di negoziazione</p>
+                      <p className="text-emerald-300 font-semibold mb-2">{en ? "Negotiation email" : "Email di negoziazione"}</p>
                       <pre className="whitespace-pre-wrap text-zinc-300 text-sm leading-relaxed font-mono">{negResult.emailBody as string}</pre>
                       <button
                         onClick={() => copyToClipboard(negResult.emailBody as string)}
                         className="mt-3 btn-secondary px-4 py-2 rounded-lg text-sm font-semibold"
                       >
-                        {copied ? "Copied!" : "Copia email"}
+                        {copied ? (en ? "Copied!" : "Copiato!") : en ? "Copy email" : "Copia email"}
                       </button>
                     </div>
                     {Array.isArray(negResult.talkingPoints) && (negResult.talkingPoints as string[]).length > 0 && (
                       <div className="rounded-xl bg-white/5 border border-white/10 p-5">
-                        <p className="text-emerald-300 font-semibold mb-3">Talking points per la call</p>
+                        <p className="text-emerald-300 font-semibold mb-3">{en ? "Talking points for the call" : "Talking points per la call"}</p>
                         <ul className="space-y-2">
                           {(negResult.talkingPoints as string[]).map((point, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
@@ -374,13 +375,13 @@ export default function JobSearchPage() {
                     )}
                     {negResult.counterProposal && (
                       <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-5">
-                        <p className="text-emerald-300 font-semibold mb-2">Controproposta</p>
+                        <p className="text-emerald-300 font-semibold mb-2">{en ? "Counter-offer" : "Controproposta"}</p>
                         <p className="text-zinc-300 text-sm">{negResult.counterProposal as string}</p>
                       </div>
                     )}
                     {Array.isArray(negResult.benchmarks) && (negResult.benchmarks as string[]).length > 0 && (
                       <div className="rounded-xl bg-white/5 border border-white/10 p-5">
-                        <p className="text-emerald-300 font-semibold mb-3">Benchmark da citare</p>
+                        <p className="text-emerald-300 font-semibold mb-3">{en ? "Benchmarks to mention" : "Benchmark da citare"}</p>
                         <ul className="space-y-2">
                           {(negResult.benchmarks as string[]).map((b, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
@@ -401,11 +402,11 @@ export default function JobSearchPage() {
 
                 <div className="space-y-4">
                   {[
-                    { title: "1. Preparation", desc: "Ricerca benchmark di mercato su Glassdoor, LinkedIn Salary, Levels.fyi. Conosci la fascia RAL per ruolo, seniority e citt\u00e0." },
-                    { title: "2. Timing", desc: "Non negoziare mai al primo contatto. Aspetta l'offerta formale. Fai capire che stai valutando multiple opzioni." },
-                    { title: "3. Total Compensation", desc: "Oltre alla RAL considera: bonus annuale, stock options/equity, assicurazione sanitaria, ferie extra, budget formazione, remote work allowance." },
-                    { title: "4. Negotiation Script", desc: '"Apprezzo molto l\'offerta. Basandomi sulle mie competenze e sui benchmark di mercato, mi aspettavo una RAL pi\u00f9 vicina a [X]. Possiamo incontrarci su questo punto?"' },
-                    { title: "5. Closing", desc: "Una volta raggiunto l'accordo, chiedi la lettera d'offerta formale per iscritto. Non dare le dimissioni finch\u00e9 non hai firmato." },
+                    { title: "1. Preparation", desc: en ? "Look up market benchmarks on Glassdoor, LinkedIn Salary, Levels.fyi. Know the salary range for your role, seniority and city." : "Ricerca benchmark di mercato su Glassdoor, LinkedIn Salary, Levels.fyi. Conosci la fascia RAL per ruolo, seniority e citt\u00e0." },
+                    { title: "2. Timing", desc: en ? "Never negotiate at first contact. Wait for the formal offer. Make it clear you are weighing several options." : "Non negoziare mai al primo contatto. Aspetta l'offerta formale. Fai capire che stai valutando multiple opzioni." },
+                    { title: "3. Total Compensation", desc: en ? "Beyond base salary consider: annual bonus, stock options/equity, health insurance, extra leave, training budget, remote work allowance." : "Oltre alla RAL considera: bonus annuale, stock options/equity, assicurazione sanitaria, ferie extra, budget formazione, remote work allowance." },
+                    { title: "4. Negotiation Script", desc: en ? '"I really appreciate the offer. Based on my skills and market benchmarks, I was expecting a salary closer to [X]. Can we meet on this?"' : '"Apprezzo molto l\'offerta. Basandomi sulle mie competenze e sui benchmark di mercato, mi aspettavo una RAL pi\u00f9 vicina a [X]. Possiamo incontrarci su questo punto?"' },
+                    { title: "5. Closing", desc: en ? "Once you agree, ask for the formal offer letter in writing. Do not resign until you have signed." : "Una volta raggiunto l'accordo, chiedi la lettera d'offerta formale per iscritto. Non dare le dimissioni finch\u00e9 non hai firmato." },
                   ].map((item, i) => (
                     <div key={i} className="rounded-xl bg-white/5 border border-white/10 p-5">
                       <h3 className="text-emerald-300 font-semibold mb-2">{item.title}</h3>

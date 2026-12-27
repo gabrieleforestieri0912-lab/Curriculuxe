@@ -5,13 +5,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shield, Zap, X, HeadphonesIcon } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 export default function Pricing() {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<string>("monthly");
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const en = lang === "en";
   const tPricing = t.pricing as Record<string, unknown>;
 
   const tPlans = tPricing.plans as Array<Record<string, unknown>>;
@@ -80,7 +82,7 @@ export default function Pricing() {
       if (userData) {
         router.push("/dashboard/create");
       } else {
-        router.push("/login?next=" + encodeURIComponent("/dashboard/create"));
+        router.push(navHref(lang, "/login?next=" + encodeURIComponent("/dashboard/create")));
       }
       return;
     }
@@ -91,7 +93,7 @@ export default function Pricing() {
     }
 
     if (!userData) {
-      router.push("/login?next=" + encodeURIComponent("/#pricing"));
+      router.push(navHref(lang, "/login?next=" + encodeURIComponent(navHref(lang, "/#pricing"))));
       return;
     }
 
@@ -99,11 +101,11 @@ export default function Pricing() {
     try {
       user = JSON.parse(userData);
     } catch {
-      router.push("/login?next=" + encodeURIComponent("/#pricing"));
+      router.push(navHref(lang, "/login?next=" + encodeURIComponent(navHref(lang, "/#pricing"))));
       return;
     }
     if (!user?.email) {
-      router.push("/login?next=" + encodeURIComponent("/#pricing"));
+      router.push(navHref(lang, "/login?next=" + encodeURIComponent(navHref(lang, "/#pricing"))));
       return;
     }
 
@@ -121,16 +123,16 @@ export default function Pricing() {
       });
       const data = await res.json();
       if (res.status === 401) {
-        router.push("/login?next=" + encodeURIComponent("/#pricing"));
+        router.push(navHref(lang, "/login?next=" + encodeURIComponent(navHref(lang, "/#pricing"))));
         return;
       }
       if (data.url) {
         window.location.href = data.url;
       } else {
-        setCheckoutError(data.error || "Errore durante il checkout");
+        setCheckoutError(data.error || (en ? "Checkout error" : "Errore durante il checkout"));
       }
     } catch {
-      setCheckoutError("Errore durante il checkout");
+      setCheckoutError(en ? "Checkout error" : "Errore durante il checkout");
     } finally {
       setLoading(null);
     }
@@ -195,7 +197,7 @@ export default function Pricing() {
               <span>{checkoutError}</span>
               <button
                 onClick={() => setCheckoutError(null)}
-                aria-label="Chiudi errore"
+                aria-label={en ? "Dismiss error" : "Chiudi errore"}
                 className="rounded-lg p-1 hover:bg-white/10 transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -247,11 +249,11 @@ export default function Pricing() {
                   ) : (
                     <>
                       <span className="text-5xl font-extrabold text-white leading-none">€{euros}</span>
-                      <span className="text-2xl font-bold text-white/70 mb-1">,{cents || "99"}</span>
+                      <span className="text-2xl font-bold text-white/70 mb-1">{en ? "." : ","}{cents || "99"}</span>
                     </>
                   )}
                   {raw !== null && (
-                    <span className="text-zinc-500 text-sm mb-1">/ mese</span>
+                    <span className="text-zinc-500 text-sm mb-1">{en ? "/ month" : "/ mese"}</span>
                   )}
                 </div>
 
@@ -267,7 +269,9 @@ export default function Pricing() {
 
                 {billingCycle === "yearly" && plan.monthlyPrice > 0 && (
                   <div className="text-zinc-600 text-sm line-through mb-2">
-                    invece di €{plan.monthlyPrice.toFixed(2).replace(".", ",")}/mese
+                    {en
+                      ? `instead of €${plan.monthlyPrice.toFixed(2)}/month`
+                      : `invece di €${plan.monthlyPrice.toFixed(2).replace(".", ",")}/mese`}
                   </div>
                 )}
 
@@ -305,7 +309,7 @@ export default function Pricing() {
                       : "bg-zinc-800 hover:bg-zinc-700 border border-zinc-700"
                   }`}
                 >
-                  {loading === plan.planId ? "Caricamento..." : plan.buttonText as string}
+                  {loading === plan.planId ? (en ? "Loading..." : "Caricamento...") : plan.buttonText as string}
                 </button>
               </motion.div>
             );
@@ -328,7 +332,9 @@ export default function Pricing() {
             ))}
           </div>
           <p className="text-zinc-600 text-xs">
-            Tutti i prezzi sono IVA esclusa. Fattura emessa per ogni pagamento.
+            {en
+              ? "All prices exclude VAT. An invoice is issued for every payment."
+              : "Tutti i prezzi sono IVA esclusa. Fattura emessa per ogni pagamento."}
           </p>
         </motion.div>
       </div>

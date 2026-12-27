@@ -28,11 +28,11 @@ interface CVItem {
 }
 
 export default function CVListPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tDash = t.dashboard as Record<string, string>;
   const [cvs, setCvs] = useState<CVItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function CVListPage() {
         }
       } catch (err) {
         console.error("Error fetching CVs:", err);
-        setError("Errore nel caricamento dei CV");
+        setError(true);
       } finally {
         setLoading(false);
       }
@@ -128,7 +128,7 @@ export default function CVListPage() {
 
           {error && (
             <div className="bg-red-500/20 border border-red-500/30 text-red-400 p-4 rounded-xl mb-6">
-              {error}
+              {lang === "en" ? "Could not load your CVs" : "Errore nel caricamento dei CV"}
             </div>
           )}
 

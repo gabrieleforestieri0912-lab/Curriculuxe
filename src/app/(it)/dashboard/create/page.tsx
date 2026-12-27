@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 import { cvTemplates, getTemplateById } from "@/lib/templates/cvTemplates";
 import { getTemplateAdvice } from "@/lib/careerKit";
 import TemplatePreview from "@/components/TemplatePreview";
@@ -253,7 +254,7 @@ function CreateCVContent() {
                   <h2 className="text-2xl font-bold text-white mb-3">{tGen.title} <span className="text-gradient">{tGen.titleHighlight}</span></h2>
                   <p className="text-zinc-400 leading-relaxed">{tGen.subtitle}</p>
                   <div className="mt-6 flex flex-wrap gap-2">
-                    {["Prompt testuale", "AI genera contenuti", "Template inclusi"].map((tag) => (
+                    {(lang === "en" ? ["Text prompt", "AI writes the content", "Templates included"] : ["Prompt testuale", "AI genera contenuti", "Template inclusi"]).map((tag) => (
                       <span key={tag} className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 text-xs border border-indigo-500/20">{tag}</span>
                     ))}
                   </div>
@@ -275,7 +276,7 @@ function CreateCVContent() {
                   <h2 className="text-2xl font-bold text-white mb-3">{tCreate.title} <span className="text-gradient text-fuchsia-400">{tCreate.titleHighlight}</span></h2>
                   <p className="text-zinc-400 leading-relaxed">{tCreate.subtitleManual || "Compila manualmente ogni sezione del tuo curriculum con l'aiuto della nostra interfaccia guidata."}</p>
                   <div className="mt-6 flex flex-wrap gap-2">
-                    {["Compilazione guidata", "15 template", "Sezioni personalizzabili"].map((tag) => (
+                    {(lang === "en" ? ["Guided form", "15 templates", "Custom sections"] : ["Compilazione guidata", "15 template", "Sezioni personalizzabili"]).map((tag) => (
                       <span key={tag} className="px-3 py-1 rounded-full bg-fuchsia-500/10 text-fuchsia-300 text-xs border border-fuchsia-500/20">{tag}</span>
                     ))}
                   </div>
@@ -319,7 +320,7 @@ function CreateCVContent() {
                   <div className="text-red-400 text-sm mt-2">
                     <p>{error}</p>
                     {creditsError && (
-                      <Link href="/#pricing" className="inline-block mt-1 underline font-medium text-indigo-300 hover:text-indigo-200">
+                      <Link href={navHref(lang, "/#pricing")} className="inline-block mt-1 underline font-medium text-indigo-300 hover:text-indigo-200">
                         {tGen.viewPricing}
                       </Link>
                     )}

@@ -6,7 +6,7 @@ export const metadata: Metadata = buildMetadata({
   lang: "en",
   title: "Page not found (404)",
   description: "The page you are looking for does not exist. Go back to the Curriculuxe home page.",
-  path: "/en/404",
+  path: "/404",
   noindex: true,
 });
 
@@ -27,7 +27,7 @@ export default function EnglishNotFound() {
           Back to home
         </Link>
         <Link
-          href="/resume-score"
+          href="/en/resume-score"
           className="px-6 py-3 rounded-full font-semibold text-sm border border-white/10 bg-white/5 hover:bg-white/10"
         >
           Free ATS checker
