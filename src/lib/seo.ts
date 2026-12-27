@@ -7,7 +7,7 @@ export const siteUrl = (
 export const siteName = "Curriculuxe";
 
 export const socialProfiles = {
-  github: "https://github.com/gabrieleforestieri0912-lab",
+  github: "https://github.com/gabvertex",
 };
 
 export type SiteLang = "it" | "en";

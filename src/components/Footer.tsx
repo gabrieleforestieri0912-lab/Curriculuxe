@@ -112,7 +112,7 @@ export default function Footer() {
             {/* Solo link verificabili: il repository GitHub e la pagina contatti.
                 Non pubblichiamo profili social che non controlliamo. */}
             <motion.a
-              href="https://github.com/gabrieleforestieri0912-lab"
+              href="https://github.com/gabvertex"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Repository GitHub di Curriculuxe"
