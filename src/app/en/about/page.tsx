@@ -10,7 +10,7 @@ export const metadata: Metadata = buildMetadata({
   title: "About us - the job search copilot",
   description:
     "Curriculuxe keeps the evidence at every step: ATS scores with proof, tailoring with approval, no mass applying. How we handle your data and how we verify postings.",
-  path: "/en/about",
+  path: "/about",
   keywords: ["about Curriculuxe", "job search copilot", "CV data privacy"],
 });
 
@@ -18,6 +18,7 @@ export default function EnglishAboutPage() {
   return (
     <ResourceShell>
       <ResourceHub
+        eyebrow="Resources"
         title="About"
         highlight="us"
         description={about.en.lead}

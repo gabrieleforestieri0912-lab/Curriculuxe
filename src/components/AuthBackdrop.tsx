@@ -14,7 +14,7 @@ interface MiniCVConfig {
 }
 
 const CARDS: MiniCVConfig[] = [
-  { id: "cv-1", className: "left-[3%] top-[10%] w-32 sm:w-40", rotate: -8, duration: 7, delay: 0, opacity: "opacity-90", score: "bg-emerald-500/80", bar: "bg-emerald-500/60" },
+  { id: "cv-1", className: "left-[3%] top-[10%] w-32 sm:w-40 hidden md:block", rotate: -8, duration: 7, delay: 0, opacity: "opacity-90", score: "bg-emerald-500/80", bar: "bg-emerald-500/60" },
   { id: "cv-2", className: "right-[4%] top-[14%] w-32 sm:w-40 hidden md:block", rotate: 7, duration: 8, delay: 0.8, opacity: "opacity-90", score: "bg-fuchsia-500/80", bar: "bg-fuchsia-500/60" },
   { id: "cv-3", className: "left-[7%] bottom-[9%] w-32 sm:w-40 hidden md:block", rotate: 6, duration: 9, delay: 0.4, opacity: "opacity-80", score: "bg-indigo-500/80", bar: "bg-indigo-500/60" },
   { id: "cv-4", className: "right-[8%] bottom-[12%] w-32 sm:w-40 hidden md:block", rotate: -6, duration: 7.5, delay: 1.1, opacity: "opacity-80", score: "bg-amber-500/80", bar: "bg-amber-500/60" },

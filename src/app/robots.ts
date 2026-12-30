@@ -27,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
           "Meta-ExternalAgent",
         ],
         allow: "/",
-        disallow: ["/api/", "/dashboard/", "/analyze/", "/success", "/login"],
+        disallow: ["/api/", "/dashboard/", "/analyze/", "/success", "/login", "/en/login"],
       },
       {
         userAgent: ["Google-Extended", "PerplexityBot", "ClaudeBot", "Applebot-Extended"],

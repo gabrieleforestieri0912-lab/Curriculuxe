@@ -11,18 +11,19 @@ import { cvTemplates } from "@/lib/templates/cvTemplates";
 import CvComposer from "@/components/CvComposer";
 import PillSelect from "@/components/PillSelect";
 
-const highlights = [
-  { value: "91/100", label: "Score ATS medio", tone: "text-emerald-300" },
-  { value: "< 2 min", label: "Per un CV ottimizzato", tone: "text-indigo-300" },
-  { value: "16", label: "Template ATS-safe", tone: "text-fuchsia-300" },
-];
-
-const trustPoints = ["Gratis per iniziare", "Nessuna carta richiesta", "Export PDF incluso"];
-
 export default function Hero() {
   const router = useRouter();
   const { t, lang } = useLanguage();
   const tHero = t.hero as Record<string, string>;
+  const en = lang === "en";
+  const highlights = [
+    { value: "91/100", label: en ? "Average ATS score" : "Score ATS medio", tone: "text-emerald-300" },
+    { value: "< 2 min", label: en ? "For an optimized CV" : "Per un CV ottimizzato", tone: "text-indigo-300" },
+    { value: "16", label: en ? "ATS-safe templates" : "Template ATS-safe", tone: "text-fuchsia-300" },
+  ];
+  const trustPoints = en
+    ? ["Free to start", "No card required", "PDF export included"]
+    : ["Gratis per iniziare", "Nessuna carta richiesta", "Export PDF incluso"];
   const [composerText, setComposerText] = useState("");
   const [composerMode, setComposerMode] = useState<"analyze" | "generate" | "interview">("analyze");
   const [composerTemplate, setComposerTemplate] = useState("moderno");
@@ -168,7 +169,7 @@ export default function Hero() {
               ))}
             </div>
             <p className="text-center text-zinc-500 text-xs mt-4">
-              {tHero.jobMatchTitle as string} · <Link href="#demo-reale" className="text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">guarda l&apos;esempio reale qui sotto</Link>
+              {tHero.jobMatchTitle as string} · <Link href="#demo-reale" className="text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">{en ? "see the real example below" : "guarda l'esempio reale qui sotto"}</Link>
             </p>
           </div>
         </motion.div>

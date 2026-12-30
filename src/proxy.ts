@@ -39,7 +39,8 @@ export async function proxy(request: NextRequest) {
 
   if (!userCookie?.value || !(await isValidToken(userCookie.value))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname =
+      request.cookies.get("curriculuxe-lang")?.value === "en" ? "/en/login" : "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }

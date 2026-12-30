@@ -9,11 +9,14 @@ function safeNext(raw: string | null): string {
   return "/dashboard";
 }
 
-function fail(origin: string, reason: string) {
+function fail(request: Request, reason: string) {
+  const login = /(?:^|;\s*)curriculuxe-lang=en/.test(request.headers.get("cookie") || "")
+    ? "/en/login"
+    : "/login";
   return NextResponse.redirect(
     new URL(
-      `/login?error=auth_failed&reason=${encodeURIComponent(reason)}`,
-      origin
+      `${login}?error=auth_failed&reason=${encodeURIComponent(reason)}`,
+      request.url
     )
   );
 }
@@ -35,12 +38,12 @@ export async function GET(request: Request) {
     searchParams.get("error_description") || searchParams.get("error_code");
   if (oauthError) {
     console.error("Google OAuth provider error:", oauthError, oauthDesc);
-    return fail(origin, oauthDesc || oauthError);
+    return fail(request, oauthDesc || oauthError);
   }
 
   if (!code) {
     console.error("Google OAuth callback senza code");
-    return fail(origin, "missing_code");
+    return fail(request, "missing_code");
   }
 
   try {
@@ -50,7 +53,7 @@ export async function GET(request: Request) {
 
     if (exchangeError) {
       console.error("exchangeCodeForSession fallito:", exchangeError.message);
-      return fail(origin, exchangeError.message);
+      return fail(request, exchangeError.message);
     }
 
     const {
@@ -60,7 +63,7 @@ export async function GET(request: Request) {
     const email = session?.user?.email?.trim().toLowerCase();
     if (!session?.user || !email) {
       console.error("Callback OAuth senza sessione o senza email");
-      return fail(origin, "missing_session");
+      return fail(request, "missing_session");
     }
 
     const { id, user_metadata } = session.user;
@@ -112,7 +115,7 @@ export async function GET(request: Request) {
 
       if (insertError || !newUser) {
         console.error("Creazione utente Google fallita:", insertError?.message);
-        return fail(origin, insertError?.message || "db_insert_failed");
+        return fail(request, insertError?.message || "db_insert_failed");
       }
       userId = newUser.id;
     }
@@ -137,7 +140,7 @@ export async function GET(request: Request) {
   } catch (err) {
     console.error("Errore imprevisto nel callback Google:", err);
     return fail(
-      origin,
+      request,
       err instanceof Error ? err.message : "unexpected_error"
     );
   }

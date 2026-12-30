@@ -8,7 +8,7 @@ export interface Crumb {
 
 export default function ResourceBreadcrumb({ trail }: { trail: Crumb[] }) {
   return (
-    <nav aria-label="Percorso di navigazione" className="mb-6">
+    <nav aria-label="Breadcrumb" className="mb-6">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
         {trail.map((crumb, index) => {
           const isLast = index === trail.length - 1;

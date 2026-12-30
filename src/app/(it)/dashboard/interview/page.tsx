@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 interface Questions {
   [key: string]: string[];
@@ -99,15 +100,15 @@ export default function InterviewPage() {
         if (data.improvements?.length) feedbackText += `\uD83D\uDCA1 Aree di miglioramento:\n${data.improvements.map((s: string) => `\u2022 ${s}`).join("\n")}\n\n`;
         if (data.starSuggestion) feedbackText += `\uD83D\uDCCC Metodo STAR:\n${data.starSuggestion}\n\n`;
         if (data.improvedAnswer) feedbackText += `\u270D\uFE0F Versione migliorata:\n${data.improvedAnswer}`;
-        setFeedback(feedbackText || "Good answer! Consider using the STAR method for more impact.");
+        setFeedback(feedbackText || (lang === "en" ? "Good answer! Consider using the STAR method for more impact." : "Buona risposta! Prova il metodo STAR per darle più impatto."));
       } else if (res.status === 402) {
         setCreditsError(true);
         setFeedback(tInterview.noCredits);
       } else {
-        setFeedback("Try structuring your answer with the STAR method: Situation, Task, Action, Result.");
+        setFeedback(lang === "en" ? "Try structuring your answer with the STAR method: Situation, Task, Action, Result." : "Prova a strutturare la risposta con il metodo STAR: Situazione, Compito, Azione, Risultato.");
       }
     } catch {
-      setFeedback("Focus on concrete examples and quantify your results when possible.");
+      setFeedback(lang === "en" ? "Focus on concrete examples and quantify your results when possible." : "Punta su esempi concreti e, quando puoi, quantifica i risultati.");
     }
 
     setHistory((prev) => [...prev, { q: questions[currentQuestion], a: answer }]);
@@ -268,7 +269,7 @@ export default function InterviewPage() {
 
                 {creditsError && (
                   <div className="mt-3 text-center">
-                    <Link href="/#pricing" className="underline font-medium text-pink-300 hover:text-pink-200 text-sm">
+                    <Link href={navHref(lang, "/#pricing")} className="underline font-medium text-pink-300 hover:text-pink-200 text-sm">
                       {tInterview.viewPricing}
                     </Link>
                   </div>

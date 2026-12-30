@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Download, LogOut, Trash2, UserRound } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 import { languages } from "@/lib/i18n";
 
 interface JobPrefs {
@@ -213,7 +214,7 @@ export default function SettingsPage() {
     } catch {
       // ignore
     }
-    router.push("/login");
+    router.push(navHref(lang, "/login"));
   };
 
   const plan = (user?.plan as string) || "Free";
@@ -297,7 +298,7 @@ export default function SettingsPage() {
                     {plan} · <span className="font-bold text-fuchsia-300">{credits}</span>
                   </p>
                   <Link
-                    href="/pricing"
+                    href={navHref(lang, "/pricing")}
                     className="inline-block mt-1 text-xs font-semibold text-fuchsia-400 hover:text-fuchsia-300"
                   >
                     {tSettings.managePlan} →
@@ -360,8 +361,8 @@ export default function SettingsPage() {
                     className="w-full rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-sm text-white outline-none focus-visible:border-fuchsia-400/60"
                   >
                     <option value="" className="bg-zinc-900">{tSettings.marketAny}</option>
-                    <option value="italia" className="bg-zinc-900">Italia</option>
-                    <option value="europa" className="bg-zinc-900">Europa</option>
+                    <option value="italia" className="bg-zinc-900">{lang === "en" ? "Italy" : "Italia"}</option>
+                    <option value="europa" className="bg-zinc-900">{lang === "en" ? "Europe" : "Europa"}</option>
                     <option value="usa" className="bg-zinc-900">USA</option>
                   </select>
                 </div>

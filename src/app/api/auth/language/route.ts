@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUserToken } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/client";
+import { supportedLanguages } from "@/lib/i18n";
 
 export async function PATCH(request: NextRequest) {
   try {
@@ -14,6 +15,10 @@ export async function PATCH(request: NextRequest) {
     const cookieUser = verifyUserToken(userCookie.value);
     if (!cookieUser) {
       return NextResponse.json({ error: "Token non valido" }, { status: 401 });
+    }
+
+    if (!supportedLanguages.includes(language)) {
+      return NextResponse.json({ error: "Lingua non supportata" }, { status: 400 });
     }
 
     const { error } = await supabase

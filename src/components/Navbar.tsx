@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { navHref } from "@/lib/seo";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 interface UserData {
   name?: string;
@@ -54,6 +55,7 @@ export default function Navbar() {
   const router = useRouter();
   const { t, lang } = useLanguage();
   const tNav = t.nav as Record<string, string>;
+  const tResources = tNav.resourceItems as unknown as Record<string, { label: string; description: string }>;
   const [user, setUser] = useState<UserData | null>(null);
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
@@ -141,7 +143,7 @@ export default function Navbar() {
     setUser(null);
     setShowMenu(false);
     setIsMobileOpen(false);
-    router.push("/login");
+    router.push(navHref(lang, "/login"));
   };
 
   const handleToggleMenu = () => {
@@ -157,7 +159,7 @@ export default function Navbar() {
 
   // Per gli utenti non loggati, i link delle aree di azione passano ?next= in modo
   // che dopo il login si venga reindirizzati alla dashboard o all'area voluta.
-  const loginWithNext = (path: string) => `/login?next=${encodeURIComponent(path)}`;
+  const loginWithNext = (path: string) => navHref(lang, `/login?next=${encodeURIComponent(path)}`);
 
   const navLinks: NavLink[] = [
     {
@@ -189,12 +191,12 @@ export default function Navbar() {
       label: (tNav.resources as string) || "Risorse",
       href: "/guides",
       children: [
-        { label: "Guide", description: "CV, ATS, cover letter, colloqui e negoziazione", href: "/guides", icon: FileText },
-        { label: "Roadmap di carriera", description: "Tappe e criteri di verifica per ruolo", href: "/roadmaps", icon: Map },
-        { label: "Progetti da portfolio", description: "Cosa costruire per dimostrare una skill", href: "/projects", icon: LayoutDashboard },
-        { label: "Stipendi tech", description: "Fasce dagli annunci verificati, con fonte e n", href: "/salaries", icon: Banknote },
-        { label: "Confronto", description: "Cosa facciamo, cosa no, e cosa fanno i builder generici", href: "/compare", icon: GitCompare },
-        { label: "Chi siamo", description: "Missione, principi, privacy e contatti", href: "/about", icon: FileText },
+        { ...tResources.guides, href: "/guides", icon: FileText },
+        { ...tResources.roadmaps, href: "/roadmaps", icon: Map },
+        { ...tResources.projects, href: "/projects", icon: LayoutDashboard },
+        { ...tResources.salaries, href: "/salaries", icon: Banknote },
+        { ...tResources.compare, href: "/compare", icon: GitCompare },
+        { ...tResources.about, href: "/about", icon: FileText },
       ],
     },
     { label: tNav.pricing as string, href: "/pricing" },
@@ -219,7 +221,7 @@ export default function Navbar() {
     >
       <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
         <p style={{ color: "white", fontSize: "14px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {user?.name || "Utente"}
+          {user?.name || tNav.user}
         </p>
         <p style={{ color: "#a1a1aa", fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: "4px" }}>{user?.email}</p>
         {user?.credits !== undefined && (
@@ -275,7 +277,7 @@ export default function Navbar() {
             sotto la barra restando leggibile. */}
         <div className="max-w-7xl mx-auto rounded-full border border-white/10 bg-[#0b0b14]/80 backdrop-blur-xl shadow-lg shadow-black/30 px-4 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-3">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group min-w-0">
+          <Link href={navHref(lang, "/")} className="flex items-center gap-2 group min-w-0">
             <Image
               src="/curriculuxe.png"
               alt="Logo Curriculuxe"
@@ -290,7 +292,7 @@ export default function Navbar() {
           </Link>
 
           {/* Center links */}
-          <div className="hidden md:flex items-center gap-1.5 bg-white/5 border border-white/8 rounded-full p-1.5 backdrop-blur-md">
+          <div className="hidden lg:flex items-center gap-1.5 bg-white/5 border border-white/8 rounded-full p-1.5 backdrop-blur-md">
             {navLinks.map((link) => {
               const Icon = link.icon;
               if (link.children?.length) {
@@ -392,6 +394,9 @@ export default function Navbar() {
 
           {/* Right action area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden sm:block">
+              <LanguageSwitcher />
+            </div>
             {user ? (
               <div className="flex items-center gap-3">
                 {user.credits !== undefined && (
@@ -410,7 +415,7 @@ export default function Navbar() {
                     onClick={handleToggleMenu}
                     aria-haspopup="menu"
                     aria-expanded={showMenu}
-                    aria-label={user?.name ? `Menu utente di ${user.name}` : "Menu utente"}
+                    aria-label={user?.name ? `${tNav.userMenu}: ${user.name}` : tNav.userMenu}
                     className="w-8 h-8 rounded-full overflow-hidden border border-white/10 hover:border-fuchsia-500/40 transition-colors cursor-pointer flex items-center justify-center bg-zinc-800"
                   >
                     {user.picture ? (
@@ -436,8 +441,8 @@ export default function Navbar() {
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               aria-expanded={isMobileOpen}
               aria-controls={isMobileOpen ? "mobile-menu" : undefined}
-              aria-label={isMobileOpen ? "Chiudi menu" : "Apri menu"}
-              className="md:hidden p-2 rounded-full bg-white/5 border border-white/8 text-zinc-400 hover:text-white transition-all"
+              aria-label={isMobileOpen ? tNav.closeMenu : tNav.openMenu}
+              className="lg:hidden p-2 rounded-full bg-white/5 border border-white/8 text-zinc-400 hover:text-white transition-all"
             >
               {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -445,7 +450,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile menu drawer */}
-        <div className="max-w-7xl mx-auto mt-2 md:hidden">
+        <div className="max-w-7xl mx-auto mt-2 lg:hidden">
           <AnimatePresence>
             {isMobileOpen && (
               <motion.div
@@ -456,6 +461,9 @@ export default function Navbar() {
                 className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-lg shadow-black/30 overflow-hidden"
               >
               <div className="px-6 py-6 space-y-4">
+                <div className="flex justify-end sm:hidden">
+                  <LanguageSwitcher />
+                </div>
                 <div className="space-y-1">
                   {navLinks.map((link) => {
                     const Icon = link.icon;

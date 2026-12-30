@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Upload, Brain, BarChart3, Download, CheckCircle, ArrowRight, Sparkles } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 const CRITERIA_PHASES = [
   [58, 40, 45, 30, 50],
@@ -14,7 +15,8 @@ const CRITERIA_PHASES = [
 ];
 
 export default function ScoreDemo() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const en = lang === "en";
   const tScoreDemo = t.scoreDemo as Record<string, string>;
   const tHowItWorks = t.howItWorks as Record<string, string>;
 
@@ -362,14 +364,13 @@ export default function ScoreDemo() {
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300 mb-3 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10">
               <Sparkles className="w-3.5 h-3.5" />
-              Esempio reale già compilato
+              {en ? "Real example, already filled in" : "Esempio reale già compilato"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Ecco cosa ricevi con <span className="text-gradient">un&apos;analisi vera</span>
+              {en ? "Here is what you get from" : "Ecco cosa ricevi con"} <span className="text-gradient">{en ? "a real analysis" : "un'analisi vera"}</span>
             </h2>
             <p className="text-zinc-400 max-w-2xl mx-auto">
-              Elena Bianchi, Product Marketing Specialist, ha analizzato il suo CV per una posizione
-              da Junior Product Marketing Manager a Milano. Questo è il risultato, senza dover caricare nulla.
+              {en ? "Elena Bianchi, Product Marketing Specialist, analyzed her CV for a Junior Product Marketing Manager role in Milan. This is the result, with nothing to upload." : "Elena Bianchi, Product Marketing Specialist, ha analizzato il suo CV per una posizione da Junior Product Marketing Manager a Milano. Questo è il risultato, senza dover caricare nulla."}
             </p>
           </motion.div>
 
@@ -386,48 +387,46 @@ export default function ScoreDemo() {
                 <div className="flex items-start justify-between gap-3 border-b-2 border-slate-900 pb-4 mb-4">
                   <div>
                     <h3 className="text-xl font-bold">Elena Bianchi</h3>
-                    <p className="text-sm text-slate-500">Product Marketing Specialist · Milano</p>
+                    <p className="text-sm text-slate-500">{en ? "Product Marketing Specialist · Milan" : "Product Marketing Specialist · Milano"}</p>
                   </div>
                   <span className="rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-1 text-xs font-semibold shrink-0">
                     Score 87/100
                   </span>
                 </div>
-                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">Profilo</p>
+                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">{en ? "Profile" : "Profilo"}</p>
                 <p className="text-sm mb-4">
-                  Specialist con 4 anni di esperienza in SaaS B2B: lanci prodotto, contenuti sales-enablement
-                  e campagne lifecycle che hanno aumentato l&apos;attivazione del 22%.
+                  {en ? "Specialist with 4 years of experience in B2B SaaS: product launches, sales-enablement content and lifecycle campaigns that raised activation by 22%." : "Specialist con 4 anni di esperienza in SaaS B2B: lanci prodotto, contenuti sales-enablement e campagne lifecycle che hanno aumentato l'attivazione del 22%."}
                 </p>
-                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">Esperienza — prima dell&apos;ottimizzazione</p>
+                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">{en ? "Experience — before optimization" : "Esperienza — prima dell'ottimizzazione"}</p>
                 <p className="text-sm mb-3 rounded-lg bg-red-50 border border-red-200 p-3">
-                  &ldquo;Mi sono occupata del lancio di nuove funzionalità e della creazione di contenuti.&rdquo;
+                  {en ? "“I took care of launching new features and creating content.”" : "“Mi sono occupata del lancio di nuove funzionalità e della creazione di contenuti.”"}
                 </p>
-                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">Esperienza 2 — prima dell&apos;ottimizzazione</p>
+                <p className="text-xs font-bold uppercase text-slate-400 mb-1.5">{en ? "Experience 2 — before optimization" : "Esperienza 2 — prima dell'ottimizzazione"}</p>
                 <p className="text-sm mb-4 rounded-lg bg-red-50 border border-red-200 p-3">
-                  &ldquo;Ho seguito le campagne email e i social aziendali, con buoni risultati.&rdquo;
+                  {en ? "“I followed email campaigns and company social media, with good results.”" : "“Ho seguito le campagne email e i social aziendali, con buoni risultati.”"}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {["Posizionamento", "Sales enablement", "HubSpot", "GA4", "SEO", "Copywriting", "Lifecycle"].map((skill) => (
+                  {[en ? "Positioning" : "Posizionamento", "Sales enablement", "HubSpot", "GA4", "SEO", "Copywriting", "Lifecycle"].map((skill) => (
                     <span key={skill} className="rounded-full bg-indigo-50 text-indigo-700 px-2.5 py-1 text-xs font-medium">
                       {skill}
                     </span>
                   ))}
                 </div>
-                <p className="text-xs font-bold uppercase text-slate-400 mt-4 mb-1">Formazione</p>
+                <p className="text-xs font-bold uppercase text-slate-400 mt-4 mb-1">{en ? "Education" : "Formazione"}</p>
                 <p className="text-sm">
-                  Laurea in Comunicazione d&apos;impresa · Università degli Studi di Milano · 2020
+                  {en ? "BA in Business Communication · University of Milan · 2020" : "Laurea in Comunicazione d'impresa · Università degli Studi di Milano · 2020"}
                 </p>
               </div>
 
               <div className="glass-card rounded-2xl p-5 sm:p-6 border border-white/10">
                 <p className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2">
-                  Offerta target
+                  {en ? "Target job" : "Offerta target"}
                 </p>
                 <p className="text-white font-semibold text-sm mb-1">
-                  Junior Product Marketing Manager · Fintech · Milano (ibrido)
+                  {en ? "Junior Product Marketing Manager · Fintech · Milan (hybrid)" : "Junior Product Marketing Manager · Fintech · Milano (ibrido)"}
                 </p>
                 <blockquote className="text-zinc-400 text-sm leading-relaxed border-l-2 border-fuchsia-500/50 pl-3 italic">
-                  &ldquo;Cerchiamo una figura con esperienza in lanci SaaS, A/B test, messaggistica per
-                  buyer persona e collaborazione con sales e product. Plus: pricing, packaging e win/loss analysis.&rdquo;
+                  {en ? "“We are looking for someone with experience in SaaS launches, A/B tests, buyer persona messaging and working with sales and product. Plus: pricing, packaging and win/loss analysis.”" : "“Cerchiamo una figura con esperienza in lanci SaaS, A/B test, messaggistica per buyer persona e collaborazione con sales e product. Plus: pricing, packaging e win/loss analysis.”"}
                 </blockquote>
               </div>
             </motion.div>
@@ -480,8 +479,8 @@ export default function ScoreDemo() {
 
               <div className="grid grid-cols-3 gap-3 mb-6">
                 {[
-                  { label: "Contenuti", value: "82", tone: "text-sky-300" },
-                  { label: "Scrittura", value: "79", tone: "text-amber-300" },
+                  { label: en ? "Content" : "Contenuti", value: "82", tone: "text-sky-300" },
+                  { label: en ? "Writing" : "Scrittura", value: "79", tone: "text-amber-300" },
                   { label: "Readiness", value: "85", tone: "text-fuchsia-300" },
                 ].map((m) => (
                   <div key={m.label} className="rounded-xl bg-white/5 border border-white/10 p-2.5 text-center">
@@ -493,39 +492,38 @@ export default function ScoreDemo() {
 
               <div className="grid sm:grid-cols-2 gap-4 mb-6">
                 <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4">
-                  <p className="text-emerald-300 text-xs font-bold uppercase tracking-wide mb-2">Punti di forza</p>
+                  <p className="text-emerald-300 text-xs font-bold uppercase tracking-wide mb-2">{en ? "Strengths" : "Punti di forza"}</p>
                   <ul className="space-y-1.5 text-sm text-zinc-200">
-                    <li>· Lanci SaaS con metriche (+22% attivazione)</li>
-                    <li>· Formato ATS-compatibile, zero tabelle</li>
-                    <li>· Skill core già allineate (SEO, HubSpot)</li>
-                    <li>· 4 anni di esperienza nel SaaS B2B</li>
+                    <li>{en ? "· SaaS launches with metrics (+22% activation)" : "· Lanci SaaS con metriche (+22% attivazione)"}</li>
+                    <li>{en ? "· ATS-friendly format, no tables" : "· Formato ATS-compatibile, zero tabelle"}</li>
+                    <li>{en ? "· Core skills already aligned (SEO, HubSpot)" : "· Skill core già allineate (SEO, HubSpot)"}</li>
+                    <li>{en ? "· 4 years of experience in B2B SaaS" : "· 4 anni di esperienza nel SaaS B2B"}</li>
                   </ul>
                 </div>
                 <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-4">
-                  <p className="text-amber-300 text-xs font-bold uppercase tracking-wide mb-2">Da migliorare</p>
+                  <p className="text-amber-300 text-xs font-bold uppercase tracking-wide mb-2">{en ? "To improve" : "Da migliorare"}</p>
                   <ul className="space-y-1.5 text-sm text-zinc-200">
-                    <li>· Bullet generici senza numeri</li>
-                    <li>· Mancano: pricing, win/loss, A/B test</li>
-                    <li>· Profilo prolisso: tagliare il superfluo</li>
+                    <li>{en ? "· Generic bullets without numbers" : "· Bullet generici senza numeri"}</li>
+                    <li>{en ? "· Missing: pricing, win/loss, A/B tests" : "· Mancano: pricing, win/loss, A/B test"}</li>
+                    <li>{en ? "· Wordy profile: cut the filler" : "· Profilo prolisso: tagliare il superfluo"}</li>
                   </ul>
                 </div>
               </div>
 
               <div className="rounded-xl bg-black/30 border border-white/10 p-4 mb-6">
                 <p className="text-xs font-bold uppercase tracking-wide text-fuchsia-300 mb-2">
-                  Riscrittura AI del bullet
+                  {en ? "AI bullet rewrite" : "Riscrittura AI del bullet"}
                 </p>
                 <p className="text-zinc-500 text-sm line-through mb-1.5">
-                  Mi sono occupata del lancio di nuove funzionalità e della creazione di contenuti.
+                  {en ? "I took care of launching new features and creating content." : "Mi sono occupata del lancio di nuove funzionalità e della creazione di contenuti."}
                 </p>
                 <p className="text-white text-sm leading-relaxed">
-                  Guidato il lancio di 3 funzionalità SaaS con messaggistica per 2 buyer persona e kit
-                  sales-enablement, aumentando l&apos;attivazione del 22% su 12.000 utenti.
+                  {en ? "Led the launch of 3 SaaS features with messaging for 2 buyer personas and sales-enablement kits, raising activation by 22% across 12,000 users." : "Guidato il lancio di 3 funzionalità SaaS con messaggistica per 2 buyer persona e kit sales-enablement, aumentando l'attivazione del 22% su 12.000 utenti."}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 mb-6">
-                <span className="text-zinc-500 text-xs mr-1">Keyword da aggiungere:</span>
+                <span className="text-zinc-500 text-xs mr-1">{en ? "Keywords to add:" : "Keyword da aggiungere:"}</span>
                 {["A/B test", "Pricing", "Win/loss"].map((keyword) => (
                   <span key={keyword} className="rounded-full bg-red-500/15 text-red-300 px-2.5 py-1 text-xs font-medium">
                     {keyword}
@@ -535,12 +533,10 @@ export default function ScoreDemo() {
 
               <div className="rounded-xl bg-indigo-500/10 border border-indigo-500/25 p-4 mb-7">
                 <p className="text-xs font-bold uppercase tracking-wide text-indigo-300 mb-2">
-                  Cover letter generata
+                  {en ? "Generated cover letter" : "Cover letter generata"}
                 </p>
                 <p className="text-zinc-300 text-sm leading-relaxed italic">
-                  &ldquo;Gentile team, in 4 anni nel SaaS B2B ho lanciato 3 funzionalità che hanno
-                  alzato l&apos;attivazione del 22% su 12.000 utenti. Porto messaggistica per buyer
-                  persona e kit sales-enablement: esattamente ciò che cercate per questo ruolo.&rdquo;
+                  {en ? "“Dear team, in 4 years in B2B SaaS I launched 3 features that raised activation by 22% across 12,000 users. I bring buyer persona messaging and sales-enablement kits: exactly what you are looking for in this role.”" : "“Gentile team, in 4 anni nel SaaS B2B ho lanciato 3 funzionalità che hanno alzato l'attivazione del 22% su 12.000 utenti. Porto messaggistica per buyer persona e kit sales-enablement: esattamente ciò che cercate per questo ruolo.”"}
                 </p>
               </div>
 
@@ -549,14 +545,14 @@ export default function ScoreDemo() {
                   href="/analyze"
                   className="btn-primary text-white px-6 py-3.5 rounded-full font-semibold text-sm text-center flex-1 inline-flex items-center justify-center gap-2"
                 >
-                  Prova con il tuo CV
+                  {en ? "Try it with your CV" : "Prova con il tuo CV"}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/register"
+                  href={navHref(lang, "/register")}
                   className="btn-secondary text-white px-6 py-3.5 rounded-full font-medium text-sm text-center flex-1"
                 >
-                  Crea il tuo da zero
+                  {en ? "Create yours from scratch" : "Crea il tuo da zero"}
                 </Link>
               </div>
             </motion.div>
