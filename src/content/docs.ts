@@ -108,24 +108,46 @@ export const docs: Record<"it" | "en", DocsText> = {
         id: "create",
         title: "Creare un CV",
         blocks: [
-          { p: "Puoi partire in due modi, e in entrambi scegli uno dei 15 template." },
+          { p: "Puoi partire in tre modi. Il template si sceglie tra 15 e si cambia quando vuoi." },
           {
             list: [
               ["Con l'AI", "Descrivi il tuo profilo o incolla un annuncio e ricevi un CV completo. Costa 1 credito."],
               ["A mano", "Compili le sezioni una alla volta: dati personali, profilo, esperienze, istruzione, competenze, lingue e certificazioni. Non usa crediti."],
+              ["Da un file", "In «I miei CV» premi «Importa CV» e carica un PDF, un DOCX o il PDF esportato da LinkedIn, fino a 4 MB. Costa 1 credito; senza crediti usiamo una lettura più semplice e gratuita, da ricontrollare con più attenzione."],
             ],
           },
           { p: "Più dettagli scrivi, meno l'AI deve generalizzare: indica ruolo, anni, strumenti e risultati con i numeri che hai. Rileggi sempre il testo e correggi ciò che non corrisponde alla tua esperienza." },
-          { note: "Il CV resta salvato in «I miei CV», ma da lì non si può ancora scaricare come file. Il download oggi riguarda il report dell'analisi." },
         ],
         open: { label: "Crea un CV", href: "/dashboard/create" },
+      },
+      {
+        id: "edit",
+        title: "Modificare, scaricare e condividere",
+        blocks: [
+          { p: "Apri un CV da «I miei CV» e premi «Modifica». Le modifiche si salvano da sole un secondo dopo che smetti di scrivere." },
+          {
+            list: [
+              ["Annulla e ripeti", "Torni indietro o avanti di un passo, anche dopo una modifica della chat."],
+              ["Storico versioni", "Salvi una versione e la ripristini quando vuoi. Ne restano fino a 30 per CV, e una si salva da sola prima delle modifiche."],
+              ["Sezioni", "Le riordini e ne aggiungi di nuove, per esempio progetti, volontariato o pubblicazioni."],
+              ["Foto", "È facoltativa. Il template ATS non la mostra, perché i software di selezione la scartano."],
+              ["Lunghezza", "Sotto l'anteprima vedi quante pagine A4 occupa il CV."],
+              ["Scaricare", "«Scarica PDF» apre la finestra di stampa: scegli «Salva come PDF». «Scarica DOCX» crea un file per Word."],
+              ["Tradurre", "Crei una copia in italiano, inglese, spagnolo, francese, tedesco o portoghese. Costa 1 credito, restituito se la traduzione non riesce."],
+              ["Duplicare", "Ottieni una copia da adattare, senza toccare l'originale."],
+              ["Link pubblico", "Attivi un indirizzo da mandare a chi vuoi. Lo spegni o ne crei uno nuovo in qualsiasi momento."],
+            ],
+          },
+          { note: "Chi ha il link pubblico vede il CV completo, compresi email e telefono. Attivalo solo quando ti serve." },
+        ],
+        open: { label: "Apri i tuoi CV", href: "/dashboard/cvs" },
       },
       {
         id: "chat",
         title: "Modificare il CV con la chat",
         blocks: [
           { p: "Quando apri un CV salvato trovi una chat accanto all'anteprima. Scrivi cosa vuoi cambiare, per esempio «rendi il profilo più breve» o «aggiungi TypeScript alle competenze», e il CV si aggiorna. Ogni messaggio costa 1 credito." },
-          { note: "Le modifiche della chat si salvano subito e non c'è un tasto per annullarle. Se vuoi tenere il testo di prima, copialo prima di chiedere un cambiamento importante." },
+          { note: "Le modifiche della chat si salvano subito. Se non ti convincono, premi «Annulla» sopra l'anteprima." },
         ],
         open: { label: "Apri i tuoi CV", href: "/dashboard/cvs" },
       },
@@ -143,7 +165,7 @@ export const docs: Record<"it" | "en", DocsText> = {
             ],
           },
           { p: "Finché non premi «Applica al CV», il tuo CV non cambia. La versione resta tra le candidature salvate, con le parole chiave mancanti e le competenze da valutare." },
-          { note: "«Applica al CV» sostituisce profilo, competenze ed esperienze del CV aperto. Le versioni non usano crediti, ma contano nel limite mensile del piano." },
+          { note: "«Applica al CV» sostituisce profilo, competenze ed esperienze del CV aperto; con «Annulla» torni al testo di prima. Le versioni non usano crediti, ma contano nel limite mensile del piano." },
         ],
         open: { label: "Apri i tuoi CV", href: "/dashboard/cvs" },
       },
@@ -194,7 +216,7 @@ export const docs: Record<"it" | "en", DocsText> = {
           { p: "Un credito paga una richiesta all'AI: un'analisi, un CV generato, un messaggio in chat. Se l'AI non risponde, il credito non viene scalato o ti viene restituito. Alcune funzioni hanno anche un limite di utilizzi al mese, che dipende dal piano." },
           { plans: true },
           { p: "I limiti ripartono il primo giorno del mese. Con il pagamento annuale il prezzo mensile è più basso e ricevi subito i crediti di 12 mesi. Se ti bastano pochi crediti, puoi comprarne 10 senza abbonarti." },
-          { p: "Carta, fatture e disdetta si gestiscono da «Gestisci piano» nelle impostazioni, sulla pagina sicura di Stripe." },
+          { p: "Se hai un abbonamento, carta, fatture e disdetta si gestiscono da «Abbonamento, pagamento e fatture» nelle impostazioni, sulla pagina sicura di Stripe." },
         ],
         open: { label: "Confronta i piani", href: "/pricing" },
       },
@@ -204,10 +226,11 @@ export const docs: Record<"it" | "en", DocsText> = {
         blocks: [
           {
             list: [
-              ["Scaricare i dati", "Dalle impostazioni ottieni un file JSON con CV, analisi, aziende target e piano personale."],
-              ["Cancellare l'account", "Dalle impostazioni si apre la pagina contatti: inviaci la richiesta e cancelliamo account e dati."],
+              ["Scaricare i dati", "Dalle impostazioni ottieni un file JSON con tutto ciò che è legato al tuo account: CV, analisi, aziende target, piano personale e pagamenti."],
+              ["Cancellare l'account", "Lo fai dalle impostazioni, scrivendo la tua email per conferma. CV, analisi, crediti e abbonamento si eliminano subito e non si recuperano: scarica prima i dati che ti servono."],
               ["Dati su questo dispositivo", "«Cancella dati locali» rimuove preferenze e cache dal browser. I CV salvati nell'account restano."],
               ["Nome ed email", "Il nome si modifica dalle impostazioni. L'email di accesso non si può cambiare."],
+              ["Cookie", "Le statistiche partono solo se le accetti. Cambi idea da «Preferenze cookie» in fondo alle pagine pubbliche."],
               ["Animazioni", "«Riduci animazioni» ferma i movimenti decorativi."],
             ],
           },
@@ -303,24 +326,46 @@ export const docs: Record<"it" | "en", DocsText> = {
         id: "create",
         title: "Creating a CV",
         blocks: [
-          { p: "There are two ways to start, and in both you pick one of the 15 templates." },
+          { p: "There are three ways to start. You choose from 15 templates and can change it whenever you want." },
           {
             list: [
               ["With AI", "Describe your profile or paste a posting and get a complete CV. It costs 1 credit."],
               ["By hand", "Fill in one section at a time: personal info, profile, experience, education, skills, languages and certifications. It uses no credits."],
+              ["From a file", "In “My CVs” press “Import CV” and upload a PDF, a DOCX or the PDF exported from LinkedIn, up to 4 MB. It costs 1 credit; without credits we use a simpler, free reading that needs a closer check."],
             ],
           },
           { p: "The more detail you write, the less the AI has to generalize: give your role, years, tools and results with the numbers you have. Always read the text again and correct anything that does not match your experience." },
-          { note: "Your CV stays saved in “My CVs”, but you cannot download it as a file from there yet. Downloads currently cover the analysis report." },
         ],
         open: { label: "Create a CV", href: "/dashboard/create" },
+      },
+      {
+        id: "edit",
+        title: "Editing, downloading and sharing",
+        blocks: [
+          { p: "Open a CV from “My CVs” and press “Edit”. Changes save on their own one second after you stop typing." },
+          {
+            list: [
+              ["Undo and redo", "Go one step back or forward, even after a change made by the chat."],
+              ["Version history", "Save a version and restore it whenever you want. Up to 30 are kept per CV, and one is saved on its own before your edits."],
+              ["Sections", "Reorder them and add new ones, for example projects, volunteering or publications."],
+              ["Photo", "It is optional. The ATS template does not show it, because hiring software discards it."],
+              ["Length", "Below the preview you see how many A4 pages the CV takes."],
+              ["Downloading", "“Download PDF” opens the print window: choose “Save as PDF”. “Download DOCX” creates a file for Word."],
+              ["Translating", "Create a copy in Italian, English, Spanish, French, German or Portuguese. It costs 1 credit, given back if the translation fails."],
+              ["Duplicating", "Get a copy to adapt, without touching the original."],
+              ["Public link", "Turn on an address to send to anyone you like. Turn it off or create a new one at any time."],
+            ],
+          },
+          { note: "Anyone with the public link sees the full CV, including email and phone. Turn it on only when you need it." },
+        ],
+        open: { label: "Open your CVs", href: "/dashboard/cvs" },
       },
       {
         id: "chat",
         title: "Editing your CV with the chat",
         blocks: [
           { p: "When you open a saved CV, there is a chat next to the preview. Write what you want to change, for example “make the profile shorter” or “add TypeScript to my skills”, and the CV updates. Each message costs 1 credit." },
-          { note: "Changes made by the chat are saved right away and there is no undo button. If you want to keep the earlier text, copy it before asking for a big change." },
+          { note: "Changes made by the chat are saved right away. If you do not like them, press “Undo” above the preview." },
         ],
         open: { label: "Open your CVs", href: "/dashboard/cvs" },
       },
@@ -338,7 +383,7 @@ export const docs: Record<"it" | "en", DocsText> = {
             ],
           },
           { p: "Until you press “Apply to CV”, your CV does not change. The version stays in your saved applications, with the missing keywords and the skills to consider." },
-          { note: "“Apply to CV” replaces the profile, skills and experience of the open CV. Versions use no credits, but they count toward your plan's monthly limit." },
+          { note: "“Apply to CV” replaces the profile, skills and experience of the open CV; “Undo” brings the earlier text back. Versions use no credits, but they count toward your plan's monthly limit." },
         ],
         open: { label: "Open your CVs", href: "/dashboard/cvs" },
       },
@@ -389,7 +434,7 @@ export const docs: Record<"it" | "en", DocsText> = {
           { p: "One credit pays for one request to the AI: an analysis, a generated CV, a chat message. If the AI does not answer, the credit is not charged or is given back. Some features also have a monthly number of uses, which depends on your plan." },
           { plans: true },
           { p: "Limits start again on the first day of the month. With yearly billing the monthly price is lower and you get the credits for 12 months right away. If you only need a few credits, you can buy 10 without subscribing." },
-          { p: "Manage your card, invoices and cancellation from “Manage plan” in settings, on Stripe's secure page." },
+          { p: "If you have a subscription, manage your card, invoices and cancellation from “Subscription, payment and invoices” in settings, on Stripe's secure page." },
         ],
         open: { label: "Compare plans", href: "/pricing" },
       },
@@ -399,10 +444,11 @@ export const docs: Record<"it" | "en", DocsText> = {
         blocks: [
           {
             list: [
-              ["Download your data", "From settings you get a JSON file with your CVs, analyses, target companies and personal plan."],
-              ["Delete your account", "Settings takes you to the contact page: send us the request and we delete your account and data."],
+              ["Download your data", "From settings you get a JSON file with everything linked to your account: CVs, analyses, target companies, personal plan and payments."],
+              ["Delete your account", "Do it from settings, typing your email to confirm. CVs, analyses, credits and subscription are deleted right away and cannot be recovered: download the data you need first."],
               ["Data on this device", "“Clear local data” removes preferences and cache from the browser. CVs saved in your account stay."],
               ["Name and email", "You can change your name in settings. Your sign-in email cannot be changed."],
+              ["Cookies", "Statistics start only if you accept them. Change your mind from “Cookie preferences” at the bottom of public pages."],
               ["Motion", "“Reduce motion” stops decorative movement."],
             ],
           },

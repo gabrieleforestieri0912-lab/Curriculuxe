@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
     // Il digest è deterministico e gratuito: proteggiamo solo l'endpoint
     // da abusi con un rate limit per IP, ma non richiediamo credito.
-    const ipLimit = checkRateLimit(`discover:${getClientIp(request)}`, 20, 15 * 60 * 1000);
+    const ipLimit = await checkRateLimit(`discover:${getClientIp(request)}`, 20, 15 * 60 * 1000);
     if (!ipLimit.allowed) {
       return NextResponse.json(
         { error: "Troppe richieste. Riprova tra qualche minuto." },

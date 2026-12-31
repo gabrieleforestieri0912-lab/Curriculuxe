@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 export async function POST(request: NextRequest) {
   try {
     // Rate limit: 10 registrazioni / 15 minuti per IP.
-    const limit = checkRateLimit(`register:${getClientIp(request)}`, 10, 15 * 60 * 1000);
+    const limit = await checkRateLimit(`register:${getClientIp(request)}`, 10, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json(
         { error: "Troppe richieste. Riprova più tardi." },

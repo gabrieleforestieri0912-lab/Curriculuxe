@@ -238,12 +238,19 @@ Ogni cambio stato registra timestamp e note (storico consultabile via `GET /api/
 Configurabile in `.env`:
 
 ```bash
-# AI provider (gateway compatibile OpenAI, richiede API key)
-AI_API_KEY=sk-xt_...
-# Endpoint OpenAI-compatible e modello (ID con prefisso vendor, es. qwen/qwen3.5-plus:free)
-AI_API_URL=https://api.xkiro.com/v1/chat/completions
-AI_MODEL=qwen/qwen3.5-plus:free
+# AI provider: qualsiasi endpoint compatibile OpenAI chat/completions.
+# Tutte e tre obbligatorie: senza, le funzioni AI restano spente (nessun default).
+AI_API_KEY=...
+AI_API_URL=https://<fornitore>/v1/chat/completions
+AI_MODEL=<modello>
 ```
+
+Privacy (GDPR): il fornitore riceve i testi dei CV. Scegli un fornitore con
+DPA firmabile, che non usi i dati per l'addestramento e, se possibile, con
+server UE o zero data retention. Evita i modelli gratuiti dei gateway
+aggregatori (es. ID che finiscono con `:free`): di norma registrano i prompt.
+Email e numeri di telefono vengono comunque sostituiti con segnaposto prima
+dell'invio (`src/lib/aiPrivacy.ts`) e rimessi nella risposta.
 
 L'AI viene usata per:
 
@@ -317,10 +324,10 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 JWT_SECRET=your-secret-key
 NEXT_PUBLIC_URL=http://localhost:3000
 
-# AI provider (gateway compatibile OpenAI)
-AI_API_KEY=sk-xt_...
-AI_API_URL=https://api.xkiro.com/v1/chat/completions
-AI_MODEL=qwen/qwen3.5-plus:free
+# AI provider (endpoint compatibile OpenAI, vedi "AI Provider")
+AI_API_KEY=...
+AI_API_URL=https://<fornitore>/v1/chat/completions
+AI_MODEL=<modello>
 
 # Stripe
 STRIPE_SECRET_KEY=sk_test_...
@@ -351,7 +358,14 @@ npm start       # Avvia produzione
 
 ## Database Supabase (PostgreSQL)
 
-Tabelle (vedi `supabase/supabase-migration.sql`):
+Migrazioni da eseguire nel SQL Editor, in quest'ordine (tutte rieseguibili):
+
+1. `supabase-migration.sql` — tabelle di base
+2. `supabase-onboarding.sql`, `supabase-target-companies.sql`, `supabase-migration-usage-mcp.sql`, `supabase-migration-progress.sql`, `supabase-migration-interview-questions.sql`
+3. `supabase-migration-cv-builder.sql` — storico, sezioni, lingua e link pubblico dei CV
+4. `supabase-migration-security.sql` — sempre per ultima
+
+Tabelle principali:
 
 - `users` — account utente (crediti, piano, lingua, score, contatori pipeline)
 - `cvs` — curriculum (con applicationVersions e statusHistory)
@@ -374,6 +388,13 @@ Tabelle (vedi `supabase/supabase-migration.sql`):
 | GET/POST | `/api/cv` | Lista/creazione CV |
 | GET/PUT/DELETE | `/api/cv/[id]` | CRUD singolo CV |
 | PUT/GET | `/api/cv/[id]/status` | Pipeline tracking |
+| GET/POST | `/api/cv/[id]/snapshots` | Storico versioni |
+| POST | `/api/cv/[id]/duplicate` | Copia del CV |
+| POST | `/api/cv/[id]/translate` | Copia tradotta (1 credito) |
+| PUT | `/api/cv/[id]/share` | Link pubblico |
+| POST | `/api/cv/import` | CV da PDF/DOCX/LinkedIn |
+| GET/DELETE | `/api/account` | Esporta dati / elimina account |
+| POST | `/api/billing/portal` | Portale clienti Stripe |
 | GET | `/api/cv/[id]/versions` | Versioni per offerta |
 | POST | `/api/cv/analyze` | Analisi ATS |
 | POST | `/api/cv/generate` | Generazione CV |

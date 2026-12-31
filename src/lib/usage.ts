@@ -51,6 +51,11 @@ export async function checkUsage(userId: string, feature: UsageFeature, plan: st
   }
 }
 
+/**
+ * Prima chiamava una RPC `increment_usage` che non esiste in nessuna
+ * migrazione: supabase.rpc non lancia eccezioni, quindi i contatori non
+ * salivano mai e i limiti dei piani non erano mai applicati.
+ */
 export async function incrementUsage(userId: string, feature: UsageFeature) {
   try {
     // shortcut: lettura e scrittura separate, due richieste simultanee contano 1; passare a una funzione SQL se i limiti diventano critici.

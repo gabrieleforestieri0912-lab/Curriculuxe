@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
 import { getRequestUser } from "@/lib/apiAuth";
+import { isValidPhoto, pickEditable } from "@/lib/cvDoc";
+import { writeWithColumnFallback } from "@/lib/cvImport";
 
 export async function GET(
   request: NextRequest,
@@ -76,20 +78,26 @@ export async function PUT(
       );
     }
 
-    const updates = await request.json() as Record<string, unknown>;
+    // Solo campi di contenuto: prima si potevano scrivere score, userId, ecc.
+    const updates = pickEditable(await request.json());
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
+    }
+    const photo = (updates.personalInfo as Record<string, unknown> | undefined)?.photo;
+    if (photo && !isValidPhoto(photo)) {
+      return NextResponse.json({ error: "Foto non valida: usa JPG, PNG o WebP sotto i 300 KB" }, { status: 400 });
+    }
 
-    // Impedisce di cambiare il proprietario del CV tramite payload.
-    delete updates.userId;
-    delete updates.id;
-
-    const { error } = await supabase
-      .from("cvs")
-      .update({ ...updates, updatedAt: new Date() })
-      .eq("id", cvId);
+    const {
+      result: { error },
+      skipped,
+    } = await writeWithColumnFallback({ ...updates, updatedAt: new Date() }, (payload) =>
+      supabase.from("cvs").update(payload).eq("id", cvId)
+    );
 
     if (error) throw error;
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, ...(skipped.length ? { skipped } : {}) });
   } catch (error) {
     console.error("Error updating CV:", error);
     return NextResponse.json(

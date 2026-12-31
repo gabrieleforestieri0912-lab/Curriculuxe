@@ -77,17 +77,29 @@ async function handleEvent(event: Stripe.Event) {
       const invoice = event.data.object;
       if (invoice.billing_reason !== "subscription_cycle") break;
 
-      const { userId, plan, interval } = invoice.parent?.subscription_details?.metadata ?? {};
+      const metadata = invoice.parent?.subscription_details?.metadata ?? {};
+      let { userId, plan } = metadata;
       if (!userId || !plan) {
-        console.error("Rinnovo senza metadata utente:", invoice.id);
-        break;
+        // Abbonamenti nati prima dei metadata: si risale all'utente dal cliente Stripe.
+        const { data, error } = await supabase
+          .from("users")
+          .select("id, plan")
+          .eq("stripe_customer_id", invoice.customer)
+          .limit(1);
+        if (error) throw error;
+        if (!data[0]?.plan) {
+          console.error("Rinnovo senza utente riconoscibile:", invoice.id);
+          break;
+        }
+        userId = String(data[0].id);
+        plan = String(data[0].plan);
       }
 
       await grantPurchase({
         key: invoice.id!,
         userId,
         plan,
-        credits: creditsFor(plan, interval),
+        credits: creditsFor(plan, metadata.interval),
         amount: invoice.amount_paid,
         currency: invoice.currency,
       });

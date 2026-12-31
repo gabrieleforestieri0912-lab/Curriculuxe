@@ -11,10 +11,11 @@ interface CvInput {
 }
 
 const SECTION_ALIASES: Record<string, string[]> = {
-  summary: ["profilo", "profilo professionale", "summary", "about", "obiettivo"],
-  experience: ["esperienza", "esperienze", "esperienza lavorativa", "work experience", "employment"],
+  // "riepilogo", "experience", "top skills", "competenze principali": titoli dell'export PDF di LinkedIn.
+  summary: ["profilo", "profilo professionale", "summary", "about", "obiettivo", "riepilogo"],
+  experience: ["esperienza", "esperienze", "esperienza lavorativa", "work experience", "experience", "employment"],
   education: ["istruzione", "formazione", "education", "studi"],
-  skills: ["skills", "competenze", "competenze tecniche", "technical skills"],
+  skills: ["skills", "competenze", "competenze tecniche", "technical skills", "top skills", "competenze principali"],
   languages: ["lingue", "languages"],
   certifications: ["certificazioni", "certificates", "certifications"],
 };

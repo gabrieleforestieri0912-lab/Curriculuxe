@@ -102,3 +102,11 @@ test("se l'accredito fallisce Stripe riprova e l'acquisto non si perde", async (
   expect((await send("checkout.session.completed", checkout("pro"))).status).toBe(200);
   expect(db.users[0].credits).toBe(503);
 });
+
+test("il rinnovo di un abbonamento senza metadata trova l'utente dal cliente Stripe", async () => {
+  Object.assign(db.users[0], { plan: "starter", stripe_customer_id: "cus_1" });
+  const invoice = { id: "in_2", customer: "cus_1", amount_paid: 499, currency: "eur", billing_reason: "subscription_cycle" };
+  await send("invoice.paid", invoice);
+  await send("invoice.paid", { ...invoice, id: "in_3", customer: "cus_sconosciuto" });
+  expect(db.users[0].credits).toBe(53);
+});

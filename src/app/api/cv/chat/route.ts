@@ -97,8 +97,11 @@ export async function POST(request: NextRequest) {
     }
 
     const cvRecord = cv as Record<string, unknown>;
+    // La foto e' un'immagine in base64: riempirebbe il prompt e non deve uscire dal server.
+    const personalInfo = { ...(cvRecord.personalInfo as Record<string, unknown> | null) };
+    delete personalInfo.photo;
     const cvSnapshot = {
-      personalInfo: cvRecord.personalInfo,
+      personalInfo,
       summary: trim(cvRecord.summary, 1200),
       experience: cvRecord.experience,
       education: cvRecord.education,
@@ -145,6 +148,9 @@ ${message}`;
     const reply =
       (parsed?.reply as string) || raw.slice(0, 800).trim() || (en ? "Done." : "Fatto.");
     const updates = sanitizeUpdates(parsed?.updates);
+    if (updates.personalInfo) {
+      updates.personalInfo = { ...(cvRecord.personalInfo as object | null), ...(updates.personalInfo as object) };
+    }
 
     // Salva subito le modifiche: la chat laterale mostra il CV aggiornato.
     let updatedCv: Record<string, unknown> | null = null;

@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { LanguageProvider } from "@/context/LanguageContext";
+import CookieConsent from "@/components/CookieConsent";
 import {
   htmlLang,
   jsonLd,
@@ -53,9 +52,10 @@ export default function AppShell({
         >
           {skipLink[lang]}
         </a>
-        <LanguageProvider lang={lang}>{children}</LanguageProvider>
-        <Analytics />
-        <SpeedInsights />
+        <LanguageProvider lang={lang}>
+          {children}
+          <CookieConsent />
+        </LanguageProvider>
       </body>
     </html>
   );

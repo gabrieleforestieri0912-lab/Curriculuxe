@@ -22,7 +22,10 @@ export async function GET(request: NextRequest) {
       .single();
 
     if (!dbUser) {
-      return NextResponse.json({ user: null }, { status: 401 });
+      // Account cancellato (anche da un altro dispositivo): chiudi la sessione.
+      const response = NextResponse.json({ user: null }, { status: 401 });
+      response.cookies.delete("user");
+      return response;
     }
 
     const user = {

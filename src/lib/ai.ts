@@ -1,11 +1,9 @@
 import type { InterviewFeedback, BulletRewrite, SummaryResult } from "@/lib/supabase/types";
+import { pseudonymize } from "@/lib/aiPrivacy";
 
-// Provider AI: gateway compatibile con le API OpenAI (una sola chiamata
-// chat/completions con output forzato in JSON, senza provider di fallback).
-const AI_API_URL =
-  process.env.AI_API_URL || "https://api.xkiro.com/v1/chat/completions";
-const AI_MODEL = process.env.AI_MODEL || "qwen/qwen3.5-plus:free";
-
+// Provider AI: gateway compatibile con le API OpenAI (chat/completions).
+// Nessun default: endpoint, modello e chiave vanno scelti esplicitamente, perche'
+// ricevono i testi degli utenti (serve un fornitore con DPA e senza training sui dati).
 const AI_TIMEOUT_MS = 30_000;
 
 interface CallAIOptions {
@@ -15,95 +13,60 @@ interface CallAIOptions {
   lang?: string;
 }
 
+async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: boolean): Promise<string | null> {
+  const { AI_API_URL, AI_API_KEY, AI_MODEL } = process.env;
+  if (!AI_API_URL || !AI_API_KEY || !AI_MODEL) {
+    console.warn("AI_API_URL, AI_API_KEY o AI_MODEL non configurati: nessuna funzionalità AI attiva.");
+    return null;
+  }
+
+  // Email e telefoni non lasciano mai il server: segnaposto all'andata, valori veri al ritorno.
+  const { text, restore } = pseudonymize(prompt);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  try {
+    const response = await fetch(AI_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${AI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        messages: [{ role: "user", content: text }],
+        ...(json ? { response_format: { type: "json_object" } } : {}),
+        max_tokens: opts?.maxTokens ?? (json ? 2000 : 1500),
+        temperature: opts?.temperature ?? (json ? 0.5 : 0.7),
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`AI provider HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data?.choices?.[0]?.message?.content;
+    return typeof content === "string" && content.trim() ? restore(content) : null;
+  } catch (error) {
+    console.warn("AI provider non disponibile:", error);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /** Chiamata free-text (senza response_format JSON): per chat e contenuti liberi. */
-export async function callAIText(prompt: string, opts?: CallAIOptions): Promise<string | null> {
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    console.warn("AI_API_KEY non configurata: nessuna funzionalità AI attiva.");
-    return null;
-  }
+export const callAIText = (prompt: string, opts?: CallAIOptions) => requestAI(prompt, opts, false);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const response = await fetch(AI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: opts?.maxTokens ?? 1500,
-        temperature: opts?.temperature ?? 0.7,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI provider HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    return typeof content === "string" && content.trim() ? content : null;
-  } catch (error) {
-    console.warn("AI provider non disponibile:", error);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function callAI(prompt: string, opts?: CallAIOptions): Promise<string | null> {
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    console.warn("AI_API_KEY non configurata: nessuna funzionalità AI attiva.");
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const response = await fetch(AI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [
-          {
-            role: "user",
-            content:
-              opts?.lang === "en"
-                ? `${prompt}\n\nLANGUAGE (overrides any language above): write every text value in English. Keep the JSON keys, and the values Alto, Medio and Basso, exactly as given.`
-                : prompt,
-          },
-        ],
-        response_format: { type: "json_object" },
-        max_tokens: opts?.maxTokens ?? 2000,
-        temperature: opts?.temperature ?? 0.5,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI provider HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    return typeof content === "string" && content.trim() ? content : null;
-  } catch (error) {
-    console.warn("AI provider non disponibile:", error);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const callAI = (prompt: string, opts?: CallAIOptions) =>
+  requestAI(
+    opts?.lang === "en"
+      ? `${prompt}\n\nLANGUAGE (overrides any language above): write every text value in English. Keep the JSON keys, and the values Alto, Medio and Basso, exactly as given.`
+      : prompt,
+    opts,
+    true
+  );
 
 export async function getInterviewFeedback(
   question: string,
@@ -255,7 +218,7 @@ function cvWordCount(cv: Record<string, unknown>): number {
     total += countWords(exp?.description) + countWords(exp?.company) + countWords(exp?.role);
   }
   for (const edu of (cv.education as Array<Record<string, unknown>>) || []) {
-    total += countWords(edu?.institution) + countWords(edu?.degree);
+    total += countWords(edu?.institution || edu?.school) + countWords(edu?.degree);
   }
   return total;
 }
@@ -298,6 +261,74 @@ Genera un CV completo e professionale basato su questa descrizione. Dedici gli a
     return isSubstantialCV(parsedRetry) ? parsedRetry : null;
   } catch (error) {
     console.error("Error generating CV with AI:", error);
+    return null;
+  }
+}
+
+/**
+ * Estrae i campi di un CV esistente (PDF/DOCX/export LinkedIn) senza
+ * inventare nulla: e' un import, non una riscrittura.
+ */
+export async function extractCVWithAI(text: string): Promise<Record<string, unknown> | null> {
+  const prompt = `Sei un parser di curriculum. Dal testo qui sotto (un CV o l'export PDF di un profilo LinkedIn, in qualsiasi lingua) estrai i dati in JSON.
+
+REGOLE:
+- Copia FEDELMENTE: non inventare, non riassumere, non aggiungere risultati o metriche. Campo assente = stringa vuota o lista vuota.
+- Mantieni la lingua originale del testo.
+- Una voce di "experience" per ogni ruolo, dalla piu' recente. "description" = attivita' e risultati del ruolo, un punto per riga.
+- "skills", "languages", "certifications": voci separate da virgola.
+- Sezioni che non rientrano (progetti, volontariato, pubblicazioni, premi...) vanno in "customSections".
+
+Struttura ESATTA:
+{
+  "personalInfo": { "name": "", "email": "", "phone": "", "city": "" },
+  "summary": "",
+  "experience": [{ "role": "", "company": "", "period": "", "description": "" }],
+  "education": [{ "degree": "", "school": "", "year": "" }],
+  "skills": "",
+  "languages": "",
+  "certifications": "",
+  "customSections": [{ "title": "", "entries": [{ "title": "", "subtitle": "", "period": "", "description": "" }] }]
+}
+
+RISPONDI SOLO CON IL JSON.
+
+=== TESTO DEL CV ===
+${text.slice(0, 15000)}`;
+
+  try {
+    const raw = await callAI(prompt, { maxTokens: 4000, temperature: 0.1 });
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (error) {
+    console.error("Error extracting CV with AI:", error);
+    return null;
+  }
+}
+
+/** Traduce i testi del CV (stessa struttura JSON in ingresso e in uscita). null se l'AI fallisce. */
+export async function translateCVWithAI(content: Record<string, unknown>, targetLanguage: string): Promise<Record<string, unknown> | null> {
+  const prompt = `Traduci in ${targetLanguage} questo curriculum in formato JSON.
+
+REGOLE:
+- Traduci solo i VALORI testuali, mai le chiavi. Stessa struttura e stesso numero di voci in ogni lista.
+- Traduzione professionale e naturale, come la scriverebbe un recruiter madrelingua: niente calchi.
+- NON tradurre nomi propri: persone, aziende, universita', prodotti, tecnologie. Lascia invariati email e "id".
+- Nei periodi traduci solo le parole (es. "Oggi" -> "Present"), non le date.
+- Non aggiungere, togliere o abbellire contenuti.
+
+RISPONDI SOLO CON IL JSON.
+
+${JSON.stringify(content)}`;
+
+  try {
+    const raw = await callAI(prompt, { maxTokens: 6000, temperature: 0.2 });
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (error) {
+    console.error("Error translating CV with AI:", error);
     return null;
   }
 }

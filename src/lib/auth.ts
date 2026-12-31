@@ -19,6 +19,7 @@ function getJwtSecret(): string {
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
 export function signUserToken(payload: Record<string, unknown>): string {
+  // exp lato server: senza, un cookie copiato resterebbe valido per sempre.
   const data = JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE });
   const signature = createHmac("sha256", getJwtSecret()).update(data).digest("hex");
   return `${Buffer.from(data).toString("base64")}.${signature}`;
@@ -42,20 +43,22 @@ export function verifyUserToken(token: string): Record<string, unknown> | null {
   }
 }
 
-/** Le email nuove sono salvate minuscole; quelle vecchie possono avere maiuscole. */
+/** Varianti con cui cercare un'email: normalizzata + come scritta (account storici). */
 function emailVariants(email: string): string[] {
-  return [email.trim(), email.trim().toLowerCase()];
+  const raw = email.trim();
+  return [...new Set([raw.toLowerCase(), raw])];
 }
 
-export async function registerUser(email: string, password: string, name: string) {
+export async function registerUser(rawEmail: string, password: string, name: string) {
+  // Minuscolo come nel callback Google: evita doppioni Mario@ / mario@.
+  const email = rawEmail.trim().toLowerCase();
   const { data: existing } = await supabase
     .from("users")
     .select("id")
-    .in("email", emailVariants(email))
-    .limit(1)
-    .maybeSingle();
+    .in("email", emailVariants(rawEmail))
+    .limit(1);
 
-  if (existing) {
+  if (existing?.length) {
     throw new Error("Email già registrata");
   }
 
@@ -64,7 +67,7 @@ export async function registerUser(email: string, password: string, name: string
   const { data, error } = await supabase
     .from("users")
     .insert({
-      email: email.trim().toLowerCase(),
+      email,
       password: hashedPassword,
       name,
       credits: SIGNUP_CREDITS,
@@ -79,12 +82,12 @@ export async function registerUser(email: string, password: string, name: string
 }
 
 export async function loginUser(email: string, password: string) {
-  const { data: user, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("users")
     .select("*")
     .in("email", emailVariants(email))
-    .limit(1)
-    .maybeSingle();
+    .limit(1);
+  const user = rows?.[0] as User | undefined;
 
   if (error || !user) {
     throw new Error("Credenziali non valide");
@@ -101,58 +104,6 @@ export async function loginUser(email: string, password: string) {
     name: user.name,
     credits: user.credits ?? 0,
     language: user.language || "it",
-  };
-}
-
-export async function findOrCreateGoogleUser(googleUser: {
-  email: string;
-  name: string;
-  picture?: string;
-  googleId: string;
-}) {
-  const { data: existing } = await supabase
-    .from("users")
-    .select("*")
-    .eq("email", googleUser.email)
-    .single();
-
-  if (existing) {
-    if (existing.provider !== "google") {
-      throw new Error("Email già registrata con altro metodo. Usa il metodo originale.");
-    }
-    return {
-      id: existing.id,
-      email: existing.email,
-      name: existing.name,
-      picture: existing.picture,
-      credits: existing.credits ?? 0,
-      language: existing.language || "it",
-    };
-  }
-
-  const { data, error } = await supabase
-    .from("users")
-    .insert({
-      email: googleUser.email,
-      name: googleUser.name,
-      picture: googleUser.picture,
-      credits: SIGNUP_CREDITS,
-      language: "it",
-      provider: "google",
-      google_id: googleUser.googleId,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  return {
-    id: data.id,
-    email: data.email,
-    name: data.name,
-    picture: data.picture,
-    credits: data.credits ?? 0,
-    language: data.language || "it",
   };
 }
 

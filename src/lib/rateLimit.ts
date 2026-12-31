@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { supabase } from "@/lib/supabase/client";
 
 interface Bucket {
   count: number;
@@ -7,26 +8,36 @@ interface Bucket {
 
 const buckets = new Map<string, Bucket>();
 
-/**
- * Rate limiter in-memory (per istanza serverless).
- * Nota: su piattaforme serverless distribuite ogni istanza ha il proprio
- * contatore: utile come deterrente, non come garanzia assoluta.
- */
-export function checkRateLimit(key: string, limit: number, windowMs: number): { allowed: boolean; remaining: number } {
+/** Contatore di ripiego, per istanza: usato solo se il database non risponde. */
+function memoryHit(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   const bucket = buckets.get(key);
-
   if (!bucket || bucket.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, remaining: limit - 1 };
+    return true;
   }
-
-  if (bucket.count >= limit) {
-    return { allowed: false, remaining: 0 };
-  }
-
   bucket.count += 1;
-  return { allowed: true, remaining: limit - bucket.count };
+  return bucket.count <= limit;
+}
+
+/**
+ * Rate limit condiviso tra tutte le istanze (funzione rate_limit_hit su Postgres,
+ * vedi supabase/supabase-migration-security.sql). Se il database non risponde o la
+ * migrazione manca, ripiega sul contatore in memoria invece di bloccare login e form.
+ */
+export async function checkRateLimit(key: string, limit: number, windowMs: number): Promise<{ allowed: boolean }> {
+  try {
+    const { data, error } = await supabase.rpc("rate_limit_hit", {
+      p_key: key,
+      p_limit: limit,
+      p_window_seconds: Math.ceil(windowMs / 1000),
+    });
+    if (!error && typeof data === "boolean") return { allowed: data };
+    console.warn("Rate limit su database non disponibile:", error?.message);
+  } catch (error) {
+    console.warn("Rate limit su database non disponibile:", error);
+  }
+  return { allowed: memoryHit(key, limit, windowMs) };
 }
 
 /** Estrae l'IP client (primo hop di x-forwarded-for). */

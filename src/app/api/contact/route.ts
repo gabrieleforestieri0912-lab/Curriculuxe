@@ -7,8 +7,9 @@ export const runtime = "nodejs";
 const MAX_LENGTH = 4000;
 
 export async function POST(request: NextRequest) {
-  if (!checkRateLimit(`contact:${getClientIp(request)}`, 5, 15 * 60 * 1000).allowed) {
-    return NextResponse.json({ error: "Troppe richieste. Riprova più tardi." }, { status: 429 });
+  // 5 messaggi / ora per IP: senza limite il form inoltra spam via Resend.
+  if (!(await checkRateLimit(`contact:${getClientIp(request)}`, 5, 60 * 60 * 1000)).allowed) {
+    return NextResponse.json({ error: "Troppi messaggi. Riprova più tardi." }, { status: 429 });
   }
 
   let body: { name?: unknown; email?: unknown; topic?: unknown; message?: unknown; website?: unknown };

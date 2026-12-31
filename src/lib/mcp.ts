@@ -90,6 +90,13 @@ export async function handleMcpTool(
       const digest = buildDailyDigest(profileText, { limit });
       return { matches: digest.map((j) => ({ id: j.id, company: j.company, role: j.role, score: j.score, reasons: j.reasons, highlight: j.highlight })), note: "Fit spiegato con evidenze, non mystery score. Nessuna invenzione di esperienza." };
     }
+    case "preview_tailoring":
+    case "save_tailoring":
+    case "create_cover_letter":
+    case "update_opportunity_stage":
+    case "export_document":
+      // Prima restituivano finti successi ("saved: true") senza toccare nulla.
+      return { error: `Tool "${tool}" non ancora disponibile via MCP. Usalo dalla dashboard.`, dashboard_url: "/dashboard" };
     default:
       return { error: `Tool ${tool} non implementato` };
   }
