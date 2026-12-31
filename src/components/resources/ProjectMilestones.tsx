@@ -45,7 +45,7 @@ export default function ProjectMilestones({ project }: { project: Project }) {
               <p className="text-sm text-zinc-400">
                 Nell&apos;anteprima trovi obiettivo, architettura, errori da evitare e il bullet
                 per il CV: il 70% di quello che ti serve per partire. Il piano {requiredPlan}{" "}
-                aggiunge il piano di lavoro completo, con criteri di qualita&apos; e tempi.
+                aggiunge il piano di lavoro completo, con criteri di qualità e tempi.
               </p>
               <div className="flex flex-wrap gap-3 mt-4">
                 <Link

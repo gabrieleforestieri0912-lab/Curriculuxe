@@ -1,12 +1,12 @@
 import TemplatesContent from "@/app/(it)/templates/content";
 import { breadcrumbSchema, buildMetadata, collectionPageSchema, jsonLd } from "@/lib/seo";
-import { templates } from "@/lib/seoData";
+import { cvTemplates } from "@/lib/templates/cvTemplates";
 
 export const metadata = buildMetadata({
   lang: "en",
-  title: "ATS-Friendly Resume Templates - 4 Free Formats",
+  title: "Resume Templates: 15 Formats to Fill In",
   description:
-    "Browse ATS-friendly resume templates built on single-column layouts, standard fonts and labelled sections. Export to PDF, DOC or TXT and check your ATS score before sending.",
+    "15 resume templates to fill in with AI: 9 single-column, the easiest for ATS software to read, and 6 two-column. Download your CV as PDF or Word.",
   path: "/templates",
   keywords: [
     "ATS resume templates",
@@ -41,7 +41,7 @@ export default function EnglishTemplatesPage() {
               "/templates",
               "ATS-Friendly Resume Templates",
               "Resume templates designed to pass automated tracking systems.",
-              templates.map((t) => ({ name: t.name, path: "/templates" }))
+              cvTemplates.map((t) => ({ name: t.name, path: "/templates" }))
             )
           ),
         }}

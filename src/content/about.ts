@@ -29,12 +29,12 @@ export const about: Record<"it" | "en", AboutContent> = {
   it: {
     title: "Chi siamo",
     lead:
-      "Curriculuxe e' un job search copilot per l'Italia e l'Europa: prepara la candidatura, la mostra insieme alle prove e ti lascia la decisione.",
-    missionTitle: "Perche' esiste",
+      "Curriculuxe è un job search copilot per l'Italia e l'Europa: prepara la candidatura, la mostra insieme alle prove e ti lascia la decisione.",
+    missionTitle: "Perché esiste",
     missionBody: [
-      "Candidarsi online e' diventato un lavoro da uomo. Ogni ruolo riceve centinaia di candidature, la maggior parte delle quali arriva identica. Chi legge ha trenta secondi per capire chi sei e cosa hai fatto.",
-      "I generatori di CV con intelligenza artificiale hanno risolto il problema sbagliato: rendono veloce produrre un documento, non renderlo convincente. Il risultato e' un mare di CV plausibili e intercambiabili.",
-      "Curriculuxe lavora sull'altra parte: mantenere l'evidenza. Ogni modifica al CV e' accompagnata dal frammento che la giustifica, ogni penalita' di score mostra il testo che l'ha generata, e il tailoring non scrive mai sull'originale senza approvazione.",
+      "Candidarsi online è diventato un lavoro da uomo. Ogni ruolo riceve centinaia di candidature, la maggior parte delle quali arriva identica. Chi legge ha trenta secondi per capire chi sei e cosa hai fatto.",
+      "I generatori di CV con intelligenza artificiale hanno risolto il problema sbagliato: rendono veloce produrre un documento, non renderlo convincente. Il risultato è un mare di CV plausibili e intercambiabili.",
+      "Curriculuxe lavora sull'altra parte: mantenere l'evidenza. Ogni modifica al CV è accompagnata dal frammento che la giustifica, ogni penalità di score mostra il testo che l'ha generata, e il tailoring non scrive mai sull'originale senza approvazione.",
     ],
     loopTitle: "Il Loop",
     loopIntro:
@@ -50,7 +50,7 @@ export const about: Record<"it" | "en", AboutContent> = {
         key: "assess",
         title: "Scoring CV",
         body:
-          "Carichi il CV e ottieni uno score da 0 a 100 su cinque dimensioni, con la prova di ogni penalita'. Se un punto e' stato tolto, vedi il testo che lo ha causato.",
+          "Carichi il CV e ottieni uno score da 0 a 100 su cinque dimensioni, con la prova di ogni penalità. Se un punto è stato tolto, vedi il testo che lo ha causato.",
       },
       {
         key: "tailor",
@@ -76,7 +76,7 @@ export const about: Record<"it" | "en", AboutContent> = {
       {
         title: "Niente invio massivo di candidature",
         body:
-          "Non esiste una funzione che manda il tuo CV a centinaia di aziende. Il mass apply e' il modo piu' rapido per farsi ignorare da tutti: prepariamo, decidi tu.",
+          "Non esiste una funzione che manda il tuo CV a centinaia di aziende. Il mass apply è il modo più rapido per farsi ignorare da tutti: prepariamo, decidi tu.",
       },
       {
         title: "Niente esperienze inventate",
@@ -86,17 +86,17 @@ export const about: Record<"it" | "en", AboutContent> = {
       {
         title: "Human-in-the-loop sempre",
         body:
-          "Nessuna scrittura avviene senza la tua approvazione. Il diff e' mostrato prima, l'originale e' recuperabile dopo.",
+          "Nessuna scrittura avviene senza la tua approvazione. Il diff è mostrato prima, l'originale è recuperabile dopo.",
       },
       {
         title: "Evidenze al posto delle promesse",
         body:
-          "Ogni penalita' dello score mostra il testo che l'ha causata. Quando un contenuto e' solo un esempio, lo scriviamo.",
+          "Ogni penalità dello score mostra il testo che l'ha causata. Quando un contenuto è solo un esempio, lo scriviamo.",
       },
     ],
     privacyTitle: "Come trattiamo i dati del tuo CV",
     privacyBody: [
-      "Il CV che carichi e' salvato su un database europeo. Il testo inviato al modello serve solo a produrre il risultato richiesto in quel momento: non viene venduto e non viene usato per addestrare modelli pubblici.",
+      "Il CV che carichi è salvato su un database europeo. Il testo passa dal nostro fornitore AI, senza email e numero di telefono, per produrre il risultato richiesto. Curriculuxe non lo vende e non lo usa per addestrare modelli.",
       "Gli analisi del Career Market sono pubblici e non contengono dati personali. Le pagine che richiedono un account, come la dashboard, sono dietro login.",
       "Puoi chiedere accesso ai tuoi dati o la cancellazione completa in qualsiasi momento scrivendo dalla pagina contatti.",
     ],
@@ -106,7 +106,7 @@ export const about: Record<"it" | "en", AboutContent> = {
       "Per una candidatura vera, incolla l'annuncio che hai trovato: l'analisi e le versioni del CV lavorano su quel testo.",
     ],
     marketChecks: [
-      "Non sono posizioni aperte e non ci si puo' candidare",
+      "Non sono posizioni aperte e non ci si può candidare",
       "Le aziende sono descritte in modo generico, senza nomi reali",
       "Gli stipendi sono indicativi, non rilevati sul mercato",
     ],
@@ -186,7 +186,7 @@ export const about: Record<"it" | "en", AboutContent> = {
     ],
     privacyTitle: "How we handle your CV data",
     privacyBody: [
-      "The CV you upload is stored on a European database. The text sent to the model is used only to produce the result you asked for: it is never sold and never used to train public models.",
+      "The CV you upload is stored on a European database. The text goes through our AI provider, without your email and phone number, to produce the result you asked for. Curriculuxe does not sell it or use it to train models.",
       "Career Market analyses are public and contain no personal data. Pages that require an account, like the dashboard, sit behind login.",
       "You can request access to your data or full deletion at any time from the contact page.",
     ],

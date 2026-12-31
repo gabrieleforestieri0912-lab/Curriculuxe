@@ -58,7 +58,7 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
           if (key === "role") setRole(value);
         }}
         resultLabel={`${filtered.length} fasce · ${filtered.reduce((total, band) => total + band.postings, 0)} annunci di esempio`}
-        searchPlaceholder="Cerca per ruolo o localita'"
+        searchPlaceholder="Cerca per ruolo o località"
         resetLabel="Azzera filtri"
       />
 
@@ -155,7 +155,7 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
             veri del tuo ruolo.
           </li>
           <li>
-            Lo stipendio effettivo varia anche con benefit, equity e modalita&apos; di lavoro.
+            Lo stipendio effettivo varia anche con benefit, equity e modalità di lavoro.
           </li>
           <li>
             Per negoziare una cifra che ti riguarda serve un confronto con la tua posizione,

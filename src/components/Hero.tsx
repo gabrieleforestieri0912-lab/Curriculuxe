@@ -12,7 +12,7 @@ import CvComposer from "@/components/CvComposer";
 import PillSelect from "@/components/PillSelect";
 
 const highlights = [
-  { value: "91/100", labelKey: "statAts", tone: "text-emerald-300" },
+  { value: "3", labelKey: "statCredits", tone: "text-emerald-300" },
   { value: "< 2 min", labelKey: "statTime", tone: "text-indigo-300" },
   { value: "15", labelKey: "statTemplates", tone: "text-fuchsia-300" },
 ];

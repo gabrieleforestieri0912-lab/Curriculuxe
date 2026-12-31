@@ -7,7 +7,7 @@ import { Shield, Zap, X, HeadphonesIcon } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { navHref } from "@/lib/seo";
 
-export default function Pricing() {
+export default function Pricing({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -151,9 +151,9 @@ export default function Pricing() {
           transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+          <Heading className="text-3xl sm:text-4xl font-bold text-white mb-4">
             {tPricing.title as string} <span className="text-gradient text-magenta-glow-strong">{tPricing.titleHighlight as string}</span>
-          </h2>
+          </Heading>
           <p className="text-zinc-400 text-lg max-w-xl mx-auto mb-8">
             {tPricing.subtitle as string}
           </p>

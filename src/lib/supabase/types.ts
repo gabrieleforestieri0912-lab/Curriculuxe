@@ -124,6 +124,7 @@ export interface CVTemplate {
   id: string;
   name: string;
   description: string;
+  descriptionEn: string;
   accentColor: string;
   bgColor: string;
   textColor: string;

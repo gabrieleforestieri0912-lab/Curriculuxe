@@ -13,18 +13,28 @@ export interface FAQItem {
  */
 export const faqIt: FAQItem[] = [
   {
+    q: "Cos'è Curriculuxe?",
+    a: "Curriculuxe è un generatore di curriculum AI in italiano e inglese. Descrivi la tua esperienza, l'AI scrive il CV, tu lo modifichi e lo scarichi in PDF o Word. Calcola anche uno score ATS da 0 a 100 e adatta il CV a un annuncio. Dove manca un dato lascia uno spazio da completare.",
+    category: "product",
+  },
+  {
+    q: "Posso fare un curriculum con l'AI gratis?",
+    a: "Sì. Il piano Free include 3 crediti AI, un CV attivo e il download in PDF, senza inserire una carta. Generare un CV consuma un credito. I piani a pagamento partono da 4,99 euro al mese, IVA esclusa.",
+    category: "product",
+  },
+  {
     q: "Come funziona l'analisi del CV, in pratica?",
     a: "Carichi il CV in PDF o DOCX e incolli la job description: l'AI restituisce uno score da 0 a 100 su 5 dimensioni (leggibilità ATS, qualità contenuti, scrittura, match con l'offerta, prontezza candidatura), le keyword trovate e mancanti, i bullet riscritti in formato Azione + Strumento + Risultato, più cover letter ed email di candidatura.",
     category: "product",
   },
   {
     q: "Cosa significa uno score ATS di 87/100?",
-    a: "Sopra 80 il CV supera quasi tutti i filtri automatici; tra 60 e 80 è buon punto di partenza ma va ottimizzato su keyword e metriche; sotto 60 rischi lo scarto automatico. Ogni score è accompagnato da cosa sistemare e in quale sezione.",
+    a: "Sopra 80 il CV è leggibile e vicino all'annuncio; tra 60 e 80 è un buon punto di partenza, da migliorare su keyword e metriche; sotto 60 ha problemi da risolvere prima dell'invio. È una stima: ogni azienda configura il suo ATS in modo diverso. Ogni score è accompagnato da cosa sistemare e in quale sezione.",
     category: "product",
   },
   {
     q: "I template sono davvero sicuri per gli ATS?",
-    a: "Sì: i 15 template usano layout a colonna singola, font standard e sezioni etichettate che i parser leggono senza errori. Puoi esportare in PDF, DOC o TXT e verificare lo score prima dell'invio.",
+    a: "Dipende dal template: 9 su 15 hanno una sola colonna, la struttura più facile da leggere per un ATS, e 6 ne hanno due. Se l'azienda usa un ATS scegline uno a colonna singola. Puoi scaricare il CV in PDF o Word e verificare lo score prima dell'invio.",
     category: "product",
   },
   {
@@ -44,7 +54,7 @@ export const faqIt: FAQItem[] = [
   },
   {
     q: "I dati del mio CV dove vanno a finire?",
-    a: "I tuoi dati sono salvati su database europeo (Supabase) e il testo inviato all'AI serve solo a produrre il risultato richiesto: non viene venduto né usato per addestrare modelli pubblici. Puoi chiedere accesso o cancellazione completa dalla pagina contatti.",
+    a: "I tuoi dati sono salvati su database europeo (Supabase) e il testo passa dal nostro fornitore AI, senza email e numero di telefono, per produrre il risultato richiesto. Curriculuxe non lo vende e non lo usa per addestrare modelli. Puoi chiedere accesso o cancellazione completa dalla pagina contatti.",
     category: "ai",
   },
   {
@@ -66,18 +76,28 @@ export const faqIt: FAQItem[] = [
 
 export const faqEn: FAQItem[] = [
   {
+    q: "What is Curriculuxe?",
+    a: "Curriculuxe is an AI resume builder in Italian and English. You describe your experience, the AI writes the CV, you edit it and download it as PDF or Word. It also gives a 0-100 ATS score and tailors the CV to a job posting. Where a fact is missing, it leaves a blank to fill in.",
+    category: "product",
+  },
+  {
+    q: "Can I build a resume with AI for free?",
+    a: "Yes. The Free plan includes 3 AI credits, one active CV and PDF download, with no card required. Generating a CV costs one credit. Paid plans start at 4.99 euros per month, VAT excluded.",
+    category: "product",
+  },
+  {
     q: "How does the CV analysis actually work?",
     a: "Upload your CV as PDF or DOCX and paste the job description: the AI returns a 0-100 score across 5 dimensions (ATS readability, content quality, writing, job match, application readiness), matched and missing keywords, bullets rewritten in Action + Tool + Result format, plus a cover letter and application email.",
     category: "product",
   },
   {
     q: "What does an ATS score of 87/100 mean?",
-    a: "Above 80 your CV passes almost every automated filter; 60-80 is a solid starting point that needs keyword and metrics optimization; below 60 you risk automatic rejection. Every score comes with what to fix and in which section.",
+    a: "Above 80 your CV is readable and close to the posting; 60-80 is a solid starting point that needs work on keywords and metrics; below 60 it has issues to fix before you send it. It is an estimate: every company configures its ATS differently. Every score comes with what to fix and in which section.",
     category: "product",
   },
   {
     q: "Are the templates really ATS-safe?",
-    a: "Yes: all 15 templates use single-column layouts, standard fonts and labeled sections that parsers read without errors. You can export to PDF, DOC or TXT and check the score before sending.",
+    a: "It depends on the template: 9 out of 15 have a single column, the easiest structure for an ATS to read, and 6 have two. If the company uses an ATS, pick a single-column one. You can download your CV as PDF or Word and check the score before sending.",
     category: "product",
   },
   {
@@ -97,7 +117,7 @@ export const faqEn: FAQItem[] = [
   },
   {
     q: "Where does my CV data go?",
-    a: "Your data is stored on a European database (Supabase) and text sent to the AI is used only to produce the requested result: it is never sold nor used to train public models. You can request access or full deletion from the contact page.",
+    a: "Your data is stored on a European database (Supabase) and the text goes through our AI provider, without your email and phone number, to produce the requested result. Curriculuxe does not sell it or use it to train models. You can request access or full deletion from the contact page.",
     category: "ai",
   },
   {

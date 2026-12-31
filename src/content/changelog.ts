@@ -28,6 +28,7 @@ export const releases: Release[] = [
         "Documentazione completa e questo changelog, in italiano e in inglese.",
         "Dalle impostazioni gestisci l'abbonamento: carta, fatture e disdetta.",
         "Sei CV in 3D fanno da sfondo ad accesso e registrazione.",
+        "Una guida spiega come fare un curriculum con l'AI, con un prompt da copiare.",
       ],
       improved: [
         "Se l'AI non risponde, il credito torna sul tuo saldo.",
@@ -44,6 +45,7 @@ export const releases: Release[] = [
         "Chi ha già un abbonamento attivo non può più acquistarne per errore un secondo.",
         "L'accesso funziona anche per chi ha un nome con lettere accentate.",
         "Il Career Market diceva che gli annunci erano verificati: erano esempi, e ora è scritto chiaramente. Lo stesso vale per gli stipendi.",
+        "La pagina dei template mostra i 15 modelli reali e dice quali hanno una o due colonne.",
         "L'AI non inventa più numeri, aziende o contatti: dove manca un dato lascia uno spazio da completare.",
       ],
     },
@@ -62,6 +64,7 @@ export const releases: Release[] = [
         "Full documentation and this changelog, in Italian and English.",
         "Manage your subscription from settings: card, invoices and cancellation.",
         "Six 3D CVs sit behind the sign-in and sign-up pages.",
+        "A guide in Italian explains how to write a CV with AI, with a prompt to copy.",
       ],
       improved: [
         "If the AI does not answer, the credit goes back to your balance.",
@@ -78,6 +81,7 @@ export const releases: Release[] = [
         "If you already have an active subscription, you can no longer buy a second one by mistake.",
         "Signing in works for people with accented letters in their name.",
         "The Career Market said its postings were verified: they were samples, and it now says so clearly. The same goes for salaries.",
+        "The templates page shows the 15 real templates and says which have one or two columns.",
         "The AI no longer makes up numbers, companies or contact details: where something is missing, it leaves a gap for you to fill.",
       ],
     },

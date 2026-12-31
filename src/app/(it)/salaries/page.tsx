@@ -64,7 +64,7 @@ export default function SalariesPage() {
           I trattamenti sono espressi in {bands.some((band) => band.currency === "USD") ? "EUR e USD" : "EUR"}{" "}
           annuali lordi e indicativi: la cifra pi&ugrave; alta tra gli esempi &egrave;{" "}
           {formatBandValue(highestBand.max, highestBand.currency)}
-          . Nessuna di queste informazioni e&apos; consulenza fiscale o retributiva.
+          . Nessuna di queste informazioni è consulenza fiscale o retributiva.
         </p>
       </ResourceHub>
     </ShellSwitch>

@@ -67,7 +67,7 @@ export default function ProjectExplorer() {
         facets={[
           { key: "stack", label: "Stack", options: stackOptions },
           { key: "role", label: "Ruolo", options: roleOptions },
-          { key: "difficulty", label: "Difficolta'", options: difficultyOptions },
+          { key: "difficulty", label: "Difficoltà", options: difficultyOptions },
         ]}
         selected={{ stack, role, difficulty }}
         onFacetChange={(key, value) => {

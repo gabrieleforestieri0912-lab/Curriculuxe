@@ -200,8 +200,8 @@ export default async function RoadmapPage({ params }: { params: Promise<{ slug: 
         <section className="rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/[0.06] p-5 sm:p-6 mb-8">
           <h2 className="text-white font-bold text-lg">Vedi cosa ti manca davvero</h2>
           <p className="text-zinc-300 text-sm mt-2">
-            Il primo passo e&apos; capire quali di queste skill hai gia&apos; nel CV e quali no.
-            L&apos;analisi mostra lo score ATS e, per ogni penalita&apos;, il frammento di testo che la
+            Il primo passo è capire quali di queste skill hai già nel CV e quali no.
+            L&apos;analisi mostra lo score ATS e, per ogni penalità, il frammento di testo che la
             genera.
           </p>
           <div className="flex flex-wrap gap-3 mt-4">
@@ -291,7 +291,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ slug: 
 
         <p className="text-xs text-zinc-700 mt-10">
           Contenuto a cura di Curriculuxe. Le stime di durata non sono una garanzia di
-          risultato: dipendono da cosa sai gia&apos; e da quanto tempo ci dedichi.
+          risultato: dipendono da cosa sai già e da quanto tempo ci dedichi.
         </p>
       </div>
     </ShellSwitch>

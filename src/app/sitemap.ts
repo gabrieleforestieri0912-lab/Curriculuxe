@@ -5,7 +5,7 @@ import { projects } from "@/content/projects";
 import { releases } from "@/content/changelog";
 import { absUrl, hasEnglishVersion } from "@/lib/seo";
 
-const lastModified = new Date("2026-10-08");
+const lastModified = new Date("2026-12-31");
 
 type Entry = {
   path: string;
@@ -17,7 +17,6 @@ type Entry = {
 const staticRoutes: Entry[] = [
   { path: "", priority: 1, changeFrequency: "weekly" },
   { path: "/resume-score", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/analyze", priority: 0.7, changeFrequency: "monthly" },
   { path: "/pricing", priority: 0.85, changeFrequency: "weekly" },
   { path: "/templates", priority: 0.8, changeFrequency: "monthly" },
   { path: "/guides", priority: 0.8, changeFrequency: "weekly" },

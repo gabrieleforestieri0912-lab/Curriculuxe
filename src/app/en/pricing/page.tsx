@@ -49,7 +49,7 @@ export default function EnglishPricingPage() {
           ),
         }}
       />
-      <Pricing />
+      <Pricing heading="h1" />
       <FAQ />
     </div>
   );

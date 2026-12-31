@@ -18,7 +18,7 @@ export const roadmaps: Roadmap[] = [
     hoursPerWeek: 10,
     market: "italia",
     intro:
-      "Il salto di livello in frontend non arriva dalla quantita' di framework che conosci, ma da tre cose che un recruiter verifica subito: accessibilita', performance misurata e test. Questa roadmap mette in fila quei tre filoni, con un progetto per ogni tappa.",
+      "Il salto di livello in frontend non arriva dalla quantità di framework che conosci, ma da tre cose che un recruiter verifica subito: accessibilità, performance misurata e test. Questa roadmap mette in fila quei tre filoni, con un progetto per ogni tappa.",
     prerequisites: [
       "HTML semantico e CSS moderno: flexbox, grid, custom properties",
       "JavaScript ES2020+: array methods, async/await, moduli",
@@ -48,14 +48,14 @@ export const roadmaps: Roadmap[] = [
       },
       {
         id: "accessibilita",
-        title: "Accessibilita' non negoziabile",
+        title: "Accessibilità non negoziabile",
         goal:
           "Portare il prodotto a WCAG 2.2 AA su navigazione, focus e contrasto.",
         skills: [
           "Ruoli ARIA e focus management",
           "Contrasto e tipografia",
           "Navigazione da tastiera",
-          "Test automatici di accessibilita'",
+          "Test automatici di accessibilità",
         ],
         projects: ["accessible-component-lib"],
         cvEvidence:
@@ -72,7 +72,7 @@ export const roadmaps: Roadmap[] = [
         skills: [
           "Core Web Vitals",
           "Code splitting e lazy loading",
-          "Memoizzazione e stabilita' dei render",
+          "Memoizzazione e stabilità dei render",
           "Profilazione di bundle",
         ],
         projects: ["realtime-board"],
@@ -144,7 +144,7 @@ export const roadmaps: Roadmap[] = [
     slug: "backend-engineer",
     title: "Roadmap Backend Engineer",
     metaDescription:
-      "Percorso da Backend Junior a Mid: API, dati, affidabilita' e deployment, con progetti concreti e criteri di verifica.",
+      "Percorso da Backend Junior a Mid: API, dati, affidabilità e deployment, con progetti concreti e criteri di verifica.",
     role: "Backend",
     level: "junior",
     levelLabel: "Junior → Mid",
@@ -164,7 +164,7 @@ export const roadmaps: Roadmap[] = [
         id: "contratto",
         title: "Progettare il contratto prima del codice",
         goal:
-          "Definire risorse, errori e compatibilita' prima di scrivere l'implementazione.",
+          "Definire risorse, errori e compatibilità prima di scrivere l'implementazione.",
         skills: [
           "REST e risorse annidate",
           "Versionamento dell'API",
@@ -175,7 +175,7 @@ export const roadmaps: Roadmap[] = [
         cvEvidence:
           "Progettato e documentato il contratto di un'API di parsing CV con 5 codici di errore e schema versionato.",
         doneWhen:
-          "Il contratto e' scritto, l'input non validato e' rifiutato con 400 e un cliente puo' consumare l'API dal solo documento.",
+          "Il contratto è scritto, l'input non validato è rifiutato con 400 e un cliente può consumare l'API dal solo documento.",
         resources: [{ label: "Progetto: parser CV" }],
       },
       {
@@ -193,12 +193,12 @@ export const roadmaps: Roadmap[] = [
         cvEvidence:
           "Ridotto il tempo di una query da 8s a 120ms aggiungendo gli indici sui campi realmente filtrati.",
         doneWhen:
-          "Ogni query che risponde in piu' di 100 ms ha un EXPLAIN allegato e un indice motivato.",
+          "Ogni query che risponde in più di 100 ms ha un EXPLAIN allegato e un indice motivato.",
         resources: [{ label: "Progetto: raccolta annunci" }],
       },
       {
         id: "affidabilita",
-        title: "Affidabilita' quando qualcosa si rompe",
+        title: "Affidabilità quando qualcosa si rompe",
         goal:
           "Gestire timeout, retry e idempotenza senza duplicare effetti.",
         skills: [
@@ -211,7 +211,7 @@ export const roadmaps: Roadmap[] = [
         cvEvidence:
           "Reso idempotente l'endpoint di pagamento: zero doppi addebiti su eventi duplicati e fuori ordine.",
         doneWhen:
-          "Lo stesso webhook processato due volte produce lo stesso stato, e un fallimento a meta' non lascia dati a meta'.",
+          "Lo stesso webhook processato due volte produce lo stesso stato, e un fallimento a metà non lascia dati a metà.",
         resources: [{ label: "Progetto: billing SaaS" }],
       },
       {
@@ -227,7 +227,7 @@ export const roadmaps: Roadmap[] = [
         ],
         projects: ["jobs-scraper-dedup"],
         cvEvidence:
-          "Chiusi 4 vulnerabilita' su un'app in produzione, fra cui autorizzazione mancante su 3 endpoint.",
+          "Chiusi 4 vulnerabilità su un'app in produzione, fra cui autorizzazione mancante su 3 endpoint.",
         doneWhen:
           "Ogni endpoint verifica l'ownership della risorsa e nessun segreto finisce nel repository o nei log.",
         resources: [{ label: "Progetto: raccolta annunci" }],
@@ -331,7 +331,7 @@ export const roadmaps: Roadmap[] = [
         id: "valutazione",
         title: "Valutazione onesta",
         goal:
-          "Misurare un modello su dati che somigliano a quelli su cui andra' in produzione.",
+          "Misurare un modello su dati che somigliano a quelli su cui andrà in produzione.",
         skills: [
           "Cross validation",
           "Metriche sbilanciate",
@@ -367,7 +367,7 @@ export const roadmaps: Roadmap[] = [
         id: "comunicazione",
         title: "Comunicare l'incertezza",
         goal:
-          "Dire quanto sei sicuro, perche' una stima senza intervallo e' una scommessa.",
+          "Dire quanto sei sicuro, perché una stima senza intervallo è una scommessa.",
         skills: [
           "Intervalli di confidenza",
           "Test A/B",
@@ -389,7 +389,7 @@ export const roadmaps: Roadmap[] = [
     slug: "product-manager",
     title: "Roadmap Product Manager",
     metaDescription:
-      "Percorso Product Manager: discovery, priorita' evidence-based, misura e comunicazione, con progetti e criteri di verifica.",
+      "Percorso Product Manager: discovery, priorità evidence-based, misura e comunicazione, con progetti e criteri di verifica.",
     role: "Product",
     level: "mid",
     levelLabel: "Mid",
@@ -401,7 +401,7 @@ export const roadmaps: Roadmap[] = [
     prerequisites: [
       "Un contesto tecnico: sai come funziona un team di sviluppo abbastanza da non promettere l'impossibile",
       "Metodi quantitativi di base per leggere un dataset",
-      "Scrittura: una specifica chiara vale piu' di tre riunioni",
+      "Scrittura: una specifica chiara vale più di tre riunioni",
     ],
     stops: [
       {
@@ -424,20 +424,20 @@ export const roadmaps: Roadmap[] = [
       },
       {
         id: "priorita",
-        title: "Priorita' con metodo",
+        title: "Priorità con metodo",
         goal:
-          "Ordinare le richieste senza che la decisione dipenda da chi chiede piu' forte.",
+          "Ordinare le richieste senza che la decisione dipenda da chi chiede più forte.",
         skills: [
-          "Framework di priorita'",
-          "Costo opportunita'",
+          "Framework di priorità",
+          "Costo opportunità",
           "Dipendenze tecniche",
           "Trade-off espliciti",
         ],
         projects: ["cover-letter-ai"],
         cvEvidence:
-          "Ridotto il backlog del 30% applicando un modello di costo-opportunita', con i trade-off dichiarati in una pagina per-quarter.",
+          "Ridotto il backlog del 30% applicando un modello di costo-opportunità, con i trade-off dichiarati in una pagina per-quarter.",
         doneWhen:
-          "Ogni scelta di priorita' ha un criterio dichiarato e un costo-opportunita' calcolato.",
+          "Ogni scelta di priorità ha un criterio dichiarato e un costo-opportunità calcolato.",
         resources: [{ label: "Progetto: generatore cover letter" }],
       },
       {
@@ -455,14 +455,14 @@ export const roadmaps: Roadmap[] = [
         cvEvidence:
           "Riscritte 40 user story con criteri di accettazione ed edge case, azzerando i ticket rimandati per ambiguità.",
         doneWhen:
-          "Nessuna user story torna indietro perche' manca un caso limite.",
+          "Nessuna user story torna indietro perché manca un caso limite.",
         resources: [{ label: "Progetto: motore di tailoring" }],
       },
       {
         id: "misura",
         title: "Misurare l'effetto",
         goal:
-          "Collegare la modifica al risultato, non all'attivita'.",
+          "Collegare la modifica al risultato, non all'attività.",
         skills: [
           "Definizione di metriche",
           "Test A/B",
@@ -471,7 +471,7 @@ export const roadmaps: Roadmap[] = [
         ],
         projects: ["analytics-dashboard"],
         cvEvidence:
-          "Disegnato un esperimento A/B che ha portato a +11% di attivazione, con significativita' statistica dichiarata e potenza calcolata.",
+          "Disegnato un esperimento A/B che ha portato a +11% di attivazione, con significatività statistica dichiarata e potenza calcolata.",
         doneWhen:
           "Ogni iniziativa ha una metrica dichiarata prima del lancio e un criterio di successo scritto in anticipo.",
         resources: [{ label: "Progetto: dashboard analisi" }],

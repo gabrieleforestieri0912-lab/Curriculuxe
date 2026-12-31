@@ -9,7 +9,7 @@ export const metadata: Metadata = buildMetadata({
   lang: "it",
   title: "Progetti da portfolio per il CV",
   description:
-    "Progetti da costruire per dimostrare una skill nel curriculum: obiettivo, stack, difficolta', tempo stimato, milestone, errori comuni e il bullet da mettere nel CV.",
+    "Progetti da costruire per dimostrare una skill nel curriculum: obiettivo, stack, difficoltà, tempo stimato, milestone, errori comuni e il bullet da mettere nel CV.",
   path: "/projects",
   keywords: [
     "progetti portfolio",

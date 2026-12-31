@@ -42,7 +42,7 @@ export default async function GuidesPage({
         cta={{
           label: "Analizza il tuo CV",
           href: "/resume-score",
-          hint: "Verifica in pochi secondi quali regole di queste guide il tuo CV rispetta gia' e quali no.",
+          hint: "Verifica in pochi secondi quali regole di queste guide il tuo CV rispetta già e quali no.",
         }}
         trail={[{ label: "Home", href: "/" }, { label: "Guide" }]}
       >

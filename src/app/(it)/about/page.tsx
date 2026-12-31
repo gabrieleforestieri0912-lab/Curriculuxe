@@ -31,7 +31,7 @@ export default function AboutPage() {
         cta={{
           label: "Analizza il tuo CV",
           href: "/resume-score",
-          hint: "Il modo piu' rapido per capire se facciamo quello che diciamo: guarda l'evidenza di ogni penalita'.",
+          hint: "Il modo più rapido per capire se facciamo quello che diciamo: guarda l'evidenza di ogni penalità.",
         }}
         trail={[{ label: "Home", href: "/" }, { label: "Chi siamo" }]}
       >

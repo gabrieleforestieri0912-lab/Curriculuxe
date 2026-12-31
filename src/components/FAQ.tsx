@@ -132,15 +132,14 @@ export default function FAQ() {
                       <Plus className="w-4 h-4" />
                     </motion.span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        key="content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                      >
+                  {/* Risposta sempre nell'HTML: la leggono anche i motori che non eseguono JavaScript. */}
+                  <motion.div
+                    initial={false}
+                    animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    inert={!open}
+                    className="overflow-hidden"
+                  >
                         <div className="px-5 sm:px-6 pb-5 pl-[3.25rem] sm:pl-[3.75rem]">
                           <p className="text-zinc-300 text-sm leading-relaxed">{item.a}</p>
                           <a
@@ -151,9 +150,7 @@ export default function FAQ() {
                             <ArrowRight className="w-3.5 h-3.5" />
                           </a>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  </motion.div>
                 </motion.div>
               );
             })}

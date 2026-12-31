@@ -10,17 +10,17 @@ import type { ComparePlan, CompareRow } from "./types";
  */
 export const compareRows: CompareRow[] = [
   {
-    feature: "Score ATS 0-100 con la prova di ogni penalita'",
+    feature: "Score ATS 0-100 con la prova di ogni penalità",
     category: "ats",
     curriculuxe: {
       value: "yes",
       detail:
-        "Ogni punto di score e' accompagnato dal frammento di CV che lo genera: si vede perche' e' stato tolto un punto.",
+        "Ogni punto di score è accompagnato dal frammento di CV che lo genera: si vede perché è stato tolto un punto.",
     },
     generic: {
       value: "unknown",
       detail:
-        "Molti builder mostrano uno score senza mostrarne il calcolo: non e' verificabile dall'esterno quale sia il metodo.",
+        "Molti builder mostrano uno score senza mostrarne il calcolo: non è verificabile dall'esterno quale sia il metodo.",
     },
   },
   {
@@ -29,12 +29,12 @@ export const compareRows: CompareRow[] = [
     curriculuxe: {
       value: "yes",
       detail:
-        "Il CV originale non viene mai modificato: vedi il diff e approvi. Ogni modifica e' reversibile.",
+        "Il CV originale non viene mai modificato: vedi il diff e approvi. Ogni modifica è reversibile.",
     },
     generic: {
       value: "partial",
       detail:
-        "La riscrittura e' di norma immediata e sovrascrive il testo senza mostrare un confronto.",
+        "La riscrittura è di norma immediata e sovrascrive il testo senza mostrare un confronto.",
     },
   },
   {
@@ -43,12 +43,12 @@ export const compareRows: CompareRow[] = [
     curriculuxe: {
       value: "yes",
       detail:
-        "Ogni affermazione generata e' agganciata a un frammento del CV di partenza; le competenze non presenti non possono essere aggiunte.",
+        "Ogni affermazione generata è agganciata a un frammento del CV di partenza; le competenze non presenti non possono essere aggiunte.",
     },
     generic: {
       value: "unknown",
       detail:
-        "Dipende dall'implementazione del singolo prodotto e non e' dichiarato nelle pagine commerciali.",
+        "Dipende dall'implementazione del singolo prodotto e non è dichiarato nelle pagine commerciali.",
     },
   },
   {
@@ -82,9 +82,9 @@ export const compareRows: CompareRow[] = [
     feature: "Dati del CV non usati per addestrare modelli",
     category: "trasparenza",
     curriculuxe: {
-      value: "yes",
+      value: "partial",
       detail:
-        "Il testo inviato serve solo a produrre il risultato richiesto e puoi chiederne la cancellazione completa.",
+        "Noi non li usiamo. Il testo passa dal fornitore AI, senza email e telefono: chi è e cosa riceve è scritto nella privacy policy.",
     },
     generic: {
       value: "unknown",
@@ -111,7 +111,7 @@ export const comparePlanRows: ComparePlan[] = [
     plan: "Pro",
     price: "6,99 €/mese",
     curriculuxe: "500 crediti AI, simulazione colloqui, negoziazione stipendio",
-    generic: "Funzionalita' premium a listino, spesso piu' alte",
+    generic: "Funzionalità premium a listino, spesso più alte",
   },
   {
     plan: "Enterprise",
@@ -125,35 +125,35 @@ export const compareHonesty: { title: string; body: string }[] = [
   {
     title: "Non siamo un generatore di CV da zero a partire da zero",
     body:
-      "Curriculuxe parte da quello che sai davvero e lo rende leggibile. Se vuoi un CV da inventare, non e' lo strumento giusto: rischieresti di portare in colloquio cose che non sai raccontare.",
+      "Curriculuxe parte da quello che sai davvero e lo rende leggibile. Se vuoi un CV da inventare, non è lo strumento giusto: rischieresti di portare in colloquio cose che non sai raccontare.",
   },
   {
     title: "Non c'è il pulsante 'invia a 200 aziende'",
     body:
-      "Il mass apply e' il modo piu' rapido per farsi ignorare da tutti. Prepariamo la candidatura, decidi tu quando e a chi inviarla.",
+      "Il mass apply è il modo più rapido per farsi ignorare da tutti. Prepariamo la candidatura, decidi tu quando e a chi inviarla.",
   },
   {
     title: "Non siamo un recruiter e non facciamo colloqui per te",
     body:
-      "Nessun prodotto puo' negoziare al posto tuo. Prepariamo la trattativa, la conduci tu: il simulatore serve a farcela prima, non al posto tuo.",
+      "Nessun prodotto può negoziare al posto tuo. Prepariamo la trattativa, la conduci tu: il simulatore serve a farcela prima, non al posto tuo.",
   },
   {
     title: "Non garantiamo il passaggio di un filtro automatico",
     body:
-      "Uno score alto riduce il rischio di scarto automatico, non lo azzera. Nessuno strumento puo' garantire l'esito di un filtro che non controlliamo.",
+      "Uno score alto riduce il rischio di scarto automatico, non lo azzera. Nessuno strumento può garantire l'esito di un filtro che non controlliamo.",
   },
 ];
 
 export const compareFaq: { q: string; a: string }[] = [
   {
-    q: "Curriculuxe e' davvero diverso da un generatore di CV con intelligenza artificiale?",
+    q: "Curriculuxe è davvero diverso da un generatore di CV con intelligenza artificiale?",
     a:
-      "Il generatore produce testo. Curriculuxe mantiene l'evidenza: ogni modifica al CV e' accompagnata dal frammento che la giustifica, ogni penalita' dello score mostra il testo che l'ha generata e il tailoring non scrive mai sull'originale senza approvazione.",
+      "Il generatore produce testo. Curriculuxe mantiene l'evidenza: ogni modifica al CV è accompagnata dal frammento che la giustifica, ogni penalità dello score mostra il testo che l'ha generata e il tailoring non scrive mai sull'originale senza approvazione.",
   },
   {
-    q: "Perche' non mettete in tabella gli altri builder?",
+    q: "Perché non mettete in tabella gli altri builder?",
     a:
-      "Perche' non possiamo verificare in continuazione cosa offre ciascun prodotto. Un confronto che invecchia in tre mesi peggiora la decisione di chi legge, quindi descriviamo il comportamento tipico dichiarato nelle pagine di vendita e segnaliamo sempre quando non sappiamo.",
+      "Perché non possiamo verificare in continuazione cosa offre ciascun prodotto. Un confronto che invecchia in tre mesi peggiora la decisione di chi legge, quindi descriviamo il comportamento tipico dichiarato nelle pagine di vendita e segnaliamo sempre quando non sappiamo.",
   },
   {
     q: "Quanto costa usare le funzioni AI?",
@@ -161,14 +161,14 @@ export const compareFaq: { q: string; a: string }[] = [
       "Ogni funzione AI consuma un credito. Free include 3 crediti di prova, Starter 50 al mese, Pro 500, Enterprise 2000. La lista dei crediti resta visibile nella dashboard.",
   },
   {
-    q: "Posso usare Curriculuxe se sono gia' iscritto a un altro tool?",
+    q: "Posso usare Curriculuxe se sono già iscritto a un altro tool?",
     a:
-      "Si': il tuo CV resta tuo e puoi esportarlo in PDF, DOC o TXT quando vuoi. Nessun formato proprietario che ti blocca.",
+      "Sì: il tuo CV resta tuo e puoi scaricarlo in PDF o Word quando vuoi. Nessun formato proprietario che ti blocca.",
   },
   {
     q: "I miei dati finiscono in mano a terzi?",
     a:
-      "Il CV e' salvato su un database europeo. Il testo inviato al modello serve solo a produrre il risultato richiesto e non viene usato per addestrare modelli pubblici. Puoi chiedere accesso o cancellazione completa scrivendo dalla pagina contatti.",
+      "Il CV è salvato su un database europeo. Il testo passa dal nostro fornitore AI, senza email e numero di telefono, per produrre il risultato richiesto. Curriculuxe non lo vende e non lo usa per addestrare modelli. Puoi chiedere accesso o cancellazione completa scrivendo dalla pagina contatti.",
   },
   {
     q: "Curriculuxe invia candidature per me?",

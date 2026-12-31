@@ -4,12 +4,12 @@ import AppShell from "@/components/AppShell";
 import { siteName, siteUrl } from "@/lib/seo";
 
 const description =
-  "Crea, ottimizza e perfeziona il tuo curriculum con l'intelligenza artificiale. Analisi ATS, generazione CV con AI, riscrittura dei bullet e preparazione ai colloqui: tutto in un'unica piattaforma.";
+  "Curriculum AI in italiano: descrivi la tua esperienza, l'AI scrive il CV e tu lo scarichi in PDF. Score ATS e 3 crediti gratis, senza carta.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} - Crea il Curriculum Perfetto con l'AI`,
+    default: `Curriculum AI: crea il tuo CV gratis online | ${siteName}`,
     template: `%s | ${siteName}`,
   },
   description,
@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   publisher: siteName,
   category: "technology",
   keywords: [
+    "curriculum AI",
+    "curriculum AI gratis",
     "curriculum",
     "curriculum con AI",
     "creare curriculum",
@@ -63,7 +65,7 @@ export const metadata: Metadata = {
     alternateLocale: ["en_US"],
     url: siteUrl,
     siteName,
-    title: `${siteName} - Crea il Curriculum Perfetto con l'AI`,
+    title: `Curriculum AI: crea il tuo CV gratis online | ${siteName}`,
     description,
     images: [
       {
@@ -76,7 +78,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} - Crea il Curriculum Perfetto con l'AI`,
+    title: `Curriculum AI: crea il tuo CV gratis online | ${siteName}`,
     description,
     images: [`${siteUrl}/og`],
   },

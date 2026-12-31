@@ -23,6 +23,7 @@ export default function Footer() {
         { label: tFooter.pricing as string, href: "/pricing" },
         { label: tFooter.aiAnalyzer as string, href: "/analyze" },
         { label: tFooter.templateCV as string, href: "/templates" },
+        ...(lang === "en" ? [] : [{ label: "Curriculum con l'AI", href: "/guides/curriculum-con-ai" }]),
         { label: "Resume Score", href: "/resume-score" },
         { label: "Career Market", href: "/career-market" },
         { label: "Connect AI (MCP)", href: "/mcp" },

@@ -5,7 +5,7 @@ import { faqIt } from "@/lib/faq";
 
 export const metadata = buildMetadata({
   lang: "it",
-  title: "Prezzi semplici - piani AI da 4,99 euro al mese",
+  title: "Prezzi: curriculum AI gratis o da 4,99 euro",
   description:
     "Scegli il piano che fa per te: Free, Starter 4,99 euro al mese, Pro 6,99 euro al mese, Enterprise 9,99 euro al mese. Annuale -20/30%. Annulla quando vuoi.",
   path: "/pricing",
@@ -34,7 +34,7 @@ export default function PricingPage() {
           ),
         }}
       />
-      <Pricing />
+      <Pricing heading="h1" />
       <FAQ />
     </div>
   );

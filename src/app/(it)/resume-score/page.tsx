@@ -3,7 +3,7 @@ import { breadcrumbSchema, buildMetadata, jsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   lang: "it",
-  title: "Resume Score - Analisi ATS gratuita del CV",
+  title: "Analisi curriculum con AI: score ATS gratis",
   description:
     "Carica il tuo CV e ottieni in pochi secondi un punteggio ATS da 0 a 100 con evidenze testuali, keyword mancanti e riscritture dei bullet in stile recruiter. Gratuito.",
   path: "/resume-score",

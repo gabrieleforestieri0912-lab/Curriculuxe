@@ -157,7 +157,7 @@ export function organizationSchema() {
     },
     image: absUrl("/curriculuxe.png"),
     description:
-      "Curriculuxe e' la piattaforma AI per creare, ottimizzare e analizzare curriculum professionali: score ATS, generazione CV con AI e preparazione ai colloqui.",
+      "Curriculuxe è un generatore di curriculum AI in italiano e inglese: scrive il CV dalla tua esperienza, lo adatta agli annunci e ne calcola lo score ATS.",
     foundingDate: "2025",
     areaServed: ["IT", "EU", "US", "GB"],
     knowsLanguage: ["it", "en"],
@@ -261,8 +261,9 @@ export function collectionPageSchema(
   };
 }
 
-export function jsonLd(data: unknown) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+/** Aggiunge `@context`: senza, i motori ignorano l'intero blocco. */
+export function jsonLd(data: object) {
+  return JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c");
 }
 
 /**

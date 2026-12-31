@@ -15,7 +15,7 @@ import { breadcrumbSchema, buildMetadata, faqPageSchema, jsonLd } from "@/lib/se
 
 export const metadata: Metadata = buildMetadata({
   lang: "it",
-  title: "Confronto: Curriculuxe e i builder generici",
+  title: "Generatori di curriculum AI: il confronto",
   description:
     "Confronto onesto fra Curriculuxe e i generatori di CV con intelligenza artificiale, su analisi ATS, tailoring, mercato e trasparenza. Dove non sappiamo, lo diciamo.",
   path: "/compare",
@@ -28,7 +28,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const cellStyles: Record<CompareCell["value"], { icon: typeof Check; className: string; label: string }> = {
-  yes: { icon: Check, className: "text-emerald-300", label: "Si" },
+  yes: { icon: Check, className: "text-emerald-300", label: "Sì" },
   no: { icon: Minus, className: "text-zinc-500", label: "No" },
   partial: { icon: Minus, className: "text-amber-300", label: "In parte" },
   unknown: { icon: HelpCircle, className: "text-zinc-400", label: "Non dichiarato" },
@@ -72,7 +72,7 @@ export default function ComparePage() {
         cta={{
           label: "Prova lo score ATS",
           href: "/resume-score",
-          hint: "Il confronto si verifica in un minuto: carica il CV e guarda l'evidenza di ogni penalita'.",
+          hint: "Il confronto si verifica in un minuto: carica il CV e guarda l'evidenza di ogni penalità.",
         }}
         trail={[{ label: "Home", href: "/" }, { label: "Confronto" }]}
       >
@@ -106,7 +106,7 @@ export default function ComparePage() {
                   <thead className="bg-white/[0.03] text-zinc-400">
                     <tr>
                       <th scope="col" className="text-left p-4 font-semibold w-[34%]">
-                        Funzionalita&apos;
+                        Funzionalità
                       </th>
                       <th scope="col" className="p-4 font-semibold w-[33%]">
                         Curriculuxe
@@ -186,7 +186,7 @@ export default function ComparePage() {
           <h2 className="text-xl font-bold text-white mb-2">Quando non scegliere Curriculuxe</h2>
           <p className="text-zinc-400 text-sm mb-5 max-w-2xl">
             Un confronto in cui vinciamo su tutto non dice niente. Questi sono i casi in cui
-            un&apos;altra scelta e&apos; migliore, anche se non e&apos; la nostra.
+            un&apos;altra scelta è migliore, anche se non è la nostra.
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
             {compareHonesty.map((item) => (
@@ -227,8 +227,8 @@ export default function ComparePage() {
         <div className="mt-12 rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/[0.06] p-6 text-center">
           <h2 className="text-white font-bold text-lg">Verificalo tu</h2>
           <p className="text-zinc-300 text-sm mt-2 max-w-xl mx-auto">
-            Il modo piu&apos; rapido per capire se un tool fa quello che promette e&apos; guardare
-            l&apos;evidenza. Nel nostro caso e&apos; il frammento di CV che genera ogni penalita&apos;.
+            Il modo più rapido per capire se un tool fa quello che promette è guardare
+            l&apos;evidenza. Nel nostro caso è il frammento di CV che genera ogni penalità.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-5">
             <Link

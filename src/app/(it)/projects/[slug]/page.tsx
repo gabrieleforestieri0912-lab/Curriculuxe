@@ -27,7 +27,7 @@ export async function generateMetadata({
   return buildMetadata({
     lang: "it",
     title: `${project.title} - progetto da portfolio`,
-    description: `${project.goal} Stack: ${project.stack.join(", ")}. Tempo stimato ${project.hours} ore, difficolta' ${project.difficulty}.`,
+    description: `${project.goal} Stack: ${project.stack.join(", ")}. Tempo stimato ${project.hours} ore, difficoltà ${project.difficulty}.`,
     path: `/projects/${project.slug}`,
     keywords: [
       ...project.stack,
@@ -118,7 +118,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 mb-8">
           <h2 className="flex items-center gap-2 text-white font-bold text-lg mb-3">
             <Target className="w-5 h-5 text-fuchsia-400" aria-hidden="true" />
-            Nel CV scrivi cosi&apos;
+            Nel CV scrivi così
           </h2>
           <p className="text-zinc-200 leading-relaxed">{project.cvBullet}</p>
           <p className="text-xs text-zinc-600 mt-3">
@@ -166,7 +166,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
             <h2 className="flex items-center gap-2 text-white font-bold mb-3">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-              Quando e&apos; finito
+              Quando è finito
             </h2>
             <ul className="space-y-2">
               {project.qualityCriteria.map((item) => (
@@ -185,7 +185,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section className="rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/[0.06] p-5 sm:p-6 mt-8">
           <h2 className="text-white font-bold text-lg">Rifinisci il CV con questo progetto</h2>
           <p className="text-zinc-300 text-sm mt-2">
-            Quando il progetto e&apos; finito, il bullet qui sopra e&apos; gia&apos; pronto. Ti resta da
+            Quando il progetto è finito, il bullet qui sopra è già pronto. Ti resta da
             verificare che il CV lo supporti e che l&apos;analisi ATS non trovi nulla da sistemare.
           </p>
           <div className="flex flex-wrap gap-3 mt-4">
@@ -241,7 +241,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         <p className="text-xs text-zinc-700 mt-10">
           Le stime di tempo sono indicative per chi lavora nel tempo libero. La parte completa
-          del progetto e&apos; inclusa dal piano {projectPlanLabels[project.minPlan]}.
+          del progetto è inclusa dal piano {projectPlanLabels[project.minPlan]}.
         </p>
       </div>
     </ShellSwitch>

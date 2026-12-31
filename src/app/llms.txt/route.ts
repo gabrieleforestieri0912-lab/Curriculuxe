@@ -6,12 +6,13 @@ import { absUrl } from "@/lib/seo";
 export function GET() {
   const content = `# Curriculuxe
 
-> Piattaforma AI-powered per creare, ottimizzare e monitorare curriculum professionali.
+> Generatore di curriculum AI in italiano e inglese: scrive il CV dalla tua esperienza, lo adatta agli annunci e ne calcola lo score ATS.
 
 Curriculuxe è un'applicazione web che aiuta a creare, ottimizzare e monitorare curriculum professionali con analisi ATS, generazione CV con AI e preparazione ai colloqui.
 
 ## Cosa fa
-- Crea CV professionali con template ottimizzati per i sistemi ATS
+- Crea CV con 15 template (9 a colonna singola, i più leggibili per gli ATS) e li scarica in PDF o Word
+- Non inventa dati: dove manca un'informazione lascia uno spazio da completare
 - Analizza la compatibilità ATS di un curriculum: score 0-100, keyword mancanti e suggerimenti
 - Genera CV con AI partendo da una job description o da un profilo
 - Riscrive i bullet point in formato Azione + Strumento + Risultato
@@ -23,7 +24,7 @@ Interfaccia bilingue: italiano (URL canonici, \`hreflang=it\`) e inglese (\`/en\
 Le guide, il Career Market e i dati salariali sono disponibili solo in italiano.
 
 ## Prezzi
-- Free: analisi base + 3 crediti AI di prova
+- Free: 0 € — 3 crediti AI di prova, 1 CV attivo, download in PDF, nessuna carta richiesta
 - Starter: 4,99 €/mese — 50 crediti AI al mese (3,99 €/mese con pagamento annuale)
 - Pro: 6,99 €/mese — 500 crediti AI al mese (4,99 €/mese con pagamento annuale)
 - Enterprise: 9,99 €/mese — 2000 crediti AI al mese (6,99 €/mese con pagamento annuale)
@@ -69,7 +70,7 @@ ${guides.map((g) => `- [${g.title}](${absUrl(`/guides/${g.slug}`)})`).join("\n")
 - [Sign up free](${absUrl("/en/register")})
 
 ## MCP (Model Context Protocol)
-In arrivo: il collegamento con ChatGPT e Claude non e' ancora attivo. Nessun invio massivo di candidature.
+In arrivo: il collegamento con ChatGPT e Claude non è ancora attivo. Nessun invio massivo di candidature.
 
 ## Contatti
 - Pagina contatti: ${absUrl("/contatti")}

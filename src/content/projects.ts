@@ -15,9 +15,9 @@ export const projects: Project[] = [
     hours: 14,
     roles: ["backend", "data"],
     goal:
-      "Estrarre testo da PDF e DOCX, ricavare le sezioni del CV e calcolare uno score 0-100 sulle stesse cinque dimensioni che usa un ATS: leggibilita' del parsing, copertura keyword, meta' concrete, allineamento all'offerta e struttura.",
+      "Estrarre testo da PDF e DOCX, ricavare le sezioni del CV e calcolare uno score 0-100 sulle stesse cinque dimensioni che usa un ATS: leggibilità del parsing, copertura keyword, metà concrete, allineamento all'offerta e struttura.",
     previewMilestones: [
-      "Estrazione testo da PDF e DOCX con fallback esplicito quando il PDF e' scansione",
+      "Estrazione testo da PDF e DOCX con fallback esplicito quando il PDF è scansione",
       "Riconoscimento delle 7 sezioni standard per alias (Esperienza, Competenze, Istruzione...)",
       "Estrazione di email, telefono e link",
     ],
@@ -31,7 +31,7 @@ export const projects: Project[] = [
     architecture: [
       "Ingestione file -> normalizzazione -> sezioning -> estrazione campi -> scoring",
       "Regole di scoring isolate in funzioni pure, testabili senza I/O",
-      "Contratto JSON stabile: l'anteriore modello puo' essere sostituito senza toccare il resto",
+      "Contratto JSON stabile: l'anteriore modello può essere sostituito senza toccare il resto",
     ],
     commonMistakes: [
       "Usare regex troppo strette che falliscono sui CV con layout atipici",
@@ -72,18 +72,18 @@ export const projects: Project[] = [
       "Test end-to-end del webhook con eventi duplicati e fuori ordine",
     ],
     architecture: [
-      "Il webhook e' l'unica fonte di verita': la UI non aggiorna mai lo stato di pagamento da sola",
-      "Idempotenza tramite chiave univoca sull'evento gia' elaborato",
+      "Il webhook è l'unica fonte di verità: la UI non aggiorna mai lo stato di pagamento da sola",
+      "Idempotenza tramite chiave univoca sull'evento già elaborato",
       "Il cambio di piano non tocca mai la data di rinnovo, solo l'importo",
     ],
     commonMistakes: [
       "Aggiornare lo stato dalla pagina di successo invece che dal webhook",
       "Non gestire il downgrade differito, con il risultato di addebitare subito il piano inferiore",
-      "Salvare le carte: non serve e crea un rischio di conformita' inutile",
+      "Salvare le carte: non serve e crea un rischio di conformità inutile",
     ],
     qualityCriteria: [
       "Nessun doppio addebito su eventi duplicati",
-      "Ogni transizione di stato e' ricostruibile dal log eventi",
+      "Ogni transizione di stato è ricostruibile dal log eventi",
       "Il webhook risponde in meno di 500 ms e lavora in coda",
     ],
     cvBullet:
@@ -100,10 +100,10 @@ export const projects: Project[] = [
     hours: 16,
     roles: ["frontend", "full stack"],
     goal:
-      "Costruire un board a colonne con aggiornamento in tempo reale fra piu' schede aperte, senza polling e senza conflitti di posizione.",
+      "Costruire un board a colonne con aggiornamento in tempo reale fra più schede aperte, senza polling e senza conflitti di posizione.",
     previewMilestones: [
       "Colonne con spostamento delle schede",
-      "Aggiornamento istantaneo fra piu' browser aperti",
+      "Aggiornamento istantaneo fra più browser aperti",
     ],
     fullMilestones: [
       "Schema con ordine posizionale per colonna",
@@ -114,7 +114,7 @@ export const projects: Project[] = [
     ],
     architecture: [
       "L'update ottimistico parte subito, il canale realtime conferma o annulla",
-      "L'ordine e' un indice frazionario, non un intero: spostare una scheda non riscrive la colonna",
+      "L'ordine è un indice frazionario, non un intero: spostare una scheda non riscrive la colonna",
       "Il client distingue sempre 'in attesa' da 'confermato'",
     ],
     commonMistakes: [
@@ -144,18 +144,18 @@ export const projects: Project[] = [
       "Generare una cover letter a partire dal CV e dall'offerta, usando solo informazioni presenti nei documenti di input: nessun risultato, nessun ruolo e nessuna azienda deve essere inventato.",
     previewMilestones: [
       "Estrazione di azioni e metriche dal CV",
-      "Selezione dei risultati piu' rilevanti per l'offerta",
+      "Selezione dei risultati più rilevanti per l'offerta",
     ],
     fullMilestones: [
       "Vincolo di output: ogni frase deve essere riferibile a un frammento del CV",
-      "Selezione dei 2-3 risultati con il match piu' alto sull'offerta",
+      "Selezione dei 2-3 risultati con il match più alto sull'offerta",
       "Personalizzazione del tono per mercato Italia, Europa e USA",
       "Contatore di lunghezza con tetto di 200 parole",
       "Test su 10 offerte con revisione umana",
     ],
     architecture: [
       "Estrazione dei fatti dal CV e selezione: due passi separati, mai un'unica chiamata libera",
-      "Ogni affermazione generata porta con se' il frammento di CV da cui deriva",
+      "Ogni affermazione generata porta con sé il frammento di CV da cui deriva",
       "Se non ci sono abbastanza fatti, il testo lo dice invece di riempirsi",
     ],
     commonMistakes: [
@@ -169,7 +169,7 @@ export const projects: Project[] = [
       "Lunghezza entro il tetto dichiarato",
     ],
     cvBullet:
-      "Progettato un generatore di cover letter che seleziona i risultati piu' rilevanti dal CV e ne deriva ogni frase da un frammento verificabile, con tono per mercato Italia, Europa e USA.",
+      "Progettato un generatore di cover letter che seleziona i risultati più rilevanti dal CV e ne deriva ogni frase da un frammento verificabile, con tono per mercato Italia, Europa e USA.",
     skills: ["TypeScript", "LLM", "Retrieval", "Prompt engineering"],
     roadmapSlug: "product-manager",
     guideSlug: "cover-letter-italia",
@@ -183,7 +183,7 @@ export const projects: Project[] = [
     hours: 18,
     roles: ["full stack", "frontend"],
     goal:
-      "Adattare un CV a un'offerta mostrando un diff prima/dopo e senza scrivere nulla sul documento originale finche' l'utente non approva.",
+      "Adattare un CV a un'offerta mostrando un diff prima/dopo e senza scrivere nulla sul documento originale finché l'utente non approva.",
     previewMilestones: [
       "Diff parola per parola fra versione originale e versione adattata",
       "Nessuna scrittura sul CV originale: la nuova versione vive accanto",
@@ -195,19 +195,19 @@ export const projects: Project[] = [
       "Esportazione in PDF, DOC e TXT",
     ],
     architecture: [
-      "La versione originale e' immutabile: il tailoring produce una nuova versione",
-      "Ogni modifica porta con se' la motivazione, altrimenti l'utente non puo' controllarla",
-      "Il diff e' calcolato a parole, non a caratteri",
+      "La versione originale è immutabile: il tailoring produce una nuova versione",
+      "Ogni modifica porta con sé la motivazione, altrimenti l'utente non può controllarla",
+      "Il diff è calcolato a parole, non a caratteri",
     ],
     commonMistakes: [
       "Applicare le modifiche in-place: senza approvazione si perdono dati",
-      "Mostrare un diff senza spiegare perche' quella modifica serve all'offerta",
+      "Mostrare un diff senza spiegare perché quella modifica serve all'offerta",
       "Permettere all'AI di aggiungere competenze che non sono nel CV",
     ],
     qualityCriteria: [
       "Nessuna modifica applicata senza approvazione esplicita",
-      "Ogni modifica e' reversibile",
-      "Il CV originale e' sempre recuperabile",
+      "Ogni modifica è reversibile",
+      "Il CV originale è sempre recuperabile",
     ],
     cvBullet:
       "Costruito un motore di tailoring con diff parola per parola, ogni modifica accompagnata dalla keyword dell'offerta che la giustifica e versioni sempre recuperabili senza scrittura sull'originale.",
@@ -224,10 +224,10 @@ export const projects: Project[] = [
     hours: 14,
     roles: ["backend", "data"],
     goal:
-      "Raccogliere annunci da fonti pubbliche, deduplicarli su azienda, titolo e localita' e tracciare la data di controllo di ogni inserimento.",
+      "Raccogliere annunci da fonti pubbliche, deduplicarli su azienda, titolo e località e tracciare la data di controllo di ogni inserimento.",
     previewMilestones: [
       "Raccolta da feed pubblici con gestione di rate limit ed errori",
-      "Deduplicazione su chiave azienda + titolo + localita'",
+      "Deduplicazione su chiave azienda + titolo + località",
     ],
     fullMilestones: [
       "Chiave di deduplicazione normalizzata (lowercase, spazi, suffissi di sede)",
@@ -237,22 +237,22 @@ export const projects: Project[] = [
       "Retry con backoff esponenziale",
     ],
     architecture: [
-      "Ogni annuncio conserva fonte e data: e' cio' che rende verificabile il catalogo",
+      "Ogni annuncio conserva fonte e data: è ciò che rende verificabile il catalogo",
       "La deduplicazione avviene all'inserimento, non in lettura",
-      "Il refresh e' idempotente: rieseguirlo non duplica nulla",
+      "Il refresh è idempotente: rieseguirlo non duplica nulla",
     ],
     commonMistakes: [
       "Deduplicare sul titolo esatto: 'Senior Frontend' e 'Frontend Senior' sono lo stesso ruolo",
-      "Perdere la data di controllo, rendendo impossibile capire se un annuncio e' vecchio",
+      "Perdere la data di controllo, rendendo impossibile capire se un annuncio è vecchio",
       "Non gestire il rate limit e farsi bloccare dalla fonte",
     ],
     qualityCriteria: [
       "Zero duplicati sul catalogo dopo refresh ripetuti",
       "Ogni annuncio espone fonte e data",
-      "Il refresh e' sicuro da eseguire piu' volte",
+      "Il refresh è sicuro da eseguire più volte",
     ],
     cvBullet:
-      "Sviluppato un collettore di annunci in Python che raccoglie feed pubblici, deduplica su azienda-titolo-localita' e traccia fonte e data di controllo di ogni inserimento.",
+      "Sviluppato un collettore di annunci in Python che raccoglie feed pubblici, deduplica su azienda-titolo-località e traccia fonte e data di controllo di ogni inserimento.",
     skills: ["Python", "HTTP", "PostgreSQL", "Data quality"],
     roadmapSlug: "backend-engineer",
     minPlan: "free",
@@ -265,25 +265,25 @@ export const projects: Project[] = [
     hours: 10,
     roles: ["frontend", "data"],
     goal:
-      "Calcolare uno score 0-100 mostrando, per ogni penalita', il frammento di testo che l'ha generata: nessun punteggio senza prova.",
+      "Calcolare uno score 0-100 mostrando, per ogni penalità, il frammento di testo che l'ha generata: nessun punteggio senza prova.",
     previewMilestones: [
       "Score 0-100 su cinque dimensioni",
-      "Ogni penalita' accompagnata dal frammento di testo che la genera",
+      "Ogni penalità accompagnata dal frammento di testo che la genera",
     ],
     fullMilestones: [
-      "Penalita' per sezione mancante, bullet senza meta' e keyword mancanti",
-      "Raggruppamento delle penalita' per sezione, dal peso maggiore",
-      "Score coerente e monotono: piu' penalita' non possono aumentare il punteggio",
+      "Penalità per sezione mancante, bullet senza metà e keyword mancanti",
+      "Raggruppamento delle penalità per sezione, dal peso maggiore",
+      "Score coerente e monotono: più penalità non possono aumentare il punteggio",
       "Visualizzazione del diff prima/dopo",
     ],
     architecture: [
-      "Ogni regola di scoring e' una funzione pura che restituisce penalita' e prova",
-      "L'aggregazione non puo' mai superare 100 ne' scendere sotto 0",
+      "Ogni regola di scoring è una funzione pura che restituisce penalità e prova",
+      "L'aggregazione non può mai superare 100 né scendere sotto 0",
       "Le prove sono parte del dato, non un rendering",
     ],
     commonMistakes: [
-      "Mostrare uno score senza spiegare come e' stato calcolato",
-      "Regole che si compensano: un bonus puo' annullare una penalita' reale",
+      "Mostrare uno score senza spiegare come è stato calcolato",
+      "Regole che si compensano: un bonus può annullare una penalità reale",
       "Dimenticare di mostrare anche i punti di forza",
     ],
     qualityCriteria: [
@@ -292,7 +292,7 @@ export const projects: Project[] = [
       "Nessun punteggio possibile sotto 0 o sopra 100",
     ],
     cvBullet:
-      "Progettato un motore di scoring ATS dove ogni penalita' e' accompagnata dal frammento di CV che la genera, con score 0-100 su cinque dimensioni e output deterministico.",
+      "Progettato un motore di scoring ATS dove ogni penalità è accompagnata dal frammento di CV che la genera, con score 0-100 su cinque dimensioni e output deterministico.",
     skills: ["TypeScript", "Algoritmi", "UI", "Data analysis"],
     roadmapSlug: "data-scientist",
     guideSlug: "cv-ats-2026",
@@ -312,9 +312,9 @@ export const projects: Project[] = [
       "L'agente parte da una posizione difendibile e risponde alle argomentazioni",
     ],
     fullMilestones: [
-      "Leve distinte: responsabilita', mercato, urgenza, benefit",
+      "Leve distinte: responsabilità, mercato, urgenza, benefit",
       "Ogni risposta dell'agente cita la fascia di partenza e la fonte dei dati",
-      "Esito finale con la posizione raggiunta e le leve piu' efficaci",
+      "Esito finale con la posizione raggiunta e le leve più efficaci",
       "Nessun invio automatico di candidature o offerte",
     ],
     architecture: [
@@ -328,7 +328,7 @@ export const projects: Project[] = [
       "Collegare il simulatore a un invio reale: il confine va mantenuto netto",
     ],
     qualityCriteria: [
-      "Ogni cifra citata e' riconducibile a un annuncio o dichiarata come stima",
+      "Ogni cifra citata è riconducibile a un annuncio o dichiarata come stima",
       "Nessun accesso a funzioni di invio",
       "L'esito finale riassume le leve che hanno funzionato",
     ],
@@ -359,8 +359,8 @@ export const projects: Project[] = [
       "Tre formati di export: PDF, DOC e TXT",
     ],
     architecture: [
-      "Il layout e' una scelta, il contenuto resta identico fra i formati",
-      "Il test di verifica estrae il testo dal PDF e lo confronta: e' l'unico controllo che conta",
+      "Il layout è una scelta, il contenuto resta identico fra i formati",
+      "Il test di verifica estrae il testo dal PDF e lo confronta: è l'unico controllo che conta",
       "Nessuna tabella, nessuna colonna multipla, nessuna icona con significato",
     ],
     commonMistakes: [
@@ -387,10 +387,10 @@ export const projects: Project[] = [
     hours: 12,
     roles: ["full stack", "product"],
     goal:
-      "Porre domande in stile STAR ancorate ai bullet reali del CV e valutare la risposta su struttura, concretezza e profondita' tecnica.",
+      "Porre domande in stile STAR ancorate ai bullet reali del CV e valutare la risposta su struttura, concretezza e profondità tecnica.",
     previewMilestones: [
       "Domande derivate dalle esperienze effettive del CV, non da un bank generico",
-      "Valutazione su struttura, concretezza e profondita'",
+      "Valutazione su struttura, concretezza e profondità",
     ],
     fullMilestones: [
       "Rubrica pubblicata e visibile prima della simulazione",
@@ -406,15 +406,15 @@ export const projects: Project[] = [
     commonMistakes: [
       "Valutare il tono invece della struttura",
       "Chiedere cose che il CV non sostiene",
-      "Restituire un voto senza spiegare su cosa e' stato valutato",
+      "Restituire un voto senza spiegare su cosa è stato valutato",
     ],
     qualityCriteria: [
-      "Ogni domanda e' ancorata a un elemento presente nel CV",
-      "La rubrica e' visibile prima della simulazione",
+      "Ogni domanda è ancorata a un elemento presente nel CV",
+      "La rubrica è visibile prima della simulazione",
       "Il feedback indica almeno due azioni concrete",
     ],
     cvBullet:
-      "Sviluppato un simulatore di colloquio STAR che genera domande ancorate ai bullet reali del CV e valuta le risposte con una rubrica pubblicata, con feedback su struttura e profondita'.",
+      "Sviluppato un simulatore di colloquio STAR che genera domande ancorate ai bullet reali del CV e valuta le risposte con una rubrica pubblicata, con feedback su struttura e profondità.",
     skills: ["TypeScript", "LLM", "Valutazione", "Product"],
     roadmapSlug: "product-manager",
     guideSlug: "colloqui-star",
@@ -428,7 +428,7 @@ export const projects: Project[] = [
     hours: 16,
     roles: ["frontend"],
     goal:
-      "Costruire una libreria di componenti con navigazione da tastiera, focus visibile, ruoli ARIA corretti e test automatici sui requisiti di accessibilita'.",
+      "Costruire una libreria di componenti con navigazione da tastiera, focus visibile, ruoli ARIA corretti e test automatici sui requisiti di accessibilità.",
     previewMilestones: [
       "Menu, dialog e tab con navigazione da tastiera completa",
       "Focus visibile e gestione corretta del focus trap",
@@ -477,7 +477,7 @@ export const projects: Project[] = [
       "Paginazione che non si degrada con il crescere dei dati",
       "Indici sui campi filtrati e verifica con EXPLAIN",
       "Calcolo delle metriche con test su dataset noti",
-      "Cache delle query piu' costose con invalidazione esplicita",
+      "Cache delle query più costose con invalidazione esplicita",
     ],
     architecture: [
       "Gli indici scendono dai filtri reali della UI, non a caso",

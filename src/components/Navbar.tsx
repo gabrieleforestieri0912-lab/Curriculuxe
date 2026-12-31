@@ -285,7 +285,7 @@ export default function Navbar() {
     <>
       <nav className="fixed top-4 left-0 right-0 z-50 px-3 sm:px-6">
         {/* Sfondo costante: niente flip al scroll, quindi nessun "salto" di
-            opacita' / blur. Il blur e' sempre attivo, il contenuto scorre
+            opacità / blur. Il blur è sempre attivo, il contenuto scorre
             sotto la barra restando leggibile. */}
         <div className="max-w-7xl mx-auto rounded-full border border-white/10 bg-[#0b0b14]/90 backdrop-blur-xl shadow-lg shadow-black/30 px-4 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-3">
           {/* Logo */}

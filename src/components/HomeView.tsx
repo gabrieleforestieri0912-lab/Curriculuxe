@@ -21,7 +21,7 @@ const CTA = dynamic(() => import("@/components/CTA"));
 const Footer = dynamic(() => import("@/components/Footer"));
 
 const descriptions = {
-  it: "Piattaforma AI per creare, ottimizzare e monitorare curriculum professionali con analisi ATS, generazione CV con AI e preparazione ai colloqui.",
+  it: "Generatore di curriculum AI in italiano: scrive il CV dalla tua esperienza, calcola lo score ATS e lo adatta agli annunci. Piano gratuito con 3 crediti AI.",
   en: "AI platform to create, optimize and track your resume with ATS analysis, AI resume generation and interview preparation.",
 };
 

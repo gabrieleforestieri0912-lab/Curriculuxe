@@ -101,8 +101,8 @@ export default function PrivacyPage() {
               (infrastruttura compatibile OpenAI) esclusivamente per produrre il
               risultato richiesto. Prima dell&apos;invio email e numeri di telefono
               vengono sostituiti con segnaposto e reinseriti solo sui nostri server:
-              il fornitore non li riceve. I contenuti non vengono usati per addestrare
-              modelli pubblici né condivisi con altri utenti. Le analisi salvate
+              il fornitore non li riceve. Noi non usiamo i contenuti per addestrare
+              modelli e non li condividiamo con altri utenti. Le analisi salvate
               restano nel tuo storico personale finché non le elimini.
             </p>
           </section>

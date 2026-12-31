@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import TemplatesContent from "./content";
 import { breadcrumbSchema, buildMetadata, collectionPageSchema, jsonLd } from "@/lib/seo";
-import { templates } from "@/lib/seoData";
+import { cvTemplates } from "@/lib/templates/cvTemplates";
 
 export const metadata = buildMetadata({
   lang: "it",
-  title: "Template CV ATS-friendly - 4 modelli pronti",
+  title: "Template curriculum: 15 modelli da compilare",
   description:
-    "Sfoglia template CV ATS-friendly: layout a colonna singola, font standard e sezioni etichettate che i parser leggono senza errori. Export in PDF, DOC o TXT.",
+    "15 template di curriculum da compilare con l'AI: 9 a colonna singola, i più leggibili per gli ATS, e 6 a due colonne. Scarichi il CV in PDF o Word.",
   path: "/templates",
   keywords: [
     "template CV",
@@ -40,8 +40,8 @@ export default function TemplatesPage() {
               "it",
               "/templates",
               "Template CV ATS-friendly",
-              "Modelli di curriculum progettati per superare i sistemi di tracciamento.",
-              templates.map((t) => ({ name: t.name, path: "/templates" }))
+              "15 modelli di curriculum da compilare con l'AI, a una o due colonne.",
+              cvTemplates.map((t) => ({ name: t.name, path: "/templates" }))
             )
           ),
         }}

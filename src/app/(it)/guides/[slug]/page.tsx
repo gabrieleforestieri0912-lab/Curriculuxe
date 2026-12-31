@@ -220,7 +220,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 <p className="text-zinc-300 text-sm mt-2">
                   Carica il tuo curriculum: il punteggio ATS ti dice quanto sei vicino ai
                   criteri descritti in questa guida, con il frammento di testo che genera ogni
-                  penalita&apos;.
+                  penalità.
                 </p>
                 <div className="flex flex-wrap gap-3 mt-4">
                   <Link

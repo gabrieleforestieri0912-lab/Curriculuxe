@@ -33,7 +33,7 @@ export default function RoadmapsPage() {
         cta={{
           label: "Analizza il tuo CV",
           href: "/resume-score",
-          hint: "Vedi quali skill di queste roadmap hai gia' nel CV e quali ti mancano.",
+          hint: "Vedi quali skill di queste roadmap hai già nel CV e quali ti mancano.",
         }}
         trail={[{ label: "Home", href: "/" }, { label: "Roadmap di carriera" }]}
       >
