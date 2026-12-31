@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/error-boundaries */
 import Analyze from "@/components/Analyze";
 import { supabase } from "@/lib/supabase/client";
+import { verifyUserToken } from "@/lib/auth";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 export default async function DashboardAnalyzeHistoryPage({
@@ -10,10 +12,14 @@ export default async function DashboardAnalyzeHistoryPage({
 }) {
   try {
     const { id } = await params;
+    const user = verifyUserToken((await cookies()).get("user")?.value || "");
+    if (!user?.id) return notFound();
+
     const { data: doc, error } = await supabase
       .from("analyses")
       .select("*")
       .eq("id", id)
+      .eq("userId", user.id)
       .single();
 
     if (error || !doc) {

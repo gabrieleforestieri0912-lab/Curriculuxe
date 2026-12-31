@@ -38,6 +38,5 @@ export const compareRows = [
   { feature: "ATS score con evidenze", curriculuxe: "✓", resumax: "✓", generic: "parziale" },
   { feature: "Tailoring con preview human-in-loop", curriculuxe: "✓", resumax: "✓", generic: "auto" },
   { feature: "Career Market pubblico senza login", curriculuxe: "✓", resumax: "✓", generic: "—" },
-  { feature: "MCP — usa l'agente in ChatGPT/Claude", curriculuxe: "✓ (gating per piano)", resumax: "✓", generic: "—" },
   { feature: "No mass auto-apply", curriculuxe: "✓ etico", resumax: "✓", generic: "rischio" },
 ];

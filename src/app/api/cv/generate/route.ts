@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase/client";
 import { analyzeResume } from "@/lib/cvAnalysis";
 import { generateCVWithAI } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 
 const mockCVData = {
   tech: {
@@ -123,6 +123,8 @@ function buildFallbackCV(prompt: string, extractedInfo: Record<string, unknown>)
 }
 
 export async function POST(request: NextRequest) {
+  // Utente a cui restituire il credito se il CV non viene creato.
+  let chargedUser: string | null = null;
   try {
     const body = await request.json() as {
       userId?: string;
@@ -136,9 +138,10 @@ export async function POST(request: NextRequest) {
       certifications?: string;
       prompt?: string;
       mode?: string;
+      lang?: string;
     };
 
-    const { template, personalInfo, summary, experience, education, skills, languages, certifications, prompt, mode } = body;
+    const { template, personalInfo, summary, experience, education, skills, languages, certifications, prompt, mode, lang } = body;
 
     // Tutta la creazione CV richiede autenticazione: l'id dell'utente
     // viene preso dal cookie, non dal body (evita di salvare CV a nome altrui).
@@ -157,12 +160,13 @@ export async function POST(request: NextRequest) {
           { status: 402 }
         );
       }
+      chargedUser = userId;
     }
 
     let cvData: Record<string, unknown>;
 
     if (mode === "ai-generated" && prompt) {
-      const aiResult = await generateCVWithAI(prompt);
+      const aiResult = await generateCVWithAI(prompt, lang);
 
       if (aiResult && aiResult.summary) {
         const defaultExp = { company: "Azienda di Settore", role: "Professionista", period: "2021 - Presente", description: "Esperienza rilevante nel settore con risultati dimostrabili." };
@@ -185,13 +189,14 @@ export async function POST(request: NextRequest) {
           updatedAt: new Date(),
         };
       } else {
+        await refundCredit(userId);
+        chargedUser = null;
         const extractedInfo = extractInfoFromPrompt(prompt);
         const fallback = buildFallbackCV(prompt, extractedInfo);
         cvData = {
           userId: userId || crypto.randomUUID(),
           template: template || "moderno",
           prompt: prompt,
-          category: fallback.category,
           personalInfo: fallback.personalInfo,
           summary: fallback.summary,
           experience: fallback.experience,
@@ -240,9 +245,6 @@ export async function POST(request: NextRequest) {
 
     if (error) throw error;
 
-    const delayMs = mode === "ai-generated" ? 3000 : 2000;
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-
     return NextResponse.json({
       cvId: data.id,
       message: "CV generato con successo",
@@ -250,6 +252,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error generating CV:", error);
+    if (chargedUser) await refundCredit(chargedUser);
     return NextResponse.json(
       { error: "Errore durante la generazione del CV" },
       { status: 500 }

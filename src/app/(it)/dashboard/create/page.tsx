@@ -171,7 +171,7 @@ function CreateCVContent() {
       const res = await fetch("/api/cv/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: (user as Record<string, unknown>)?.id || (user as Record<string, unknown>)?._id, prompt, template: selectedTemplate, mode: "ai-generated" }),
+        body: JSON.stringify({ userId: (user as Record<string, unknown>)?.id || (user as Record<string, unknown>)?._id, prompt, template: selectedTemplate, mode: "ai-generated", lang }),
       });
       if (res.ok) {
         const data = await res.json();

@@ -16,9 +16,7 @@ export async function GET(request: NextRequest) {
     tools: MCP_TOOLS,
     guarantees: [
       "Nessun accesso diretto a DB/SQL — solo workflow nominati",
-      "Nessun salvataggio a sorpresa — preview + approvazione esplicita",
       "Nessuna candidatura automatica per conto dell'utente",
-      "Disconnessione one-click da /dashboard/settings con log attività",
     ],
   });
 }

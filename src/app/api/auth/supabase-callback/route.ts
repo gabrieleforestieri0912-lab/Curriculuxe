@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseServiceClient } from "@/lib/supabase/service";
-import { signUserToken } from "@/lib/auth";
+import { SESSION_MAX_AGE, signUserToken } from "@/lib/auth";
+import { safeNext } from "@/lib/safeNext";
 import { SIGNUP_CREDITS } from "@/lib/credits";
-
-function safeNext(raw: string | null): string {
-  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw;
-  return "/dashboard";
-}
 
 function fail(origin: string, reason: string) {
   return NextResponse.redirect(
@@ -92,7 +88,9 @@ export async function GET(request: Request) {
       if (existing.provider !== "google") {
         await db
           .from("users")
-          .update({ provider: "google", google_id: id, picture })
+          // Google prova chi possiede l'email, la registrazione no: la vecchia
+          // password potrebbe averla scelta un estraneo, quindi si azzera.
+          .update({ provider: "google", google_id: id, picture, password: null })
           .eq("id", existing.id);
       }
     } else {
@@ -130,7 +128,7 @@ export async function GET(request: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: SESSION_MAX_AGE,
     });
 
     return response;

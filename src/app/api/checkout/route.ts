@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createCheckoutSession, createSubscriptionCheckout, PRICES, YEARLY_PRICES } from "@/lib/stripe";
 import { verifyUserToken } from "@/lib/auth";
+import { supabase } from "@/lib/supabase/client";
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,6 +43,20 @@ export async function POST(request: NextRequest) {
     // I piani in abbonamento (starter/pro/enterprise) usano checkout ricorrente.
     // YEARLY_PRICES è il prezzo mensile equivalente: l'addebito annuale è x12.
     if (plan === "starter" || plan === "pro" || plan === "enterprise") {
+      // Un secondo checkout creerebbe un secondo abbonamento, pagato insieme al primo.
+      const { data: account, error } = await supabase
+        .from("users")
+        .select("plan, stripe_customer_id")
+        .eq("id", userId)
+        .single();
+      if (error) throw error;
+      if (account.plan && account.stripe_customer_id) {
+        return NextResponse.json(
+          { error: "Hai già un abbonamento attivo. Per cambiarlo, disdici quello attuale da Impostazioni." },
+          { status: 409 }
+        );
+      }
+
       const amount = cycle === "yearly" ? YEARLY_PRICES[plan] * 12 : PRICES[plan];
       const interval = cycle === "yearly" ? "year" : "month";
       const session = await createSubscriptionCheckout(
@@ -61,7 +76,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Checkout error:", (error as Error).message);
     return NextResponse.json(
-      { error: "Errore durante il checkout: " + (error as Error).message },
+      { error: "Errore durante il checkout. Riprova tra poco." },
       { status: 500 }
     );
   }

@@ -65,8 +65,7 @@ ${guides.map((g) => `- [${g.title}](${absUrl(`/guides/${g.slug}`)})`).join("\n")
 - [Sign up free](${absUrl("/en/register")})
 
 ## MCP (Model Context Protocol)
-Endpoint: ${absUrl("/api/mcp")} (Streamable HTTP, auth via browser OAuth)
-Tool read-only su Free (search_jobs, view_career_context) e write su Starter/Pro/Enterprise (tailor, cover letter, pipeline). Nessun invio massivo di candidature.
+In arrivo: il collegamento con ChatGPT e Claude non e' ancora attivo. Nessun invio massivo di candidature.
 
 ## Contatti
 - Pagina contatti: ${absUrl("/contatti")}

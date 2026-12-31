@@ -192,6 +192,7 @@ export default function CVPage() {
           company: version.company,
           role: version.role,
           market: version.market || "italia",
+          lang,
         }),
       });
       const data = await res.json();

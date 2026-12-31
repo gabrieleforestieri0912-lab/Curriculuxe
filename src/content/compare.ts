@@ -91,19 +91,6 @@ export const compareRows: CompareRow[] = [
     },
   },
   {
-    feature: "Agente MCP per ChatGPT e Claude",
-    category: "trasparenza",
-    curriculuxe: {
-      value: "yes",
-      detail:
-        "Server MCP (Streamable HTTP): lettura su Free, scrittura sui piani a pagamento e sempre con approvazione esplicita.",
-    },
-    generic: {
-      value: "no",
-      detail: "Nessun builder generico espone un server MCP.",
-    },
-  },
-  {
     feature: "Dati del CV non usati per addestrare modelli",
     category: "trasparenza",
     curriculuxe: {
@@ -135,7 +122,7 @@ export const comparePlanRows: ComparePlan[] = [
   {
     plan: "Pro",
     price: "6,99 €/mese",
-    curriculuxe: "500 crediti AI, simulazione colloqui, server MCP in scrittura",
+    curriculuxe: "500 crediti AI, simulazione colloqui, negoziazione stipendio",
     generic: "Funzionalita' premium a listino, spesso piu' alte",
   },
   {

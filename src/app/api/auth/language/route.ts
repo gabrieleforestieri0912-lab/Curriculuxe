@@ -16,6 +16,10 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Token non valido" }, { status: 401 });
     }
 
+    if (language !== "it" && language !== "en") {
+      return NextResponse.json({ error: "Lingua non valida" }, { status: 400 });
+    }
+
     const { error } = await supabase
       .from("users")
       .update({ language })

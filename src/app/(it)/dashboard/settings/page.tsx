@@ -46,6 +46,7 @@ export default function SettingsPage() {
   const [prefs, setPrefs] = useState<JobPrefs>({ market: "", seniority: "", remoteOnly: false });
   const [reduceMotion, setReduceMotion] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [portalError, setPortalError] = useState(false);
 
   useEffect(() => {
     try {
@@ -203,6 +204,17 @@ export default function SettingsPage() {
     flash(tSettings.clearLocalDone as string);
   };
 
+  const handleManagePlan = async () => {
+    try {
+      const res = await fetch("/api/billing-portal", { method: "POST" });
+      const data = (await res.json()) as { url?: string };
+      if (!data.url) throw new Error("portal");
+      window.location.href = data.url;
+    } catch {
+      setPortalError(true);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -297,12 +309,27 @@ export default function SettingsPage() {
                   <p className="text-white mt-0.5">
                     {plan} · <span className="font-bold text-fuchsia-300">{credits}</span>
                   </p>
-                  <Link
-                    href={navHref(lang, "/pricing")}
-                    className="inline-block mt-1 text-xs font-semibold text-fuchsia-400 hover:text-fuchsia-300"
-                  >
-                    {tSettings.managePlan} →
-                  </Link>
+                  {user?.plan ? (
+                    <button
+                      type="button"
+                      onClick={handleManagePlan}
+                      className="mt-1 text-xs font-semibold text-fuchsia-400 hover:text-fuchsia-300"
+                    >
+                      {tSettings.managePlan} →
+                    </button>
+                  ) : (
+                    <Link
+                      href={navHref(lang, "/pricing")}
+                      className="inline-block mt-1 text-xs font-semibold text-fuchsia-400 hover:text-fuchsia-300"
+                    >
+                      {tSettings.managePlan} →
+                    </Link>
+                  )}
+                  {portalError && (
+                    <p role="alert" className="mt-1 text-xs text-red-400">
+                      {tSettings.serverError}
+                    </p>
+                  )}
                 </div>
               </div>
             </motion.div>

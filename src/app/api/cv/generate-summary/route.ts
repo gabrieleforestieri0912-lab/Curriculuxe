@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateSummaryWithAI } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { checkPlanLimit, incrementUsage, planLimitResponse } from "@/lib/usage";
 
 export async function POST(request: NextRequest) {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const result = await generateSummaryWithAI(experiences, skills, targetRole, tone);
 
     if (!result) {
-      await incrementUsage(user.id, "review");
+      await refundCredit(user.id);
       const yearCount = experiences?.length || 0;
       return NextResponse.json({
         summary: `Professionista con ${Math.max(yearCount, 3)}+ anni di esperienza nel settore${targetRole ? `, specializzato come ${targetRole}` : ""}. Combino competenze tecniche e capacità di problem-solving per generare risultati misurabili. Appassionato di innovazione e miglioramento continuo, cerco una sfida stimolante in un ambiente dinamico.`,

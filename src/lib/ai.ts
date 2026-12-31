@@ -11,6 +11,8 @@ const AI_TIMEOUT_MS = 30_000;
 interface CallAIOptions {
   maxTokens?: number;
   temperature?: number;
+  /** Lingua dei testi generati; i prompt sono in italiano. */
+  lang?: string;
 }
 
 /** Chiamata free-text (senza response_format JSON): per chat e contenuti liberi. */
@@ -72,7 +74,15 @@ async function callAI(prompt: string, opts?: CallAIOptions): Promise<string | nu
       },
       body: JSON.stringify({
         model: AI_MODEL,
-        messages: [{ role: "user", content: prompt }],
+        messages: [
+          {
+            role: "user",
+            content:
+              opts?.lang === "en"
+                ? `${prompt}\n\nLANGUAGE (overrides any language above): write every text value in English. Keep the JSON keys, and the values Alto, Medio and Basso, exactly as given.`
+                : prompt,
+          },
+        ],
         response_format: { type: "json_object" },
         max_tokens: opts?.maxTokens ?? 2000,
         temperature: opts?.temperature ?? 0.5,
@@ -98,7 +108,8 @@ async function callAI(prompt: string, opts?: CallAIOptions): Promise<string | nu
 export async function getInterviewFeedback(
   question: string,
   answer: string,
-  role: string
+  role: string,
+  lang?: string
 ): Promise<InterviewFeedback | null> {
   const prompt = `Sei un coach di carriera specializzato in preparazione ai colloqui tecnici e comportamentali.
 
@@ -123,7 +134,7 @@ Rispondi in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6 });
+    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {
@@ -261,7 +272,7 @@ export function isSubstantialCV(cv: Record<string, unknown> | null): boolean {
   return cvWordCount(cv) >= 300;
 }
 
-export async function generateCVWithAI(prompt: string): Promise<Record<string, unknown> | null> {
+export async function generateCVWithAI(prompt: string, lang?: string): Promise<Record<string, unknown> | null> {
   const userPrompt = `Descrizione del profilo: ${prompt}
 
 Genera un CV completo e professionale basato su questa descrizione. Dedici gli anni di esperienza citati (se non indicati, ipotizza un percorso credibile con almeno 2 ruoli in progressione) e includi:
@@ -271,7 +282,7 @@ Genera un CV completo e professionale basato su questa descrizione. Dedici gli a
 - Istruzione appropriata e completa`;
 
   try {
-    const first = await callAI(`${CV_SYSTEM_PROMPT}\n\n${userPrompt}`, { maxTokens: 4000, temperature: 0.7 });
+    const first = await callAI(`${CV_SYSTEM_PROMPT}\n\n${userPrompt}`, { maxTokens: 4000, temperature: 0.7, lang });
     if (first) {
       const parsed = JSON.parse(first) as Record<string, unknown>;
       if (isSubstantialCV(parsed)) return parsed;
@@ -280,7 +291,7 @@ Genera un CV completo e professionale basato su questa descrizione. Dedici gli a
     console.warn("CV generato troppo stringato, retry con richiesta di espansione.");
     const retry = await callAI(
       `${CV_SYSTEM_PROMPT}\n\n${userPrompt}\n\nIMPORTANTE: la bozza precedente era troppo corta. ESPANDI ogni sezione fino ai minimi richiesti (350+ parole totali, descrizioni da 3-5 frasi con metriche, minimo 10 skill).`,
-      { maxTokens: 4000, temperature: 0.7 }
+      { maxTokens: 4000, temperature: 0.7, lang }
     );
     if (!retry) return null;
     const parsedRetry = JSON.parse(retry) as Record<string, unknown>;
@@ -298,6 +309,7 @@ export async function generateCoverLetterWithAI({
   role = "",
   market = "italia",
   name = "",
+  lang,
 }: {
   cv: Record<string, unknown>;
   jobDescription?: string;
@@ -305,6 +317,7 @@ export async function generateCoverLetterWithAI({
   role?: string;
   market?: string;
   name?: string;
+  lang?: string;
 }): Promise<{ coverLetter: string; applicationEmail: string } | null> {
   const marketGuidance: Record<string, string> = {
     italia: "tono professionale, diretto e concreto; usa il Lei solo se l'azienda lo usa; firma con nome e recapiti.",
@@ -340,7 +353,7 @@ Rispondi SOLO in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6 });
+    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang });
     if (!response) return null;
     const parsed = JSON.parse(response);
     if (!parsed.coverLetter || !parsed.applicationEmail) return null;
@@ -366,6 +379,7 @@ export async function negotiateOfferWithAI({
   profile = "",
   points = "",
   market = "italia",
+  lang,
 }: {
   company?: string;
   role?: string;
@@ -373,6 +387,7 @@ export async function negotiateOfferWithAI({
   profile?: string;
   points?: string;
   market?: string;
+  lang?: string;
 }): Promise<NegotiationResult | null> {
   const benchmarkHints: Record<string, string> = {
     italia: "riferimenti a Glassdoor Italia, LinkedIn Salary, Levels.fyi per il ruolo, la seniority e la citta",
@@ -411,7 +426,7 @@ Rispondi SOLO in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 2000, temperature: 0.6 });
+    const response = await callAI(prompt, { maxTokens: 2000, temperature: 0.6, lang });
     if (!response) return null;
     const parsed = JSON.parse(response);
     if (!parsed.emailSubject || !parsed.emailBody) return null;
@@ -610,7 +625,8 @@ Rispondi SOLO con il JSON in questa forma esatta:
 
 export async function analyzeCVWithAI(
   cvText: string,
-  jobDescription?: string
+  jobDescription?: string,
+  lang?: string
 ): Promise<Record<string, unknown> | null> {
   const prompt = `Sei un esperto selezionatore IT (Tech Recruiter) e sistema ATS.
 Analizza questo CV rispetto a questa Job Description.
@@ -669,7 +685,7 @@ ${cvText.substring(0, 4000)}
 RISPONDI SOLO CON IL JSON. NESSUN ALTRO TESTO.`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 3000, temperature: 0.3 });
+    const response = await callAI(prompt, { maxTokens: 3000, temperature: 0.3, lang });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {

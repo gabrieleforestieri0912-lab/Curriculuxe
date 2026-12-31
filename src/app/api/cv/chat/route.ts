@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callAIText } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 
 interface ChatMessage {
@@ -134,6 +134,7 @@ ${message}`;
 
     const raw = await callAIText(prompt, { maxTokens: 2000, temperature: 0.5 });
     if (!raw) {
+      await refundCredit(user.id);
       return NextResponse.json(
         { error: en ? "AI unavailable, try again." : "AI non disponibile, riprova." },
         { status: 502 }

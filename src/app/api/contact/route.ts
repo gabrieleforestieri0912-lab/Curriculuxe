@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
 const MAX_LENGTH = 4000;
 
 export async function POST(request: NextRequest) {
+  if (!checkRateLimit(`contact:${getClientIp(request)}`, 5, 15 * 60 * 1000).allowed) {
+    return NextResponse.json({ error: "Troppe richieste. Riprova più tardi." }, { status: 429 });
+  }
+
   let body: { name?: unknown; email?: unknown; topic?: unknown; message?: unknown; website?: unknown };
 
   try {
@@ -44,7 +49,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const resend = new Resend(apiKey);
-    await resend.emails.send({
+    // Resend non lancia: gli errori arrivano nella risposta.
+    const { error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL || "Curriculuxe <onboarding@resend.dev>",
       to: [to],
       replyTo: email,
@@ -57,11 +63,13 @@ export async function POST(request: NextRequest) {
         message,
       ].join("\n"),
     });
+    if (error) throw error;
 
     return NextResponse.json({ ok: true });
   } catch (error) {
+    console.error("Invio contatti fallito:", error);
     return NextResponse.json(
-      { error: (error as Error).message || "Invio non riuscito" },
+      { error: "Invio non riuscito. Riprova più tardi." },
       { status: 500 }
     );
   }

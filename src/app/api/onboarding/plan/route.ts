@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateOnboardingPlan } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 
 function buildFallbackPlan(answers: Record<string, unknown>, lang: string) {
   const en = lang === "en";
@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
 
     const plan = await generateOnboardingPlan({ answers, lang });
     if (!plan) {
+      await refundCredit(user.id);
       return NextResponse.json({ plan: buildFallbackPlan(answers, lang), aiGenerated: false });
     }
     return NextResponse.json({ plan, aiGenerated: true });

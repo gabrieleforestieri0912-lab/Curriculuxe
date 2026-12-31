@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateCoverLetterWithAI } from "@/lib/ai";
 import { generateCoverAssets } from "@/lib/careerKit";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { checkPlanLimit, incrementUsage, planLimitResponse } from "@/lib/usage";
 
 export async function POST(request: NextRequest) {
@@ -12,12 +12,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
     }
 
-    const { cv = {}, jobDescription = "", company = "", role = "", market = "italia" } = await request.json() as {
+    const { cv = {}, jobDescription = "", company = "", role = "", market = "italia", lang } = await request.json() as {
       cv?: Record<string, unknown>;
       jobDescription?: string;
       company?: string;
       role?: string;
       market?: string;
+      lang?: string;
     };
 
     if (!cv || Object.keys(cv).length === 0) {
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
       role,
       market,
       name,
+      lang,
     });
 
     if (aiResult) {
@@ -59,7 +61,7 @@ export async function POST(request: NextRequest) {
       role,
     });
 
-    await incrementUsage(user.id, "cover_letter");
+    await refundCredit(user.id);
     return NextResponse.json({
       coverLetter: fallback.coverLetter,
       applicationEmail: fallback.applicationEmail,

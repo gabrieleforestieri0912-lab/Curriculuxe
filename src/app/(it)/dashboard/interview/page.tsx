@@ -89,6 +89,7 @@ export default function InterviewPage() {
           question: questions[currentQuestion],
           answer: answer,
           role: role,
+          lang,
         }),
       });
 

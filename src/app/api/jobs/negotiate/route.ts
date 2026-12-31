@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { negotiateOfferWithAI } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { checkPlanLimit, incrementUsage, planLimitResponse } from "@/lib/usage";
 import { cvToText } from "@/lib/cvAnalysis";
 import { supabase } from "@/lib/supabase/client";
@@ -15,13 +15,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
     }
 
-    const { company = "", role = "", salary = "", profile = "", points = "", market = "italia" } = await request.json() as {
+    const { company = "", role = "", salary = "", profile = "", points = "", market = "italia", lang } = await request.json() as {
       company?: string;
       role?: string;
       salary?: string;
       profile?: string;
       points?: string;
       market?: string;
+      lang?: string;
     };
 
     if (!role.trim()) {
@@ -61,10 +62,11 @@ export async function POST(request: NextRequest) {
       profile: resolvedProfile,
       points,
       market,
+      lang,
     });
 
     if (!result) {
-      await incrementUsage(user.id, "negotiation");
+      await refundCredit(user.id);
       return NextResponse.json({
         emailSubject: `Negoziazione Offerta - ${role}`,
         emailBody: `Gentile [Nome Hiring Manager],\n\nLa ringrazio per l'offerta per il ruolo di ${role}${company ? ` presso ${company}` : ""}. Sono molto interessato e vorrei discutere alcuni aspetti del pacchetto.\n\nBasandomi sulle mie competenze ed esperienze, e considerando i benchmark di mercato per posizioni simili, proporrei un compenso nel range di [Range] e valuterei anche bonus, benefit e modalità di lavoro.\n\nSono certo che possiamo trovare un accordo che soddisfi entrambi. Resto a disposizione per approfondire.\n\nCordiali saluti,\n[Tuo Nome]`,

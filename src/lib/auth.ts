@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
 import { supabase } from "@/lib/supabase/client";
 import { SIGNUP_CREDITS } from "@/lib/credits";
@@ -15,8 +15,11 @@ function getJwtSecret(): string {
   return secret || DEV_FALLBACK_SECRET;
 }
 
+/** Durata della sessione in secondi: vale per il token firmato e per il cookie. */
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+
 export function signUserToken(payload: Record<string, unknown>): string {
-  const data = JSON.stringify(payload);
+  const data = JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE });
   const signature = createHmac("sha256", getJwtSecret()).update(data).digest("hex");
   return `${Buffer.from(data).toString("base64")}.${signature}`;
 }
@@ -27,19 +30,30 @@ export function verifyUserToken(token: string): Record<string, unknown> | null {
     if (parts.length !== 2) return null;
     const data = Buffer.from(parts[0], "base64").toString("utf-8");
     const expectedSig = createHmac("sha256", getJwtSecret()).update(data).digest("hex");
-    if (parts[1] !== expectedSig) return null;
-    return JSON.parse(data);
+    const given = Buffer.from(parts[1]);
+    const expected = Buffer.from(expectedSig);
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    const payload = JSON.parse(data) as Record<string, unknown>;
+    // I token senza scadenza (emessi prima di questa regola) richiedono un nuovo accesso.
+    if (typeof payload.exp !== "number" || payload.exp * 1000 < Date.now()) return null;
+    return payload;
   } catch {
     return null;
   }
+}
+
+/** Le email nuove sono salvate minuscole; quelle vecchie possono avere maiuscole. */
+function emailVariants(email: string): string[] {
+  return [email.trim(), email.trim().toLowerCase()];
 }
 
 export async function registerUser(email: string, password: string, name: string) {
   const { data: existing } = await supabase
     .from("users")
     .select("id")
-    .eq("email", email)
-    .single();
+    .in("email", emailVariants(email))
+    .limit(1)
+    .maybeSingle();
 
   if (existing) {
     throw new Error("Email già registrata");
@@ -50,7 +64,7 @@ export async function registerUser(email: string, password: string, name: string
   const { data, error } = await supabase
     .from("users")
     .insert({
-      email,
+      email: email.trim().toLowerCase(),
       password: hashedPassword,
       name,
       credits: SIGNUP_CREDITS,
@@ -68,8 +82,9 @@ export async function loginUser(email: string, password: string) {
   const { data: user, error } = await supabase
     .from("users")
     .select("*")
-    .eq("email", email)
-    .single();
+    .in("email", emailVariants(email))
+    .limit(1)
+    .maybeSingle();
 
   if (error || !user) {
     throw new Error("Credenziali non valide");

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getInterviewFeedback } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { checkPlanLimit, incrementUsage, planLimitResponse } from "@/lib/usage";
 
 export async function POST(request: NextRequest) {
@@ -12,10 +12,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
     }
 
-    const { question, answer, role } = await request.json() as {
+    const { question, answer, role, lang } = await request.json() as {
       question: string;
       answer: string;
       role: string;
+      lang?: string;
     };
 
     if (!question || !answer || !role) {
@@ -37,17 +38,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const feedback = await getInterviewFeedback(question, answer, role);
+    const feedback = await getInterviewFeedback(question, answer, role, lang);
 
+    // Nessun voto inventato: senza AI si restituisce il credito e si dice che non ha risposto.
     if (!feedback) {
-      await incrementUsage(user.id, "behavioral");
-      return NextResponse.json({
-        score: 6,
-        strengths: ["Hai fornito una risposta strutturata", "Dimostri conoscenza del ruolo", "Comunichi con chiarezza"],
-        improvements: ["Prova a usare il metodo STAR per maggiore impatto", "Quantifica i risultati quando possibile", "Collega la tua esperienza ai requisiti del ruolo"],
-        starSuggestion: "Struttura la risposta con Situazione (contesto), Task (cosa dovevi fare), Action (cosa hai fatto concretamente), Result (risultato misurabile).",
-        improvedAnswer: `Basandomi sulla tua risposta, ecco una versione migliorata con metodo STAR:\n\n${answer}\n\n[Aggiungi: In che contesto? Qual era il tuo compito specifico? Cosa hai fatto? Quale risultato hai ottenuto?]`,
-      });
+      await refundCredit(user.id);
+      return NextResponse.json({ error: "AI non disponibile, riprova." }, { status: 502 });
     }
 
     await incrementUsage(user.id, "behavioral");

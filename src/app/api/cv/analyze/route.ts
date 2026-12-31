@@ -3,7 +3,7 @@ import mammoth from "mammoth";
 import { analyzeResume, normalizeText } from "@/lib/cvAnalysis";
 import { generateCoverAssets, suggestSkills } from "@/lib/careerKit";
 import { analyzeCVWithAI } from "@/lib/ai";
-import { verifyUserToken } from "@/lib/auth";
+import { getRequestUser } from "@/lib/apiAuth";
 import { consumeCredit, getCreditsInfo } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 
@@ -55,16 +55,16 @@ export async function POST(request: NextRequest) {
     let template = "ats";
     let market = "italia";
     let fileName = "";
+    let file: File | null = null;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      const file = formData.get("file") as File | null;
+      file = formData.get("file") as File | null;
       fileName = file?.name || "";
       jobDescription = formData.get("jobDescription")?.toString() || "";
       template = formData.get("template")?.toString() || "ats";
       market = formData.get("market")?.toString() || "italia";
       lang = formData.get("lang")?.toString() === "en" ? "en" : "it";
-      text = await extractTextFromFile(file as File);
     } else {
       const body = await request.json() as {
         text?: string;
@@ -84,6 +84,19 @@ export async function POST(request: NextRequest) {
 
     const errMsg = (it: string, en: string) => (lang === "en" ? en : it);
 
+    // Tutte le funzionalità CV richiedono registrazione.
+    const user = getRequestUser(request);
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: errMsg("Accedi o registrati gratis per analizzare il tuo CV.", "Sign in or sign up free to analyze your CV."),
+          loginRequired: true,
+        },
+        { status: 401 }
+      );
+    }
+
+    if (file) text = await extractTextFromFile(file);
     const cleanText = normalizeText(text);
 
     if (cleanText.length < 80) {
@@ -104,34 +117,15 @@ export async function POST(request: NextRequest) {
     let isFallback = true;
     const fallbackAnalysis = analyzeResume({ text: cleanText, jobDescription, template });
 
-    const userCookie = request.cookies.get("user");
-    let userObj: Record<string, unknown> | null = null;
-
-    if (userCookie?.value) {
-      userObj = verifyUserToken(userCookie.value);
-      if (!userObj) userObj = null;
-    }
-
-    // Tutte le funzionalità CV richiedono registrazione.
-    if (!userObj) {
-      return NextResponse.json(
-        {
-          error: errMsg("Accedi o registrati gratis per analizzare il tuo CV.", "Sign in or sign up free to analyze your CV."),
-          loginRequired: true,
-        },
-        { status: 401 }
-      );
-    }
-
     try {
-      const creditInfo = await getCreditsInfo(userObj.id as string);
+      const creditInfo = await getCreditsInfo(user.id);
 
       // Tutti i piani sono a crediti: l'analisi AI richiede almeno 1 credito.
       if (creditInfo.credits > 0) {
-        analysis = await analyzeCVWithAI(cleanText, jobDescription);
+        analysis = await analyzeCVWithAI(cleanText, jobDescription, lang);
         if (analysis) {
           isFallback = false;
-          await consumeCredit(userObj.id as string);
+          await consumeCredit(user.id);
         }
       }
     } catch (err) {
@@ -174,11 +168,11 @@ export async function POST(request: NextRequest) {
     };
 
     try {
-      if (userObj) {
+      {
         await supabase
           .from("analyses")
           .insert({
-            userId: userObj.id as string,
+            userId: user.id,
             fileName,
             jobDescription,
             score: (finalResult as Record<string, unknown>).score as number || 0,
@@ -189,7 +183,7 @@ export async function POST(request: NextRequest) {
         const { data: currentUser } = await supabase
           .from("users")
           .select("cvCount, keywordCount, score")
-          .eq("id", userObj.id)
+          .eq("id", user.id)
           .single();
 
         const keywordCount = ((finalResult as Record<string, unknown>).matchedKeywords as string[])?.length || 0;
@@ -201,7 +195,7 @@ export async function POST(request: NextRequest) {
             keywordCount: (currentUser?.keywordCount || 0) + keywordCount,
             score: Math.max(((finalResult as Record<string, unknown>).score as number) || 0, currentUser?.score ?? 0)
           })
-          .eq("id", userObj.id);
+          .eq("id", user.id);
       }
     } catch (dbError) {
       console.error("Error saving to database:", dbError);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rewriteBulletWithAI } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { checkPlanLimit, incrementUsage, planLimitResponse } from "@/lib/usage";
 
 export async function POST(request: NextRequest) {
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const result = await rewriteBulletWithAI(bullet, role, jobDescription);
 
     if (!result) {
-      await incrementUsage(user.id, "review");
+      await refundCredit(user.id);
       return NextResponse.json({
         original: bullet,
         rewritten: `${bullet} [Aggiungi: con quale risultato misurabile? Es: "riducendo i tempi del 30%"]`,

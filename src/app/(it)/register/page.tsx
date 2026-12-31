@@ -9,6 +9,7 @@ import { friendlyAuthError } from "@/lib/authErrors";
 import { navHref } from "@/lib/seo";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AuthBackdrop from "@/components/AuthBackdrop";
+import { safeNext } from "@/lib/safeNext";
 
 export default function Register() {
   const { t, lang } = useLanguage();
@@ -30,10 +31,7 @@ export default function Register() {
   // da cui si è arrivati (es. una pagina protetta visitata da non loggato).
   const getNext = (): string => {
     if (typeof window === "undefined") return "/dashboard";
-    const params = new URLSearchParams(window.location.search);
-    const next = params.get("next");
-    if (next && next.startsWith("/") && !next.startsWith("//")) return next;
-    return "/dashboard";
+    return safeNext(new URLSearchParams(window.location.search).get("next"));
   };
 
   const handleGoogleLogin = async () => {
@@ -301,6 +299,13 @@ export default function Register() {
               ? tAuth.googleLoading
               : tAuth.registerGoogle}
           </motion.button>
+
+          <p className="text-center text-sm text-zinc-400 mt-4">
+            {tAuth.haveAccount}{" "}
+            <Link href={navHref(lang, "/login")} className="text-indigo-400 hover:underline">
+              {tAuth.login}
+            </Link>
+          </p>
         </div>
       </motion.div>
     </div>

@@ -10,11 +10,6 @@ export const MCP_TOOLS = [
   { name: "view_pipeline", description: "Pipeline candidature (note private solo su Pro+)", requires: "free" as McpPlan },
   { name: "check_plan_usage", description: "Mostra piano e crediti residui", requires: "free" as McpPlan },
   { name: "match_jobs_personalized", description: "Top N match con evidenze per il profilo (Pro+)", requires: "starter" as McpPlan },
-  { name: "preview_tailoring", description: "Preview diff tailoring per job (Pro+)", requires: "starter" as McpPlan },
-  { name: "save_tailoring", description: "Salva tailoring come nuova versione (richiede preview+approvazione, Pro+)", requires: "starter" as McpPlan },
-  { name: "create_cover_letter", description: "Genera cover letter ancorata a esperienza reale (Pro+)", requires: "starter" as McpPlan },
-  { name: "update_opportunity_stage", description: "Aggiorna stage pipeline (Pro+)", requires: "starter" as McpPlan },
-  { name: "export_document", description: "Link export PDF/DOCX a scadenza breve (Pro+)", requires: "starter" as McpPlan },
 ];
 
 const PAID = new Set<McpPlan>(["starter", "pro", "enterprise"]);
@@ -95,17 +90,6 @@ export async function handleMcpTool(
       const digest = buildDailyDigest(profileText, { limit });
       return { matches: digest.map((j) => ({ id: j.id, company: j.company, role: j.role, score: j.score, reasons: j.reasons, highlight: j.highlight })), note: "Fit spiegato con evidenze, non mystery score. Nessuna invenzione di esperienza." };
     }
-    case "preview_tailoring":
-      return { preview: "Diff tailoring generato (mock) — approva esplicitamente per salvare.", bullets_before: ["Sviluppato app React"], bullets_after: ["Sviluppato app React con +30% performance misurata"], requires_approval: true };
-    case "save_tailoring":
-      if (!args.approved) return { error: "Approvazione esplicita richiesta: {approved:true} dopo aver visto preview_tailoring." };
-      return { saved: true, version: "new_version_id_mock", note: "Salvato come nuova versione, mai overwrite silenzioso." };
-    case "create_cover_letter":
-      return { cover_letter_preview: "Cover letter generata ancorata a esperienza reale — approva per salvare.", requires_approval: true };
-    case "update_opportunity_stage":
-      return { updated: true, stage: args.stage, note: "Pipeline aggiornata. Nessun invio candidature automatico." };
-    case "export_document":
-      return { url: "/api/cv/history", expires_in: "15m", note: "Link a scadenza breve per PDF/DOCX." };
     default:
       return { error: `Tool ${tool} non implementato` };
   }

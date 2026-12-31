@@ -10,22 +10,16 @@ const SUPPORT_EMAIL = "gabriele.forestieri0912@gmail.com";
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 async function sendFeedbackEmail(feedback: { userEmail: string; type: string; userName: string; message: string }) {
+  if (!resend) return;
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: process.env.RESEND_FROM || "onboarding@resend.dev",
       to: SUPPORT_EMAIL,
       subject: `[Curriculuxe Feedback] ${feedback.type} - ${feedback.userName}`,
-      html: `
-        <h2>Nuovo Feedback</h2>
-        <p><strong>Da:</strong> ${feedback.userName} (${feedback.userEmail})</p>
-        <p><strong>Tipo:</strong> ${feedback.type}</p>
-        <p><strong>Messaggio:</strong></p>
-        <blockquote style="padding: 12px; background: #f5f5f5; border-left: 4px solid #818cf8;">
-          ${feedback.message.replace(/\n/g, "<br>")}
-        </blockquote>
-        <p><small>Inviato il ${new Date().toLocaleString("it-IT")}</small></p>
-      `,
+      // Testo semplice: il messaggio arriva dall'utente e non deve diventare HTML.
+      text: `Da: ${feedback.userName} (${feedback.userEmail})\nTipo: ${feedback.type}\n\n${feedback.message}`,
     });
+    if (error) throw error;
   } catch (err) {
     console.error("Failed to send feedback email:", err);
   }
@@ -61,7 +55,7 @@ export async function POST(request: NextRequest) {
 
     if (dbError) throw dbError;
 
-    sendFeedbackEmail({ type, message, userName: user.name as string, userEmail: user.email as string });
+    await sendFeedbackEmail({ type, message, userName: user.name as string, userEmail: user.email as string });
 
     return NextResponse.json({ success: true });
   } catch (error) {

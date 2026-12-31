@@ -23,12 +23,16 @@ async function isValidToken(token: string): Promise<boolean> {
     );
     // La firma in auth.ts è calcolata sul JSON decodificato dalla base64,
     // non sulla stringa base64: decodifichiamo prima di firmare.
-    const payload = atob(parts[0]);
-    const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+    // atob restituisce byte, non testo: riconvertirli con TextEncoder romperebbe
+    // la firma dei nomi accentati (es. "Nicolò").
+    const payload = Uint8Array.from(atob(parts[0]), (c) => c.charCodeAt(0));
+    const signature = await crypto.subtle.sign("HMAC", key, payload);
     const hex = Array.from(new Uint8Array(signature))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-    return hex === parts[1];
+    if (hex !== parts[1]) return false;
+    const { exp } = JSON.parse(new TextDecoder().decode(payload)) as { exp?: number };
+    return typeof exp === "number" && exp * 1000 > Date.now();
   } catch {
     return false;
   }

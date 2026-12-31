@@ -1,154 +1,131 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import type Stripe from "stripe";
 import { STRIPE, CREDITS_PER_PLAN, CREDITS_PER_PACK } from "@/lib/stripe";
+import { changeCredits } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 
-const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+interface Grant {
+  /** Sessione o fattura Stripe: identifica il pagamento. */
+  key: string;
+  userId: string;
+  plan: string;
+  credits: number;
+  amount: number | null;
+  currency: string | null;
+  /** Campi dell'utente da aggiornare insieme ai crediti. */
+  user?: Record<string, unknown>;
+}
 
-export async function POST(request: Request) {
-  const body = await request.text();
-  const headersList = await headers();
-  const signature = headersList.get("stripe-signature");
+/**
+ * Registra il pagamento e accredita, una volta sola anche se Stripe rimanda
+ * l'evento. Se l'accredito fallisce toglie la registrazione e lancia: la
+ * risposta 500 fa riprovare Stripe invece di perdere l'acquisto.
+ */
+async function grantPurchase({ key, userId, plan, credits, amount, currency, user }: Grant) {
+  const { data: seen, error: seenError } = await supabase
+    .from("payments")
+    .select("id")
+    .eq("stripeSessionId", key)
+    .eq("status", "completed")
+    .limit(1);
+  if (seenError) throw seenError;
+  if (seen.length > 0) return;
 
-  let event: { type: string; data: { object: Record<string, unknown> } };
+  const { data: payment, error } = await supabase
+    .from("payments")
+    .insert({ userId, plan, amount, currency, stripeSessionId: key, status: "completed", createdAt: new Date() })
+    .select("id")
+    .single();
+  if (error?.code === "23505") return; // consegna simultanea dello stesso evento
+  if (error) throw error;
 
   try {
-    event = STRIPE.webhooks.constructEvent(body, signature || "", endpointSecret) as unknown as { type: string; data: { object: Record<string, unknown> } };
-  } catch (err) {
-    console.error("Webhook signature verification failed:", (err as Error).message);
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    await changeCredits(userId, credits, user);
+  } catch (grantError) {
+    await supabase.from("payments").delete().eq("id", payment.id);
+    throw grantError;
   }
+}
 
+function creditsFor(plan: string, interval?: string): number {
+  if (plan in CREDITS_PER_PACK) return CREDITS_PER_PACK[plan];
+  return (CREDITS_PER_PLAN[plan] ?? 0) * (interval === "year" ? 12 : 1);
+}
+
+async function handleEvent(event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed": {
-      const session = event.data.object as Record<string, unknown>;
-      const metadata = session.metadata as Record<string, unknown> | undefined;
-      const userId = metadata?.userId as string | undefined;
-      const plan = metadata?.plan as string | undefined;
+      const session = event.data.object;
+      const { userId, plan, interval } = session.metadata ?? {};
+      if (!userId || !plan || session.payment_status === "unpaid") break;
 
-      if (userId) {
-        const updateData: Record<string, unknown> = {
-          stripe_customer_id: session.customer,
-          [`paidPlan_${plan}`]: true,
-          [`paidAt_${plan}`]: new Date(),
-        };
-
-        if (plan === "pro" || plan === "enterprise" || plan === "starter") {
-          // Abbonamento ricorrente: imposta il piano e accredita i crediti iniziali.
-          updateData.plan = plan;
-          const { data: currentUser } = await supabase
-            .from("users")
-            .select("credits")
-            .eq("id", userId)
-            .single();
-
-          updateData.credits =
-            ((currentUser as Record<string, unknown>)?.credits as number || 0) + (CREDITS_PER_PLAN[plan] ?? 0);
-        } else if (plan === "credits10") {
-          const { data: currentUser } = await supabase
-            .from("users")
-            .select("credits")
-            .eq("id", userId)
-            .single();
-
-          updateData.credits =
-            ((currentUser as Record<string, unknown>)?.credits as number || 0) + (CREDITS_PER_PACK[plan] ?? 10);
-        }
-
-        await supabase
-          .from("users")
-          .update(updateData)
-          .eq("id", userId);
-      }
-
-      await supabase
-        .from("payments")
-        .insert({
-          userId,
-          plan,
-          amount: session.amount_total,
-          currency: session.currency,
-          stripeSessionId: session.id,
-          status: "completed",
-          createdAt: new Date(),
-        });
-      break;
-    }
-
-    case "checkout.session.expired": {
-      const session = event.data.object as Record<string, unknown>;
-      await supabase
-        .from("payments")
-        .insert({
-          stripeSessionId: session.id,
-          status: "expired",
-          createdAt: new Date(),
-        });
-      break;
-    }
-
-    case "payment_intent.succeeded": {
-      const paymentIntent = event.data.object as Record<string, unknown>;
-      await supabase
-        .from("payments")
-        .update({ status: "succeeded" })
-        .eq("paymentIntentId", paymentIntent.id);
-      break;
-    }
-
-    case "payment_intent.payment_failed": {
-      const paymentIntent = event.data.object as Record<string, unknown>;
-      await supabase
-        .from("payments")
-        .insert({
-          paymentIntentId: paymentIntent.id,
-          status: "failed",
-          error: (paymentIntent.last_payment_error as Record<string, string>)?.message,
-          createdAt: new Date(),
-        });
+      await grantPurchase({
+        key: session.id,
+        userId,
+        plan,
+        credits: creditsFor(plan, interval),
+        amount: session.amount_total,
+        currency: session.currency,
+        // La ricarica singola non ha un cliente Stripe: non deve cancellare quello dell'abbonamento.
+        user: plan in CREDITS_PER_PLAN ? { plan, stripe_customer_id: session.customer } : undefined,
+      });
       break;
     }
 
     case "invoice.paid": {
-      // Rinnovo abbonamento: accredita i crediti mensili del piano.
-      const invoice = event.data.object as Record<string, unknown>;
-      // La prima fattura (subscription_create) è già gestita da checkout.session.completed.
-      if (invoice.billing_reason === "subscription_create") {
+      // La prima fattura e' gia' gestita da checkout.session.completed.
+      const invoice = event.data.object;
+      if (invoice.billing_reason !== "subscription_cycle") break;
+
+      const { userId, plan, interval } = invoice.parent?.subscription_details?.metadata ?? {};
+      if (!userId || !plan) {
+        console.error("Rinnovo senza metadata utente:", invoice.id);
         break;
       }
 
-      const customer = invoice.customer as string | undefined;
-      const { data: subscriber } = await supabase
-        .from("users")
-        .select("id, plan, credits")
-        .eq("stripe_customer_id", customer)
-        .single();
-
-      if (subscriber) {
-        const plan = (subscriber as Record<string, unknown>).plan as string | undefined;
-        const monthlyCredits = CREDITS_PER_PLAN[plan as string] ?? 0;
-
-        if (monthlyCredits > 0) {
-          await supabase
-            .from("users")
-            .update({ credits: ((subscriber as Record<string, unknown>).credits as number || 0) + monthlyCredits })
-            .eq("id", (subscriber as Record<string, unknown>).id);
-        }
-      }
+      await grantPurchase({
+        key: invoice.id!,
+        userId,
+        plan,
+        credits: creditsFor(plan, interval),
+        amount: invoice.amount_paid,
+        currency: invoice.currency,
+      });
       break;
     }
 
     case "customer.subscription.deleted": {
       // Disdetta abbonamento: riporta l'utente al piano free.
-      const subscription = event.data.object as Record<string, unknown>;
-      const customer = subscription.customer as string | undefined;
-
-      await supabase
+      const { error } = await supabase
         .from("users")
         .update({ plan: null })
-        .eq("stripe_customer_id", customer);
+        .eq("stripe_customer_id", event.data.object.customer);
+      if (error) throw error;
       break;
     }
+  }
+}
+
+export async function POST(request: Request) {
+  const body = await request.text();
+
+  let event: Stripe.Event;
+  try {
+    event = STRIPE.webhooks.constructEvent(
+      body,
+      request.headers.get("stripe-signature") || "",
+      process.env.STRIPE_WEBHOOK_SECRET || ""
+    );
+  } catch (err) {
+    console.error("Webhook signature verification failed:", (err as Error).message);
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  try {
+    await handleEvent(event);
+  } catch (error) {
+    console.error("Evento Stripe non elaborato:", event.id, event.type, error);
+    return NextResponse.json({ error: "Evento non elaborato" }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });

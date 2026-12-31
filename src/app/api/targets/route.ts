@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateTargetQuestions } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit, getCreditsInfo } from "@/lib/credits";
+import { consumeCredit, getCreditsInfo, refundCredit } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 import { getCompanyContext, TARGET_LIMITS } from "@/lib/companies";
 
@@ -100,6 +100,7 @@ export async function POST(request: NextRequest) {
         lang,
       });
       if (aiQuestions && aiQuestions.length > 0) questions = aiQuestions;
+      else await refundCredit(user.id);
     }
 
     await supabase

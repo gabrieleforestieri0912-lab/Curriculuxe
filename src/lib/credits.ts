@@ -19,34 +19,44 @@ export async function getCreditsInfo(userId: string) {
 }
 
 /**
- * Consuma 1 credito AI per l'utente (tutti i piani sono a crediti).
- * - Crediti disponibili: decremento di 1, ok = true.
- * - Crediti esauriti: ok = false.
- *
- * L'update usa un filtro condizionale `credits > 0` per evitare la race
- * condition read-then-write che poteva portare i crediti in negativo con
- * richieste concorrenti.
+ * Somma `delta` ai crediti (piu' eventuali altri campi) solo se nel frattempo
+ * nessun altro li ha cambiati; altrimenti rilegge e riprova. Restituisce il
+ * nuovo saldo, oppure null se diventerebbe negativo. Lancia se il DB fallisce.
  */
+export async function changeCredits(
+  userId: string,
+  delta: number,
+  extra: Record<string, unknown> = {}
+): Promise<number | null> {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const { data: row, error } = await supabase.from("users").select("credits").eq("id", userId).single();
+    if (error) throw error;
+
+    const current = (row as { credits: number | null }).credits;
+    const next = (current ?? 0) + delta;
+    if (next < 0) return null;
+
+    const update = supabase.from("users").update({ ...extra, credits: next }).eq("id", userId);
+    const { data, error: updateError } = await (
+      current === null ? update.is("credits", null) : update.eq("credits", current)
+    ).select("id");
+    if (updateError) throw updateError;
+    if (data?.length) return next;
+  }
+  throw new Error("Saldo crediti conteso: aggiornamento non riuscito");
+}
+
+/** Consuma 1 credito AI (tutti i piani sono a crediti). ok = false se esauriti. */
 export async function consumeCredit(userId: string) {
-  const info = await getCreditsInfo(userId);
+  const credits = await changeCredits(userId, -1);
+  return { ok: credits !== null, credits: credits ?? 0 };
+}
 
-  if (info.credits <= 0) {
-    return { ok: false, credits: 0 };
+/** Restituisce il credito quando l'AI non ha prodotto nulla. */
+export async function refundCredit(userId: string) {
+  try {
+    await changeCredits(userId, 1);
+  } catch (error) {
+    console.error("Rimborso credito non riuscito:", error);
   }
-
-  const { data, error } = await supabase
-    .from("users")
-    .update({ credits: info.credits - 1 })
-    .eq("id", userId)
-    .gte("credits", 1)
-    .select("credits")
-    .single();
-
-  // Se l'update condizionale non ha toccato righe (crediti cambiati nel
-  // frattempo o esauriti), consideriamo il consumo fallito.
-  if (error || !data) {
-    return { ok: false, credits: 0 };
-  }
-
-  return { ok: true, credits: (data as { credits: number }).credits };
 }

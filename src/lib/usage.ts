@@ -18,29 +18,52 @@ function periodOf(feature: UsageFeature): UsagePeriod {
   return feature === "atlas_turn" ? "daily" : "monthly";
 }
 
-export async function checkUsage(userId: string, feature: UsageFeature, plan: string): Promise<{ allowed: boolean; remaining: number; limit: number }> {
+/** Un contatore vale solo nel mese (o giorno) UTC in cui e' stato scritto. */
+export function isCurrentPeriod(resetAt: string | null | undefined, period: UsagePeriod, now = new Date()): boolean {
+  if (!resetAt) return false;
+  const length = period === "daily" ? 10 : 7;
+  return new Date(resetAt).toISOString().slice(0, length) === now.toISOString().slice(0, length);
+}
+
+async function currentCount(userId: string, feature: UsageFeature): Promise<number> {
   const period = periodOf(feature);
+  const { data, error } = await supabase
+    .from("usage_counters")
+    .select("count, resetAt")
+    .eq("userId", userId)
+    .eq("feature", feature)
+    .eq("period", period)
+    .maybeSingle();
+  if (error) throw error;
+  return data && isCurrentPeriod(data.resetAt, period) ? data.count ?? 0 : 0;
+}
+
+export async function checkUsage(userId: string, feature: UsageFeature, plan: string): Promise<{ allowed: boolean; remaining: number; limit: number }> {
   const limit = LIMITS[plan]?.[feature] ?? LIMITS.free[feature] ?? 0;
   if (limit === 0) return { allowed: false, remaining: 0, limit };
 
   try {
-    const { data } = await supabase.from("usage_counters").select("count").eq("userId", userId).eq("feature", feature).eq("period", period).single();
-    const count = data?.count ?? 0;
+    const count = await currentCount(userId, feature);
     return { allowed: count < limit, remaining: Math.max(0, limit - count), limit };
-  } catch {
+  } catch (error) {
+    console.error("Lettura limiti non riuscita:", error);
     return { allowed: true, remaining: limit, limit };
   }
 }
 
 export async function incrementUsage(userId: string, feature: UsageFeature) {
-  const period = periodOf(feature);
   try {
-    await supabase.rpc("increment_usage", { p_user_id: userId, p_feature: feature, p_period: period });
-  } catch {
-    // fallback upsert
-    const { data } = await supabase.from("usage_counters").select("count").eq("userId", userId).eq("feature", feature).eq("period", period).single();
-    const next = (data?.count ?? 0) + 1;
-    await supabase.from("usage_counters").upsert({ userId, feature, period, count: next, resetAt: new Date().toISOString() }, { onConflict: "userId,feature,period" });
+    // shortcut: lettura e scrittura separate, due richieste simultanee contano 1; passare a una funzione SQL se i limiti diventano critici.
+    const count = (await currentCount(userId, feature)) + 1;
+    const { error } = await supabase
+      .from("usage_counters")
+      .upsert(
+        { userId, feature, period: periodOf(feature), count, resetAt: new Date().toISOString() },
+        { onConflict: "userId,feature,period" }
+      );
+    if (error) throw error;
+  } catch (error) {
+    console.error("Aggiornamento limiti non riuscito:", error);
   }
 }
 
@@ -70,7 +93,7 @@ export function planLimitResponse(check: PlanLimitCheck): NextResponse {
   const periodLabel = periodOf(check.feature) === "daily" ? "giornalieri" : "mensili";
   return NextResponse.json(
     {
-      error: `Hai raggiunto il limite ${periodLabel} di questa funzione per il piano ${check.plan} (${check.limit}/mese). Passa a un piano superiore o attendi il rinnovo.`,
+      error: `Hai raggiunto il limite ${periodLabel} di questa funzione per il piano ${check.plan} (${check.limit}/${periodOf(check.feature) === "daily" ? "giorno" : "mese"}). Passa a un piano superiore o attendi il rinnovo.`,
       upgradeRequired: true,
       remaining: 0,
       limit: check.limit,

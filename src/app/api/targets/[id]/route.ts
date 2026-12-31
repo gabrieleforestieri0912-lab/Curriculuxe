@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateTargetPlan } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
-import { consumeCredit } from "@/lib/credits";
+import { consumeCredit, refundCredit } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
 import { getCompanyContext } from "@/lib/companies";
 
@@ -122,6 +122,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         lang,
       });
       if (aiPlan) plan = aiPlan as unknown as Record<string, unknown>;
+      else await refundCredit(user.id);
     }
     if (!plan) plan = fallbackPlan(company, role, lang, ctx.topSkills) as unknown as Record<string, unknown>;
 

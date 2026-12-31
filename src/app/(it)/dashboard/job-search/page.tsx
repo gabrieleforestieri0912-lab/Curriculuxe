@@ -122,6 +122,7 @@ export default function JobSearchPage() {
           salary: negSalary,
           points: negPoints,
           market: negMarket,
+          lang,
         }),
       });
       const data = await res.json();
