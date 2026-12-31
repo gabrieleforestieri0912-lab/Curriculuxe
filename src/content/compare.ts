@@ -52,28 +52,16 @@ export const compareRows: CompareRow[] = [
     },
   },
   {
-    feature: "Career Market pubblico senza login",
+    feature: "Annunci di lavoro reali",
     category: "mercato",
     curriculuxe: {
-      value: "yes",
-      detail: "Gli annunci verificati si consultano, filtrano e condividono anche da anonimi.",
-    },
-    generic: {
       value: "no",
-      detail: "Il mercato e' normalmente dentro l'area riservata: serve un account per vedere le offerte.",
-    },
-  },
-  {
-    feature: "Annunci con fonte e data di controllo",
-    category: "mercato",
-    curriculuxe: {
-      value: "yes",
       detail:
-        "Ogni annuncio espone la fonte e la data dell'ultimo controllo, e il catalogo e' deduplicato.",
+        "Il Career Market contiene solo annunci di esempio. Per adattare il CV incolli tu l'annuncio che hai trovato.",
     },
     generic: {
-      value: "unknown",
-      detail: "Nessun builder dichiara pubblicamente fonte e data di controllo.",
+      value: "partial",
+      detail: "Alcuni tool integrano una ricerca di annunci, altri si fermano al CV.",
     },
   },
   {
@@ -110,8 +98,8 @@ export const comparePlanRows: ComparePlan[] = [
   {
     plan: "Free",
     price: "0 €",
-    curriculuxe: "Score ATS, 3 crediti AI, template e Career Market",
-    generic: "Score e riscrittura di base, mercato in area riservata",
+    curriculuxe: "Score ATS, 3 crediti AI e template",
+    generic: "Score e riscrittura di base",
   },
   {
     plan: "Starter",

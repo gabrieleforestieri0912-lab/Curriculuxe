@@ -3,7 +3,6 @@ import { guides } from "@/content/guides";
 import { roadmaps } from "@/content/roadmaps";
 import { projects } from "@/content/projects";
 import { releases } from "@/content/changelog";
-import { jobCatalog } from "@/lib/jobs";
 import { absUrl, hasEnglishVersion } from "@/lib/seo";
 
 const lastModified = new Date("2026-10-08");
@@ -20,14 +19,12 @@ const staticRoutes: Entry[] = [
   { path: "/resume-score", priority: 0.9, changeFrequency: "weekly" },
   { path: "/analyze", priority: 0.7, changeFrequency: "monthly" },
   { path: "/pricing", priority: 0.85, changeFrequency: "weekly" },
-  { path: "/career-market", priority: 0.85, changeFrequency: "daily" },
   { path: "/templates", priority: 0.8, changeFrequency: "monthly" },
   { path: "/guides", priority: 0.8, changeFrequency: "weekly" },
   { path: "/mcp", priority: 0.7, changeFrequency: "monthly" },
   { path: "/compare", priority: 0.7, changeFrequency: "monthly" },
   { path: "/projects", priority: 0.7, changeFrequency: "monthly" },
   { path: "/roadmaps", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/salaries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/register", priority: 0.7, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.6, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
   { path: "/changelog", priority: 0.4, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
@@ -113,15 +110,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
-    });
-  }
-
-  for (const job of jobCatalog) {
-    entries.push({
-      url: absUrl(`/career-market/${job.id}`),
-      lastModified: new Date(job.postedAt),
-      changeFrequency: "weekly",
-      priority: 0.6,
     });
   }
 

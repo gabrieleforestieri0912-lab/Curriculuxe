@@ -12,18 +12,14 @@ export interface DerivedSalaryBand {
   max: number;
   postings: number;
   jobIds: string[];
-  latestPostedAt: string;
   locations: string[];
 }
 
 /**
  * Raggruppa gli annunci del Career Market per ruolo e mercato.
  *
- * I valori non sono un benchmark di mercato: sono la distribuzione dei
- * trattamenti dichiarati dagli annunci pubblicati sul Career Market, che
- * Curriculuxe verifica e datati. Ogni fascia porta con se' il numero di
- * annunci da cui deriva e i link alle singole offerte, cosi' il dato e'
- * ispezionabile invece che dichiarato.
+ * Gli annunci sono esempi scritti da noi, quindi anche le fasce sono solo indicative:
+ * non sono un benchmark ne' dati rilevati sul mercato.
  */
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -106,9 +102,6 @@ export function buildSalaryBands(catalog: Job[] = jobCatalog): DerivedSalaryBand
       const mids = marketJobs.map((job) => job.salaryMin);
       const maxes = marketJobs.map((job) => job.salaryMax);
       const currency = market === "usa" ? "USD" : "EUR";
-      const latest = marketJobs
-        .map((job) => job.postedAt)
-        .sort((a, b) => b.localeCompare(a))[0];
 
       bands.push({
         key: `${key}-${market}`,
@@ -121,7 +114,6 @@ export function buildSalaryBands(catalog: Job[] = jobCatalog): DerivedSalaryBand
         max: Math.max(...maxes),
         postings: marketJobs.length,
         jobIds: marketJobs.map((job) => job.id),
-        latestPostedAt: latest,
         locations: [...new Set(marketJobs.map((job) => job.location))],
       });
     }

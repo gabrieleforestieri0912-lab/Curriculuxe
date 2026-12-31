@@ -10,18 +10,14 @@ function trim(str: unknown, max: number): string {
   return str.length > max ? `${str.slice(0, max)}…` : str;
 }
 
-function fallbackPlan(company: string, role: string, lang: string, stack: string[]) {
+function fallbackPlan(company: string, role: string, lang: string) {
   const en = lang === "en";
   return {
     fitSummary: en
       ? `Entry plan for ${role} at ${company}, built from your real data. Complete the assessment to unlock the full AI version.`
       : `Piano di ingresso per ${role} in ${company}, costruito sui tuoi dati reali. Completa la valutazione per la versione AI completa.`,
     fitScore: 50,
-    gaps: stack.slice(0, 3).map((s) => ({
-      area: s,
-      why: en ? "Key skill for this company." : "Skill chiave per questa azienda.",
-      action: en ? `Show a project using ${s}.` : `Mostra un progetto con ${s}.`,
-    })),
+    gaps: [],
     prepPlan: ["1", "2", "3", "4"].map((w) => ({
       week: w,
       focus: en ? "Profile, proof, practice, apply" : "Profilo, prove, pratica, candidature",
@@ -124,7 +120,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       if (aiPlan) plan = aiPlan as unknown as Record<string, unknown>;
       else await refundCredit(user.id);
     }
-    if (!plan) plan = fallbackPlan(company, role, lang, ctx.topSkills) as unknown as Record<string, unknown>;
+    if (!plan) plan = fallbackPlan(company, role, lang) as unknown as Record<string, unknown>;
 
     await supabase
       .from("target_companies")

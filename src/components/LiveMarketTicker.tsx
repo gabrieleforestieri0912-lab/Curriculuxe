@@ -12,7 +12,6 @@ export default function LiveMarketTicker() {
   const tTicker = t.liveMarket as Record<string, string>;
   const items = useMemo(() => jobCatalog.slice(0, 10), []);
   const total = jobCatalog.length;
-  const lastCheck = tTicker.lastCheck as string;
 
   return (
     <section className="py-6 border-y border-white/5 bg-white/[0.02]">
@@ -21,7 +20,7 @@ export default function LiveMarketTicker() {
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 {tTicker.badge as string}
               </span>
               <span className="text-zinc-400">

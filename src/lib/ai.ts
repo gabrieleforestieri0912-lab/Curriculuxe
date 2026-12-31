@@ -566,21 +566,19 @@ export interface TargetQuestion {
 export async function generateTargetQuestions({
   company,
   role,
-  stack,
   lang = "it",
 }: {
   company: string;
   role: string;
-  stack: string[];
   lang?: string;
 }): Promise<TargetQuestion[] | null> {
   const en = lang === "en";
   const prompt = en
-    ? `You are a tech hiring expert. Company: "${company}". Target role: "${role}". Known stack: ${stack.join(", ") || "generalist"}.
-Write EXACTLY 5 assessment questions as JSON: 2 hands-on coding questions ("code") adapted to stack and role, 2 on real experience ("experience"), 1 on skills/tools ("skills"). Concrete, role-appropriate, no trivia. Language: English.
+    ? `You are a tech hiring expert. Company: "${company}". Target role: "${role}".
+Write EXACTLY 5 assessment questions as JSON: 2 hands-on coding questions ("code") adapted to the role, 2 on real experience ("experience"), 1 on skills/tools ("skills"). Concrete, role-appropriate, no trivia. Language: English.
 Reply ONLY with JSON: { "questions": [{ "q": "...", "area": "code" }] }. Area must be one of: code, experience, skills.`
-    : `Sei un esperto di hiring tech. Azienda: "${company}". Ruolo target: "${role}". Stack noto: ${stack.join(", ") || "generalista"}.
-Scrivi ESATTAMENTE 5 domande di valutazione in JSON: 2 pratiche di codice ("code") su stack e ruolo, 2 su esperienza reale ("experience"), 1 su skill/strumenti ("skills"). Concrete e adeguate al ruolo, niente quiz nozionistici. Lingua: italiano.
+    : `Sei un esperto di hiring tech. Azienda: "${company}". Ruolo target: "${role}".
+Scrivi ESATTAMENTE 5 domande di valutazione in JSON: 2 pratiche di codice ("code") sul ruolo, 2 su esperienza reale ("experience"), 1 su skill/strumenti ("skills"). Concrete e adeguate al ruolo, niente quiz nozionistici. Lingua: italiano.
 Rispondi SOLO con il JSON: { "questions": [{ "q": "...", "area": "code" }] }. Area solo: code, experience, skills.`;
 
   try {
@@ -623,7 +621,7 @@ export async function generateTargetPlan({
   const en = lang === "en";
   const prompt = en
     ? `You are an honest tech career coach. Build an ENTRY PLAN for this candidate at "${company}" as "${role}".
-COMPANY (verified catalog data when verified=true, otherwise AI knowledge — if not verified, say so in fitSummary and advise checking the official careers site):
+COMPANY (general profile only: type, headquarters, typical hiring process. We have no data on open roles, stack or salaries: say so in fitSummary and advise checking the official careers site):
 ${JSON.stringify(companyContext).slice(0, 3000)}
 CANDIDATE (real data only): ${JSON.stringify(profile).slice(0, 4000)}
 ASSESSMENT ANSWERS: ${JSON.stringify(qa).slice(0, 4000)}
@@ -633,7 +631,7 @@ Build: 1. "fitSummary": 2-3 honest sentences. 2. "fitScore": 0-100. 3. "gaps": 3
 Reply ONLY with JSON in this exact shape:
 { "fitSummary": "...", "fitScore": 0, "gaps": [{ "area": "...", "why": "...", "action": "..." }], "prepPlan": [{ "week": "1", "focus": "...", "actions": ["..."] }], "interviewProcess": ["..."], "expectedQuestions": ["..."], "resources": [{ "label": "...", "href": "..." }] }`
     : `Sei un career coach tech onesto. Costruisci un PIANO DI INGRESSO per questo candidato in "${company}" come "${role}".
-AZIENDA (dati verificati dal catalogo quando verified=true, altrimenti conoscenza AI — se non verificata, dillo in fitSummary e invita a controllare il sito carriere ufficiale):
+AZIENDA (solo profilo generale: tipologia, sede, processo di selezione tipico. Non abbiamo dati su ruoli aperti, stack o stipendi: dillo in fitSummary e invita a controllare il sito carriere ufficiale):
 ${JSON.stringify(companyContext).slice(0, 3000)}
 CANDIDATO (solo dati reali): ${JSON.stringify(profile).slice(0, 4000)}
 RISPOSTE AL QUESTIONARIO: ${JSON.stringify(qa).slice(0, 4000)}

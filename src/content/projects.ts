@@ -237,7 +237,7 @@ export const projects: Project[] = [
       "Retry con backoff esponenziale",
     ],
     architecture: [
-      "Ogni annuncio conserva fonte e data: e' cio' che rende verificabile il Career Market",
+      "Ogni annuncio conserva fonte e data: e' cio' che rende verificabile il catalogo",
       "La deduplicazione avviene all'inserimento, non in lettura",
       "Il refresh e' idempotente: rieseguirlo non duplica nulla",
     ],

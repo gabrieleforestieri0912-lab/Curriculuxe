@@ -196,7 +196,7 @@ export function softwareApplicationSchema(lang: SiteLang, description: string) {
       "Ottimizzazione per sistemi di tracciamento",
       "Riscrittura dei bullet con AI",
       "Preparazione ai colloqui",
-      "Career Market e offerte di lavoro",
+      "Confronto del CV con annunci di lavoro",
     ],
     publisher: { "@id": `${siteUrl}/#organization` },
     offers: [

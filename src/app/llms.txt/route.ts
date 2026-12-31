@@ -29,7 +29,7 @@ Le guide, il Career Market e i dati salariali sono disponibili solo in italiano.
 - Enterprise: 9,99 €/mese — 2000 crediti AI al mese (6,99 €/mese con pagamento annuale)
 
 ## Funzionalita (loop)
-1. Discover — digest giornaliero di offerte tra aziende verificate, con score 0-100
+1. Discover — confronto del profilo con annunci di esempio (non posizioni aperte), con score 0-100
 2. Assess — ATS score + job match + keyword mancanti con evidenze testuali
 3. Tailor — diff before/after dei bullet, preview approvata, mai overwrite automatico
 4. Prepare — simulazione colloqui comportamentali/STAR e system design ancorati al CV
@@ -38,7 +38,7 @@ Le guide, il Career Market e i dati salariali sono disponibili solo in italiano.
 ## Pagine principali (IT)
 - [Home](${absUrl("/")})
 - [Resume Score — analisi ATS gratuita](${absUrl("/resume-score")})
-- [Career Market — offerte verificate](${absUrl("/career-market")})
+- [Career Market — annunci di esempio, non posizioni aperte](${absUrl("/career-market")})
 - [Template CV ATS-friendly](${absUrl("/templates")})
 - [Guide CV e colloqui](${absUrl("/guides")})
 - [Roadmap di carriera](${absUrl("/roadmaps")})

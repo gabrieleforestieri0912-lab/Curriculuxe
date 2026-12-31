@@ -103,7 +103,7 @@ export default function AboutSections({ lang }: { lang: SiteLang }) {
           href="/career-market"
           className="mt-4 inline-block text-sm font-semibold text-fuchsia-400 hover:text-fuchsia-300 transition-colors"
         >
-          {lang === "en" ? "See the verified postings" : "Vedi gli annunci verificati"}
+          {lang === "en" ? "See the sample postings" : "Vedi gli annunci di esempio"}
         </Link>
       </section>
 

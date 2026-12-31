@@ -44,7 +44,7 @@ export const about: Record<"it" | "en", AboutContent> = {
         key: "discover",
         title: "Discover",
         body:
-          "Parti dalle offerte verificate del Career Market e da quelle che gia' hai visto. Nessun curriculum da generare a caso: si sceglie dove candidarsi.",
+          "Confronti il tuo profilo con annunci di esempio per capire quali ruoli ti somigliano, poi parti dall'annuncio vero che hai trovato.",
       },
       {
         key: "assess",
@@ -91,7 +91,7 @@ export const about: Record<"it" | "en", AboutContent> = {
       {
         title: "Evidenze al posto delle promesse",
         body:
-          "I dati che mostriamo sono ispezionabili: ogni annuncio del Career Market si apre e mostra fonte e data, ogni fascia salariale mostra da quanti annunci deriva.",
+          "Ogni penalita' dello score mostra il testo che l'ha causata. Quando un contenuto e' solo un esempio, lo scriviamo.",
       },
     ],
     privacyTitle: "Come trattiamo i dati del tuo CV",
@@ -100,16 +100,15 @@ export const about: Record<"it" | "en", AboutContent> = {
       "Gli analisi del Career Market sono pubblici e non contengono dati personali. Le pagine che richiedono un account, come la dashboard, sono dietro login.",
       "Puoi chiedere accesso ai tuoi dati o la cancellazione completa in qualsiasi momento scrivendo dalla pagina contatti.",
     ],
-    marketTitle: "Come verifichiamo gli annunci",
+    marketTitle: "Cosa trovi nel Career Market",
     marketBody: [
-      "Gli annunci del Career Market non sono raccolti da un aggregatore e riscritti: vengono raccolti da fonti pubbliche e deduplicati su azienda, titolo e localita'.",
-      "Ogni annuncio conserva fonte e data dell'ultimo controllo, ed e' apribile da chiunque per leggerlo per intero.",
+      "Il Career Market contiene annunci di esempio scritti da noi. Servono a vedere come il tuo CV si confronta con le richieste tipiche di un ruolo.",
+      "Per una candidatura vera, incolla l'annuncio che hai trovato: l'analisi e le versioni del CV lavorano su quel testo.",
     ],
     marketChecks: [
-      "Ogni annuncio mostra la fonte da cui proviene e la data dell'ultimo controllo",
-      "Le duplicazioni su azienda, titolo e localita' vengono rimosse all'inserimento",
-      "Gli annunci scaduti sono rimossi invece che lasciati a creare aspettative false",
-      "Nessun posizionamento a pagamento: il posizionamento nell'elenco non si compra",
+      "Non sono posizioni aperte e non ci si puo' candidare",
+      "Le aziende sono descritte in modo generico, senza nomi reali",
+      "Gli stipendi sono indicativi, non rilevati sul mercato",
     ],
     makerTitle: "Chi crea Curriculuxe",
     makerBody: "Curriculuxe è creato da Vertex Startup, che sviluppa anche AgentCloud. I due prodotti si parlano: colleghi il tuo account e passi un CV a un agente.",
@@ -135,7 +134,7 @@ export const about: Record<"it" | "en", AboutContent> = {
         key: "discover",
         title: "Discover",
         body:
-          "Start from the verified postings in the Career Market and the ones you already saw. No random resume: you decide where to apply.",
+          "Compare your profile with sample postings to see which roles suit you, then start from the real posting you found.",
       },
       {
         key: "assess",
@@ -182,7 +181,7 @@ export const about: Record<"it" | "en", AboutContent> = {
       {
         title: "Evidence over promises",
         body:
-          "Every Career Market posting opens and shows source and date; every salary band shows how many postings it comes from.",
+          "Every score penalty shows the text that caused it. When something is only an example, we say so.",
       },
     ],
     privacyTitle: "How we handle your CV data",
@@ -191,16 +190,15 @@ export const about: Record<"it" | "en", AboutContent> = {
       "Career Market analyses are public and contain no personal data. Pages that require an account, like the dashboard, sit behind login.",
       "You can request access to your data or full deletion at any time from the contact page.",
     ],
-    marketTitle: "How we verify postings",
+    marketTitle: "What the Career Market contains",
     marketBody: [
-      "Career Market postings are not taken from an aggregator and rewritten: they are collected from public feeds and deduplicated on company, title and location.",
-      "Every posting keeps its source and the date of the last check, and anyone can open it.",
+      "The Career Market contains sample postings we wrote. They show how your resume compares with the typical requirements of a role.",
+      "For a real application, paste the posting you found: the analysis and the resume versions work on that text.",
     ],
     marketChecks: [
-      "Every posting shows its source and the date of the last check",
-      "Duplicates on company, title and location are removed on insertion",
-      "Expired postings are removed instead of left to create false expectations",
-      "No paid placement: position in the list cannot be bought",
+      "They are not open positions and you cannot apply to them",
+      "Companies are described generically, without real names",
+      "Salaries are indicative, not measured on the market",
     ],
     makerTitle: "Who makes Curriculuxe",
     makerBody: "Curriculuxe is made by Vertex Startup, which also builds AgentCloud. The two work together: link your account and hand a CV to an agent.",

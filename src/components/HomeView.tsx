@@ -15,7 +15,6 @@ import {
 
 const LiveMarketTicker = dynamic(() => import("@/components/LiveMarketTicker"));
 const ProductShowcase = dynamic(() => import("@/components/ProductShowcase"), { loading: () => <div className="min-h-[40vh]" /> });
-const CompaniesSection = dynamic(() => import("@/components/CompaniesSection"));
 const Pricing = dynamic(() => import("@/components/Pricing"));
 const FAQ = dynamic(() => import("@/components/FAQ"));
 const CTA = dynamic(() => import("@/components/CTA"));
@@ -64,7 +63,6 @@ export default function HomeView({ lang }: { lang: SiteLang }) {
         <LoopSection />
         <Features />
         <ProductShowcase />
-        <CompaniesSection />
         <Pricing />
         <FAQ />
         <CTA />

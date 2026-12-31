@@ -1,34 +1,26 @@
 import Link from "next/link";
 import { jobCatalog, formatSalary } from "@/lib/jobs";
 import ShellSwitch from "@/components/ShellSwitch";
-import { absUrl, breadcrumbSchema, buildMetadata, jsonLd } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata, jsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   lang: "it",
-  title: "Career Market - Offerte di lavoro verificate senza login",
+  title: "Career Market - Annunci di esempio per provare il tuo CV",
   description:
-    "Esplora offerte di lavoro verificate da feed employer diretti, filtrabili per ruolo, citta, remote e seniority. Nessun login per navigare.",
+    "Annunci di esempio filtrabili per ruolo, città, remoto e seniority, per vedere come il tuo CV si confronta con richieste tipiche. Non sono posizioni aperte.",
   path: "/career-market",
-  keywords: [
-    "offerte di lavoro",
-    "job search Italia",
-    "annunci di lavoro",
-    "lavoro remoto",
-    "career market",
-    "ricerca lavoro AI",
-  ],
+  noindex: true,
 });
 
-export default function CareerMarketPage({
-  searchParams,
-}: {
-  searchParams?: { q?: string; location?: string; workplace?: string; market?: string; seniority?: string };
+export default async function CareerMarketPage(props: {
+  searchParams: Promise<{ q?: string; location?: string; workplace?: string; market?: string; seniority?: string }>;
 }) {
-  const q = (searchParams?.q || "").toLowerCase();
-  const location = (searchParams?.location || "").toLowerCase();
-  const workplace = searchParams?.workplace || "any";
-  const market = searchParams?.market || "any";
-  const seniority = searchParams?.seniority || "any";
+  const searchParams = await props.searchParams;
+  const q = (searchParams.q || "").toLowerCase();
+  const location = (searchParams.location || "").toLowerCase();
+  const workplace = searchParams.workplace || "any";
+  const market = searchParams.market || "any";
+  const seniority = searchParams.seniority || "any";
 
   const filtered = jobCatalog.filter((job) => {
     if (q && !`${job.role} ${job.company} ${job.keywords.join(" ")}`.toLowerCase().includes(q)) return false;
@@ -47,18 +39,21 @@ export default function CareerMarketPage({
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-white">Career Market</h1>
             <p className="text-zinc-400 mt-2">
-              {jobCatalog.length} ruoli verificati · ultimo controllo 18 set 2026 · mai ranking sponsorizzati
+              {jobCatalog.length} annunci di esempio per provare il confronto con il tuo CV
             </p>
-            <p className="text-xs text-zinc-600 mt-1">I filtri restano nel link quando lo condividi.</p>
+            <p className="text-sm text-amber-200/90 mt-2 max-w-2xl">
+              Non sono posizioni aperte: aziende e stipendi sono indicativi. Hai trovato un annuncio vero altrove?{" "}
+              <Link href="/dashboard/cvs" className="underline underline-offset-2 hover:text-white">Incollalo e adatta il tuo CV</Link>.
+            </p>
           </div>
           <Link href="/dashboard/discover" className="btn-primary px-5 py-2.5 rounded-full text-sm font-bold text-white">
-            Digest personalizzato con Atlas →
+            Confrontali con il tuo CV
           </Link>
         </div>
 
         <form method="GET" className="grid sm:grid-cols-5 gap-3 p-4 rounded-2xl border border-white/10 bg-white/[0.03] mb-6">
-          <input name="q" defaultValue={searchParams?.q || ""} placeholder="Ruolo o azienda" className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-zinc-600" />
-          <input name="location" defaultValue={searchParams?.location || ""} placeholder="Location" className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-zinc-600" />
+          <input name="q" defaultValue={searchParams.q || ""} placeholder="Ruolo o settore" className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-zinc-600" />
+          <input name="location" defaultValue={searchParams.location || ""} placeholder="Location" className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder:text-zinc-600" />
           <select name="workplace" defaultValue={workplace} className="px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-sm text-white">
             <option value="any">Qualsiasi sede</option>
             <option value="remote">Remoto</option>
@@ -111,13 +106,13 @@ export default function CareerMarketPage({
                   <span key={s} className="px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-300">{s}</span>
                 ))}
               </div>
-              <div className="text-xs text-zinc-600 mt-3">Pubblicato {job.postedAt}</div>
+              <div className="text-xs text-amber-200/80 mt-3">Annuncio di esempio</div>
             </Link>
           ))}
         </div>
 
         {filtered.length === 0 && (
-          <p className="text-center text-zinc-500 mt-10">Nessuna offerta corrisponde ai filtri.</p>
+          <p className="text-center text-zinc-500 mt-10">Nessun annuncio di esempio corrisponde ai filtri.</p>
         )}
 
         <script
@@ -130,17 +125,6 @@ export default function CareerMarketPage({
                   { name: "Home", path: "/" },
                   { name: "Career Market", path: "/career-market" },
                 ]),
-                {
-                  "@type": "ItemList",
-                  "@id": `${absUrl("/career-market")}#joblist`,
-                  numberOfItems: filtered.length,
-                  itemListElement: filtered.slice(0, 20).map((job, i) => ({
-                    "@type": "ListItem",
-                    position: i + 1,
-                    url: absUrl(`/career-market/${job.id}`),
-                    name: `${job.role} - ${job.company}, ${job.location}`,
-                  })),
-                },
               ],
             }),
           }}

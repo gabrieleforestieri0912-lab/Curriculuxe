@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getJobById, formatSalary } from "@/lib/jobs";
 import ShellSwitch from "@/components/ShellSwitch";
-import { absUrl, breadcrumbSchema, buildMetadata, jsonLd } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata, jsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const { jobCatalog } = await import("@/lib/jobs");
@@ -13,22 +13,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const job = getJobById(id);
-  if (!job) return { title: "Offerta non trovata", robots: { index: false, follow: false } };
+  if (!job) return { title: "Annuncio non trovato", robots: { index: false, follow: false } };
   return buildMetadata({
     lang: "it",
-    title: `${job.role} ${job.company} - offerta di lavoro ${job.location}`,
-    description: `${job.role} in ${job.company}, ${job.location}. ${job.description
-      .replace(/\s+/g, " ")
-      .slice(0, 130)}. Candidati con CV ottimizzato per ATS.`,
+    title: `${job.role} - annuncio di esempio`,
+    description: `Annuncio di esempio per ${job.role}: skill e keyword tipiche con cui confrontare il tuo CV. Non è una posizione aperta.`,
     path: `/career-market/${job.id}`,
-    keywords: [
-      `lavoro ${job.role}`,
-      `offerta ${job.company}`,
-      `${job.role} ${job.location}`,
-      "offerte di lavoro tech",
-      job.seniority,
-    ],
-    noindex: !job.postedAt,
+    noindex: true,
   });
 }
 
@@ -37,8 +28,6 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const job = getJobById(id);
   if (!job) notFound();
 
-  const jobUrl = absUrl(`/career-market/${job.id}`);
-
   return (
     <ShellSwitch>
       <div className="max-w-3xl mx-auto">
@@ -46,6 +35,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <h1 className="text-3xl font-bold text-white mt-4">{job.role}</h1>
         <div className="text-zinc-400 mt-2">{job.company} · {job.location} · {job.companySize} · {job.seniority}</div>
         <div className="text-emerald-300 font-semibold mt-2">{formatSalary(job.salaryMin, job.salaryMax)}</div>
+        <p className="text-sm text-amber-200/90 mt-3">Annuncio di esempio: non è una posizione aperta e lo stipendio è indicativo.</p>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
           <h2 className="text-white font-bold">Descrizione</h2>
@@ -62,15 +52,14 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               <span key={k} className="px-2 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20 text-xs text-fuchsia-300">{k}</span>
             ))}
           </div>
-          <div className="text-xs text-zinc-600 mt-6">Pubblicato {job.postedAt} · Fonte employer diretta · Mai sponsorizzato</div>
         </div>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-3">
           <Link href={`/dashboard/discover`} className="btn-primary px-5 py-3 rounded-xl text-center text-sm font-bold text-white">
-            Valuta il fit con Atlas →
+            Confrontalo con il tuo CV
           </Link>
           <Link href={`/analyze`} className="px-5 py-3 rounded-xl text-center text-sm font-bold border border-white/10 bg-white/5 text-white hover:bg-white/10">
-            Adatta il CV per questa offerta
+            Analizza il tuo CV
           </Link>
         </div>
 
@@ -80,47 +69,6 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             __html: jsonLd({
               "@context": "https://schema.org",
               "@graph": [
-                {
-                  "@type": "JobPosting",
-                  "@id": `${jobUrl}#jobposting`,
-                  title: job.role,
-                  description: job.description,
-                  datePosted: job.postedAt,
-                  employmentType: job.remote ? "FULL_TIME" : "FULL_TIME",
-                  hiringOrganization: {
-                    "@type": "Organization",
-                    name: job.company,
-                  },
-                  jobLocationType: job.remote ? "TELECOMMUTE" : undefined,
-                  jobLocation: {
-                    "@type": "Place",
-                    address: {
-                      "@type": "PostalAddress",
-                      addressLocality: job.location,
-                      addressCountry: job.location.includes("USA") ? "US" : "IT",
-                    },
-                  },
-                  industry: "Technology",
-                  occupationalCategory: job.role,
-                  ...(job.requiredSkills.length
-                    ? {
-                        skills: job.requiredSkills,
-                        qualifications: job.requiredSkills.join(", "),
-                      }
-                    : {}),
-                  baseSalary: {
-                    "@type": "MonetaryAmount",
-                    currency: "EUR",
-                    value: {
-                      "@type": "QuantitativeValue",
-                      minValue: job.salaryMin,
-                      maxValue: job.salaryMax,
-                      unitText: "YEAR",
-                    },
-                  },
-                  directApply: false,
-                  url: jobUrl,
-                },
                 breadcrumbSchema("it", `/career-market/${job.id}`, [
                   { name: "Home", path: "/" },
                   { name: "Career Market", path: "/career-market" },

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, ArrowLeft, Building2, BadgeCheck, AlertTriangle, ExternalLink, Sparkles, Target } from "lucide-react";
+import { Plus, Trash2, ArrowLeft, Building2, AlertTriangle, ExternalLink, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { navHref } from "@/lib/seo";
@@ -270,17 +270,10 @@ export default function TargetsPage() {
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${x.status === "planned" ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300" : "bg-indigo-500/15 border-indigo-500/30 text-indigo-300"}`}>
                           {x.status === "planned" ? "✓" : "•"} {x.status}
                         </span>
-                        {ctx.verified ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
-                            <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
-                            {T("verified")}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
                             <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                             AI
                           </span>
-                        )}
                       </div>
                       <button
                         onClick={() => setSelectedId(x.id)}
@@ -341,30 +334,11 @@ function TargetDetail({ target, lang, T, answers, setAnswers, areaLabel, generat
             <h1 className="text-2xl sm:text-3xl font-bold text-white">{target.company}</h1>
             <p className="text-zinc-400 mt-1">{target.role}{ctx.hq ? ` · ${ctx.hq}` : ""}</p>
           </div>
-          {ctx.verified ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-3 py-1.5">
-              <BadgeCheck className="w-4 h-4" />
-              {T("verified")}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-3 py-1.5">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-3 py-1.5">
               <AlertTriangle className="w-4 h-4" />
               {T("unverified")}
             </span>
-          )}
         </div>
-        {(ctx.topSkills.length > 0 || ctx.salaryRange) && (
-          <div className="flex flex-wrap gap-2 mt-4">
-            {ctx.topSkills.slice(0, 6).map((s) => (
-              <span key={s} className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300">{s}</span>
-            ))}
-            {ctx.salaryRange && (
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-300">
-                {ctx.salaryRange}
-              </span>
-            )}
-          </div>
-        )}
         <a
           href={ctx.careersUrl}
           target="_blank"

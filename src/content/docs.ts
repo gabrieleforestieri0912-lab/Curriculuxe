@@ -199,8 +199,8 @@ export const docs: Record<"it" | "en", DocsText> = {
         blocks: [
           {
             list: [
-              ["Career Market", "L'elenco delle offerte, consultabile anche senza account."],
-              ["Discover", "Da 5 a 10 offerte con un punteggio di affinità da 0 a 100 e i motivi. Usa il tuo CV più recente, oppure il profilo che scrivi tu. Non usa crediti."],
+              ["Career Market", "Annunci di esempio con cui confrontare il tuo CV, consultabili anche senza account. Non sono posizioni aperte."],
+              ["Discover", "Da 5 a 10 annunci di esempio con un punteggio di affinità da 0 a 100 e i motivi. Usa il tuo CV più recente, oppure il profilo che scrivi tu. Non usa crediti."],
               ["Aziende target", "Scegli un'azienda e un ruolo, rispondi al questionario e ricevi un piano di 4 settimane. Costa 1 credito per le domande e 1 per il piano; senza crediti ricevi una versione standard."],
               ["Assistente AI", "Atlas conosce i tuoi CV, le analisi e il tuo piano. Puoi chiedergli un consiglio o un quiz per il colloquio. Costa 1 credito a messaggio."],
             ],
@@ -435,8 +435,8 @@ export const docs: Record<"it" | "en", DocsText> = {
         blocks: [
           {
             list: [
-              ["Career Market", "The list of offers, which you can browse without an account."],
-              ["Discover", "From 5 to 10 offers with a 0 to 100 fit score and the reasons behind it. It uses your most recent CV, or the profile you write. It uses no credits."],
+              ["Career Market", "Sample postings to compare your CV with, which you can browse without an account. They are not open positions."],
+              ["Discover", "From 5 to 10 sample postings with a 0 to 100 fit score and the reasons behind it. It uses your most recent CV, or the profile you write. It uses no credits."],
               ["Target companies", "Choose a company and a role, answer the questionnaire and get a 4-week plan. It costs 1 credit for the questions and 1 for the plan; without credits you get a standard version."],
               ["AI assistant", "Atlas knows your CVs, your analyses and your plan. Ask for advice or for an interview quiz. It costs 1 credit per message."],
             ],

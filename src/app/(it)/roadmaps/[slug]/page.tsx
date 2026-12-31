@@ -163,10 +163,10 @@ export default async function RoadmapPage({ params }: { params: Promise<{ slug: 
 
         {matchingJobs.length > 0 && (
           <section className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.05] p-5 sm:p-6 mb-8">
-            <h2 className="text-white font-bold text-lg">Ruoli aperti per questa roadmap</h2>
+            <h2 className="text-white font-bold text-lg">Esempi di ruoli per questa roadmap</h2>
             <p className="text-zinc-400 text-sm mt-1.5">
-              Annunci verificati dal Career Market che richiedono le stesse keyword di questa
-              roadmap. Ogni offerta mostra azienda, data di pubblicazione e trattamento dichiarato.
+              Annunci di esempio che richiedono le stesse keyword di questa roadmap. Non sono
+              posizioni aperte e gli stipendi sono indicativi.
             </p>
 
             <ul className="mt-4 space-y-2">
@@ -183,9 +183,6 @@ export default async function RoadmapPage({ params }: { params: Promise<{ slug: 
                     <span className="ml-auto text-emerald-300 text-xs font-semibold">
                       {formatSalary(job.salaryMin, job.salaryMax)}
                     </span>
-                    <span className="w-full text-[11px] text-zinc-600">
-                      pubblicato il {job.postedAt}
-                    </span>
                   </Link>
                 </li>
               ))}
@@ -195,7 +192,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ slug: 
               href={`/career-market?q=${encodeURIComponent(roadmap.role)}`}
               className="mt-4 inline-block text-sm font-semibold text-emerald-300 hover:text-emerald-200 transition-colors"
             >
-              Vedi tutte le offerte per {roadmap.role.toLowerCase()} →
+              Vedi gli altri esempi per {roadmap.role.toLowerCase()} →
             </Link>
           </section>
         )}

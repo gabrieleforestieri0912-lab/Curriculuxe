@@ -42,6 +42,7 @@ export const releases: Release[] = [
         "Cambiare lingua nella dashboard non porta più a una pagina inesistente.",
         "Chi ha già un abbonamento attivo non può più acquistarne per errore un secondo.",
         "L'accesso funziona anche per chi ha un nome con lettere accentate.",
+        "Il Career Market diceva che gli annunci erano verificati: erano esempi, e ora è scritto chiaramente. Lo stesso vale per gli stipendi.",
       ],
     },
     en: {
@@ -73,6 +74,7 @@ export const releases: Release[] = [
         "Changing language in the dashboard no longer leads to a missing page.",
         "If you already have an active subscription, you can no longer buy a second one by mistake.",
         "Signing in works for people with accented letters in their name.",
+        "The Career Market said its postings were verified: they were samples, and it now says so clearly. The same goes for salaries.",
       ],
     },
   },
@@ -83,7 +85,7 @@ export const releases: Release[] = [
       new: [
         "Otto guide complete, con esempi prima e dopo e una checklist da spuntare.",
         "Roadmap di carriera e progetti da portfolio, ognuno con la sua pagina.",
-        "Stipendi calcolati dagli annunci reali presenti nel Career Market.",
+        "Stipendi indicativi, calcolati dagli annunci di esempio del Career Market.",
         "Impostazioni complete: preferenze di ricerca, animazioni ridotte, download dei dati.",
         "Un tour guidato presenta la dashboard al primo accesso.",
       ],
@@ -98,7 +100,7 @@ export const releases: Release[] = [
       new: [
         "Eight full guides, with before and after examples and a checklist to tick off.",
         "Career roadmaps and portfolio projects, each with its own page.",
-        "Salaries worked out from the real postings in the Career Market.",
+        "Indicative salaries, worked out from the sample postings in the Career Market.",
         "Complete settings: search preferences, reduced motion, data download.",
         "A guided tour introduces the dashboard on your first visit.",
       ],
@@ -187,7 +189,7 @@ export const releases: Release[] = [
     it: {
       title: "Career Market e risorse gratuite",
       new: [
-        "Career Market: le offerte aperte, consultabili anche senza account.",
+        "Career Market: annunci di esempio, consultabili anche senza account.",
         "Prime pagine di guide, roadmap, progetti, stipendi e template.",
         "Pagina dedicata al punteggio del CV.",
       ],
@@ -195,7 +197,7 @@ export const releases: Release[] = [
     en: {
       title: "Career Market and free resources",
       new: [
-        "Career Market: open positions you can browse without an account.",
+        "Career Market: sample postings you can browse without an account.",
         "First pages for guides, roadmaps, projects, salaries and templates.",
         "A page dedicated to your resume score.",
       ],
@@ -206,7 +208,7 @@ export const releases: Release[] = [
     it: {
       title: "Dall'annuncio alla trattativa",
       new: [
-        "Discover: una selezione di offerte con un punteggio di affinità da 0 a 100.",
+        "Discover: annunci di esempio con un punteggio di affinità da 0 a 100.",
         "Il punteggio del CV si divide in cinque dimensioni.",
         "Lettere di presentazione ed email di trattativa scritte con l'AI.",
         "Accesso con Google.",
@@ -216,7 +218,7 @@ export const releases: Release[] = [
     en: {
       title: "From the posting to the negotiation",
       new: [
-        "Discover: a selection of offers with a 0 to 100 fit score.",
+        "Discover: sample postings with a 0 to 100 fit score.",
         "The CV score is split into five dimensions.",
         "Cover letters and negotiation emails written with the AI.",
         "Sign in with Google.",

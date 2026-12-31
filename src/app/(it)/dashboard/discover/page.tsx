@@ -18,7 +18,6 @@ interface ScoredJob {
   description: string;
   requiredSkills: string[];
   keywords: string[];
-  postedAt: string;
   companySize: string;
   score: number;
   matchedKeywords: string[];

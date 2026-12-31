@@ -71,7 +71,7 @@ export interface Roadmap {
   intro: string;
   prerequisites: string[];
   stops: RoadmapStop[];
-  /** Keyword che collegano la roadmap agli annunci reali del Career Market. */
+  /** Keyword che collegano la roadmap agli annunci di esempio del Career Market. */
   jobKeywords: string[];
   relatedGuides: string[];
 }
@@ -130,5 +130,4 @@ export interface SalaryBand {
   max: number;
   sampleSize: number;
   jobIds: string[];
-  latestPostedAt: string;
 }

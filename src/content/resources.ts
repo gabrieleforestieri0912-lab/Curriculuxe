@@ -35,8 +35,8 @@ export const resources: ResourceMeta[] = [
     href: "/salaries",
     label: "Stipendi tech",
     navLabel: "Stipendi tech",
-    description: "Fasce salariali dagli annunci verificati del Career Market.",
-    en: { navLabel: "Tech salaries", description: "Salary ranges from verified Career Market postings." },
+    description: "Fasce salariali indicative, da annunci di esempio.",
+    en: { navLabel: "Tech salaries", description: "Indicative salary ranges from sample postings." },
   },
   {
     slug: "compare",

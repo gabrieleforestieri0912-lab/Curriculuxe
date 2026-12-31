@@ -344,7 +344,7 @@ export const guides: Guide[] = [
         heading: "4. Chiusura: dai dati, non dall'umore",
         paragraphs: [
           "Il momento in cui la trattativa si chiude e' quello dei benchmark. Un numerico verificabile e condiviso vale piu' di qualunque argomento sul valore del mercato, che resta un'opinione.",
-          "Le fasce che vedi nella pagina Stipendi derivano dagli annunci verificati del Career Market e puoi aprire ognuno di quelli per vedere la fonte. Un dato che puo' ispezionare vale piu' di una stima ricordata.",
+          "Raccogli gli stipendi indicati negli annunci veri del tuo ruolo e conserva i link. Le fasce della pagina Stipendi sono solo indicative: non usarle come prova. Un dato che l'altra parte puo' controllare vale piu' di una stima ricordata.",
         ],
       },
     ],

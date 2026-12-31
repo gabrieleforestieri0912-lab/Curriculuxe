@@ -3,7 +3,6 @@ import { callAIText } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
 import { consumeCredit, getCreditsInfo, refundCredit } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
-import { jobCatalog } from "@/lib/jobs";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -13,25 +12,6 @@ interface ChatMessage {
 function trim(str: unknown, max: number): string {
   if (typeof str !== "string") return "";
   return str.length > max ? `${str.slice(0, max)}…` : str;
-}
-
-function matchCompanies(message: string) {
-  const lower = message.toLowerCase();
-  return jobCatalog
-    .filter((j) => {
-      const company = j.company.toLowerCase();
-      return company.length > 2 && (lower.includes(company) || company.split(" ").some((w) => w.length > 4 && lower.includes(w)));
-    })
-    .slice(0, 3)
-    .map((j) => ({
-      company: j.company,
-      role: j.role,
-      location: j.location,
-      remote: j.remote,
-      salary: `${j.salaryMin}-${j.salaryMax}`,
-      skills: j.requiredSkills.slice(0, 8),
-      description: trim(j.description, 500),
-    }));
 }
 
 export async function POST(request: NextRequest) {
@@ -132,7 +112,6 @@ export async function POST(request: NextRequest) {
       }
     } catch { /* tabella assente: si prosegue senza */ }
 
-    const companies = matchCompanies(message);
 
     const systemEn = `You are Atlas, the Curriculuxe AI career copilot for tech/IT jobs. You know this user's CVs, analyses and onboarding plan (see CONTEXT). Rules:
 - Answer concisely in English with concrete, personalized advice grounded in the context. No generic filler.
@@ -142,7 +121,7 @@ export async function POST(request: NextRequest) {
 \`\`\`
 "answer" is the 0-based index of the correct option. Outside the block write only a 1-2 line intro.
 - When asked about progress/paths, use ONBOARDING + PROGRESS to say exactly where they are and the next 2-3 steps.
-- When asked about a specific company, use MATCHING POSTINGS (if any) plus their profile to explain fit, gaps and how to get in.
+- When asked about a specific company, use their profile and general knowledge to explain fit, gaps and how to get in. You have no data on open positions or salaries: say so and point to the official careers site.
 - Never invent user data. Max ~250 words outside quiz blocks.`;
 
     const systemIt = `Sei Atlas, il copilota AI di Curriculuxe per il lavoro tech/IT. Conosci CV, analisi e piano di onboarding di questo utente (vedi CONTESTO). Regole:
@@ -153,7 +132,7 @@ export async function POST(request: NextRequest) {
 \`\`\`
 "answer" è l'indice (da 0) dell'opzione corretta. Fuori dal blocco scrivi solo 1-2 righe di introduzione.
 - Quando chiede a che punto è / prossimi passi, usa ONBOARDING + PROGRESS per dire esattamente dove si trova e i prossimi 2-3 passi.
-- Quando chiede di un'azienda specifica, usa ANNUNCI CORRELATI (se presenti) più il profilo per spiegare fit, gap e come entrare.
+- Quando chiede di un'azienda specifica, usa il profilo e la conoscenza generale per spiegare fit, gap e come entrare. Non hai dati su posizioni aperte o stipendi: dillo e rimanda al sito carriere ufficiale.
 - Non inventare mai dati dell'utente. Max ~250 parole fuori dai blocchi quiz.`;
 
     const prompt = `${en ? systemEn : systemIt}
@@ -164,7 +143,6 @@ CV (max 2): ${JSON.stringify(cvs).slice(0, 6000)}
 Analisi recenti: ${JSON.stringify(analyses).slice(0, 1500)}
 ONBOARDING: ${JSON.stringify(onboarding).slice(0, 4000)}
 PROGRESS NEI PATH (completamenti segnati dall'utente): ${trim(body.progress, 1500) || "nessun dato"}
-ANNUNCI CORRELATI: ${JSON.stringify(companies).slice(0, 2500)}
 
 === CONVERSAZIONE RECENTE ===
 ${history.map((m) => `${m.role === "user" ? "Utente" : "Atlas"}: ${trim(m.content, 800)}`).join("\n")}

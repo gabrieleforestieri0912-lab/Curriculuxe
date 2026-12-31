@@ -96,7 +96,6 @@ export async function POST(request: NextRequest) {
       const aiQuestions = await generateTargetQuestions({
         company: ctx.name,
         role,
-        stack: ctx.topSkills,
         lang,
       });
       if (aiQuestions && aiQuestions.length > 0) questions = aiQuestions;

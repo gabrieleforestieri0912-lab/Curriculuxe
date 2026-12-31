@@ -8,12 +8,7 @@ import { formatBandValue, getRoleGroups, marketLabels, seniorityLabels } from "@
 import ResourceFilters from "./ResourceFilters";
 
 /**
- * Fasce salariali con fonte, campione e data.
- *
- * I numeri non sono un benchmark di mercato: sono la distribuzione dei
- * trattamenti dichiarati dagli annunci verificati del Career Market, e
- * ogni fascia porta il numero di annunci da cui deriva piu' i link per
- * aprirli uno a uno.
+ * Fasce indicative ricavate dagli annunci di esempio: non sono dati di mercato.
  */
 export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }) {
   const [query, setQuery] = useState("");
@@ -62,7 +57,7 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
           if (key === "market") setMarket(value);
           if (key === "role") setRole(value);
         }}
-        resultLabel={`${filtered.length} fasce · ${filtered.reduce((total, band) => total + band.postings, 0)} annunci in totale`}
+        resultLabel={`${filtered.length} fasce · ${filtered.reduce((total, band) => total + band.postings, 0)} annunci di esempio`}
         searchPlaceholder="Cerca per ruolo o localita'"
         resetLabel="Azzera filtri"
       />
@@ -128,12 +123,7 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
 
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-white/5">
                   <p className="text-xs text-zinc-600">
-                    {band.postings} annunci · ultimo controllo{" "}
-                    {new Date(band.latestPostedAt).toLocaleDateString("it-IT", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
+                    {band.postings} {band.postings === 1 ? "annuncio" : "annunci"} di esempio
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {band.jobIds.slice(0, 4).map((jobId) => (
@@ -142,7 +132,7 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
                         href={`/career-market/${jobId}`}
                         className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white hover:border-white/25 transition-colors"
                       >
-                        Apri annuncio
+                        Apri esempio
                       </Link>
                     ))}
                   </div>
@@ -157,17 +147,15 @@ export default function SalaryExplorer({ bands }: { bands: DerivedSalaryBand[] }
         <h2 className="text-white font-bold text-lg">Come usare questi numeri</h2>
         <ul className="mt-3 space-y-2 text-sm text-zinc-400">
           <li>
-            Ogni fascia e&apos; la distribuzione dei trattamenti dichiarati in un gruppo di{" "}
-            {bands.reduce((total, band) => total + band.postings, 0)} annunci verificati: non
-            sostituisce un report di settore.
+            Le fasce vengono da annunci di esempio: non sono dati rilevati e non sostituiscono
+            un report di settore.
           </li>
           <li>
-            Il campione e&apos; piccolo e selezionato. Con una o due offerte la fascia non dice
-            nulla: guarda sempre il numero di annunci accanto a ogni valore.
+            Non usarle come prova in una trattativa: cerca gli stipendi indicati negli annunci
+            veri del tuo ruolo.
           </li>
           <li>
-            Le fasce sono trattamenti annunciati, non busta paga effettiva: variano con
-            benefit, equity e modalita&apos; di lavoro.
+            Lo stipendio effettivo varia anche con benefit, equity e modalita&apos; di lavoro.
           </li>
           <li>
             Per negoziare una cifra che ti riguarda serve un confronto con la tua posizione,

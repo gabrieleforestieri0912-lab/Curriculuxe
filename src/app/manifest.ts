@@ -38,7 +38,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
       {
         name: "Career Market",
-        short_name: "Offerte",
+        short_name: "Esempi",
         url: "/career-market",
       },
       {

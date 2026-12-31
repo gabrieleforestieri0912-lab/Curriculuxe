@@ -233,7 +233,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                     href="/career-market"
                     className="px-5 py-2.5 rounded-full text-sm font-semibold border border-white/15 bg-white/5 hover:bg-white/10 transition-colors"
                   >
-                    Vedi le offerte aperte
+                    Vedi gli annunci di esempio
                   </Link>
                 </div>
               </div>

@@ -9,7 +9,7 @@ export const metadata: Metadata = buildMetadata({
   lang: "it",
   title: "Chi siamo - il job search copilot",
   description:
-    "Curriculuxe mantiene l'evidenza in ogni passo della candidatura: score ATS con prove, tailoring con approvazione, nessun invio massivo. Come trattiamo i tuoi dati e come verifichiamo gli annunci.",
+    "Curriculuxe mantiene l'evidenza in ogni passo della candidatura: score ATS con prove, tailoring con approvazione, nessun invio massivo. Come trattiamo i tuoi dati e chi crea il prodotto.",
   path: "/about",
   keywords: [
     "chi siamo Curriculuxe",

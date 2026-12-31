@@ -4,12 +4,12 @@ import { supabase } from "@/lib/supabase/client";
 export type McpPlan = "free" | "starter" | "pro" | "enterprise";
 
 export const MCP_TOOLS = [
-  { name: "search_jobs", description: "Cerca offerte nel Career Market (filtri: q, location, remote, market)", requires: "free" as McpPlan },
+  { name: "search_jobs", description: "Cerca tra gli annunci di esempio del Career Market, non posizioni aperte (filtri: q, location, remote, market)", requires: "free" as McpPlan },
   { name: "view_career_context", description: "Vede il profilo career redacted (mai contatti/work authorization)", requires: "free" as McpPlan },
   { name: "view_resume_list", description: "Lista nomi dei CV (contenuto solo su Pro+)", requires: "free" as McpPlan },
   { name: "view_pipeline", description: "Pipeline candidature (note private solo su Pro+)", requires: "free" as McpPlan },
   { name: "check_plan_usage", description: "Mostra piano e crediti residui", requires: "free" as McpPlan },
-  { name: "match_jobs_personalized", description: "Top N match con evidenze per il profilo (Pro+)", requires: "starter" as McpPlan },
+  { name: "match_jobs_personalized", description: "Confronta il profilo con gli annunci di esempio, non posizioni aperte (Pro+)", requires: "starter" as McpPlan },
 ];
 
 const PAID = new Set<McpPlan>(["starter", "pro", "enterprise"]);
@@ -54,7 +54,7 @@ export async function handleMcpTool(
       let pool = jobCatalog;
       if (market !== "any") pool = pool.filter((j) => j.market === market);
       if (q) pool = pool.filter((j) => `${j.role} ${j.company}`.toLowerCase().includes(q));
-      return { jobs: pool.slice(0, 10).map((j) => ({ id: j.id, company: j.company, role: j.role, location: j.location, salary: `${j.salaryMin}-${j.salaryMax}` })), note: "Mai ranking sponsorizzati" };
+      return { jobs: pool.slice(0, 10).map((j) => ({ id: j.id, company: j.company, role: j.role, location: j.location, salary: `${j.salaryMin}-${j.salaryMax}` })), note: "Annunci di esempio: non sono posizioni aperte" };
     }
     case "view_career_context": {
       if (!ctx.userId) return { career_context: null, note: "Login richiesto per context personalizzato; campi privati mai esposti" };
@@ -88,7 +88,7 @@ export async function handleMcpTool(
       const profileText = String((args.profileText as string) || "Full stack developer React Node");
       const limit = Math.min(10, Math.max(3, Number(args.limit) || 5));
       const digest = buildDailyDigest(profileText, { limit });
-      return { matches: digest.map((j) => ({ id: j.id, company: j.company, role: j.role, score: j.score, reasons: j.reasons, highlight: j.highlight })), note: "Fit spiegato con evidenze, non mystery score. Nessuna invenzione di esperienza." };
+      return { matches: digest.map((j) => ({ id: j.id, company: j.company, role: j.role, score: j.score, reasons: j.reasons, highlight: j.highlight })), note: "Annunci di esempio, non posizioni aperte. Fit spiegato con evidenze, non mystery score. Nessuna invenzione di esperienza." };
     }
     case "preview_tailoring":
     case "save_tailoring":

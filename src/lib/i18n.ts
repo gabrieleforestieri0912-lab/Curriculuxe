@@ -177,12 +177,11 @@ const it: Record<string, unknown> = {
     subtitle: "Tre semplici passaggi per il curriculum perfetto.",
   },
   liveMarket: {
-    badge: "Live market",
-    roles: "ruoli verificati · fonti employer dirette · ultimo controllo 18 set 2026",
+    badge: "Annunci di esempio",
+    roles: "ruoli tipici con cui confrontare il tuo CV",
     cta: "Esplora il Career Market",
-    lastCheck: "18 set 2026",
     disclaimer:
-      "Mai ranking sponsorizzati · Deduplica su azienda+titolo+location · Filtri condivisibili via link",
+      "Non sono posizioni aperte: aziende e stipendi sono indicativi",
   },
   scoreDemo: {
     scoreLabel: "Punteggio CV",
@@ -292,8 +291,8 @@ const it: Record<string, unknown> = {
       {
         index: "01 / 05",
         title: "Discover",
-        headline: "Atlas genera un digest giornaliero di 5-10 offerte tra 700+ aziende tech, ognuna con uno score di fit da 0 a 100.",
-        description: "Le offerte vengono scelte in base al tuo profilo e valutate su keyword, skill richieste, ruolo e seniority, così arrivi subito a quelle dove il fit è più alto.",
+        headline: "Atlas confronta il tuo profilo con annunci di esempio e assegna a ognuno uno score di fit da 0 a 100.",
+        description: "Il confronto guarda keyword, skill richieste, ruolo e seniority: capisci quali ruoli ti somigliano di più prima di cercare annunci veri.",
       },
       {
         index: "02 / 05",
@@ -322,12 +321,12 @@ const it: Record<string, unknown> = {
     ],
     demos: {
       discover: {
-        label: "Digest di oggi",
+        label: "Annunci di esempio",
         scoreLabel: "Fit",
         offers: [
-          { company: "Bending Spoons", role: "Senior Frontend Engineer", score: 92, tags: ["React", "TypeScript"] },
-          { company: "Facile.it", role: "Backend Engineer", score: 78, tags: ["Node.js", "SQL"] },
-          { company: "Remote.com", role: "Full Stack Developer", score: 71, tags: ["React", "PostgreSQL"] },
+          { company: "Scaleup di app mobile", role: "Senior Frontend Engineer", score: 92, tags: ["React", "TypeScript"] },
+          { company: "Comparatore online", role: "Backend Engineer", score: 78, tags: ["Node.js", "SQL"] },
+          { company: "Piattaforma di payroll", role: "Full Stack Developer", score: 71, tags: ["React", "PostgreSQL"] },
         ],
       },
       create: {
@@ -394,15 +393,6 @@ const it: Record<string, unknown> = {
         signature: "Mario Rossi · mario.rossi@email.com",
       },
     },
-  },
-  companies: {
-    title: "Le aziende con annunci verificati",
-    subtitle: "Queste aziende hanno offerte pubblicate sul Career Market, ognuna con fonte e data di controllo",
-    cta: "Apri il Career Market",
-    atsBadge: "ATS Compatibile",
-    multiLangBadge: "Multi-lingua",
-    seoBadge: "SEO Friendly",
-    statLine: "Annunci verificati con fonte e data di controllo: nessun posizionamento a pagamento",
   },
   pricing: {
     title: "Prezzi",
@@ -483,7 +473,7 @@ const it: Record<string, unknown> = {
     interview: "Colloqui",
     interviewDesc: "Simulazioni e preparazione",
     discover: "Discover",
-    discoverDesc: "Digest di offerte, score 0-100",
+    discoverDesc: "Annunci di esempio, score 0-100",
     jobSearch: "Lavoro",
     jobSearchDesc: "Ricerca e negoziazione",
     assistant: "Assistente AI",
@@ -738,8 +728,8 @@ const it: Record<string, unknown> = {
   },
   discover: {
     title: "Discover",
-    eyebrow: "Digest giornaliero",
-    subtitle: "Atlas seleziona 5-10 offerte tra le aziende tech e le valuta da 0 a 100 in base al fit col tuo profilo.",
+    eyebrow: "Annunci di esempio",
+    subtitle: "Atlas confronta il tuo profilo con 5-10 annunci di esempio e li valuta da 0 a 100. Non sono posizioni aperte: ti aiutano a capire quali ruoli ti somigliano.",
     profileLabel: "Il tuo profilo",
     profilePlaceholder: "Incolla qui le tue competenze e la tua esperienza (oppure lascia vuoto: useremo il tuo CV più recente)...",
     profileAuto: "Profilo usato dal tuo CV più recente",
@@ -1151,7 +1141,6 @@ const it: Record<string, unknown> = {
     limitReached: "Hai raggiunto il limite del tuo piano",
     upgrade: "Passa a un piano superiore",
     limitOf: "target usati",
-    verified: "Dati da annunci verificati",
     unverified: "Profilo AI: verifica sul sito carriere ufficiale",
     verifyCareers: "Vedi offerte e carriere",
     questionsTitle: "Questionario di valutazione",
@@ -1346,12 +1335,11 @@ const en: Record<string, unknown> = {
     subtitle: "Three simple steps to the perfect resume.",
   },
   liveMarket: {
-    badge: "Live market",
-    roles: "verified roles · direct employer feeds · last checked 18 Sep 2026",
+    badge: "Sample postings",
+    roles: "typical roles to compare your CV with",
     cta: "Explore the Career Market",
-    lastCheck: "18 Sep 2026",
     disclaimer:
-      "Never sponsored rankings · Deduped on company+title+location · Shareable filters via link",
+      "These are not open positions: companies and salaries are indicative",
   },
   scoreDemo: {
     scoreLabel: "CV Score",
@@ -1461,8 +1449,8 @@ const en: Record<string, unknown> = {
       {
         index: "01 / 05",
         title: "Discover",
-        headline: "Atlas generates a daily digest of 5-10 offers from 700+ tech companies, each scored 0-100 for fit.",
-        description: "Offers are selected based on your profile and evaluated on keywords, required skills, role and seniority, so you get straight to the ones where fit is highest.",
+        headline: "Atlas compares your profile with sample postings and gives each one a 0-100 fit score.",
+        description: "The comparison looks at keywords, required skills, role and seniority, so you see which roles suit you before searching for real postings.",
       },
       {
         index: "02 / 05",
@@ -1491,12 +1479,12 @@ const en: Record<string, unknown> = {
     ],
     demos: {
       discover: {
-        label: "Today's digest",
+        label: "Sample postings",
         scoreLabel: "Fit",
         offers: [
-          { company: "Bending Spoons", role: "Senior Frontend Engineer", score: 92, tags: ["React", "TypeScript"] },
-          { company: "Facile.it", role: "Backend Engineer", score: 78, tags: ["Node.js", "SQL"] },
-          { company: "Remote.com", role: "Full Stack Developer", score: 71, tags: ["React", "PostgreSQL"] },
+          { company: "Mobile app scaleup", role: "Senior Frontend Engineer", score: 92, tags: ["React", "TypeScript"] },
+          { company: "Comparison site", role: "Backend Engineer", score: 78, tags: ["Node.js", "SQL"] },
+          { company: "Payroll platform", role: "Full Stack Developer", score: 71, tags: ["React", "PostgreSQL"] },
         ],
       },
       create: {
@@ -1563,15 +1551,6 @@ const en: Record<string, unknown> = {
         signature: "Mario Rossi · mario.rossi@email.com",
       },
     },
-  },
-  companies: {
-    title: "Companies with verified postings",
-    subtitle: "These companies have offers published in the Career Market, each with source and check date",
-    cta: "Open the Career Market",
-    atsBadge: "ATS Compatible",
-    multiLangBadge: "Multi-language",
-    seoBadge: "SEO Friendly",
-    statLine: "Verified postings with source and check date: no paid placement",
   },
   pricing: {
     title: "Pricing",
@@ -1652,7 +1631,7 @@ const en: Record<string, unknown> = {
     interview: "Interviews",
     interviewDesc: "Mock interviews & prep",
     discover: "Discover",
-    discoverDesc: "Offer digest, scored 0-100",
+    discoverDesc: "Sample postings, scored 0-100",
     jobSearch: "Job Search",
     jobSearchDesc: "Search & negotiation",
     assistant: "AI Assistant",
@@ -1907,8 +1886,8 @@ const en: Record<string, unknown> = {
   },
   discover: {
     title: "Discover",
-    eyebrow: "Daily digest",
-    subtitle: "Atlas picks 5-10 offers from tech companies and scores each one 0-100 based on fit with your profile.",
+    eyebrow: "Sample postings",
+    subtitle: "Atlas compares your profile with 5-10 sample postings and scores each one 0-100. They are not open positions: they show you which roles suit you.",
     profileLabel: "Your profile",
     profilePlaceholder: "Paste your skills and experience here (or leave empty: we'll use your most recent CV)...",
     profileAuto: "Profile taken from your most recent CV",
@@ -2320,7 +2299,6 @@ const en: Record<string, unknown> = {
     limitReached: "You reached your plan limit",
     upgrade: "Upgrade your plan",
     limitOf: "targets used",
-    verified: "Data from verified postings",
     unverified: "AI profile: verify on the official careers site",
     verifyCareers: "See postings and careers",
     questionsTitle: "Assessment questionnaire",
