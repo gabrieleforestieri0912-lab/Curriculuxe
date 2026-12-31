@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         </Link>
         <h1 className="text-4xl font-bold text-white mt-6 mb-4">Privacy Policy</h1>
         <p className="text-zinc-400 mb-8">
-          Ultimo aggiornamento: 28 settembre 2026. Questa informativa descrive come
+          Ultimo aggiornamento: 31 dicembre 2026. Questa informativa descrive come
           Curriculuxe raccoglie, usa, condivide e protegge i dati personali degli
           utenti, ai sensi del Regolamento (UE) 2016/679 (GDPR).
         </p>
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
               <li><strong className="text-white">Resend</strong> (email): invio di comunicazioni di servizio.</li>
               <li><strong className="text-white">AgentCloud</strong> (agenti AI di Vertex Startup): solo se lo colleghi e passi un CV a un agente. Riceve il contenuto del CV e la tua richiesta, senza nome, contatti e foto.</li>
               <li><strong className="text-white">Google</strong> (OAuth): autenticazione tramite il tuo account Google.</li>
-              <li><strong className="text-white">Fornitore AI</strong>: elaborazione dei testi per analisi e generazione CV.</li>
+              <li><strong className="text-white">xKiro</strong> (AI, con sede in Vietnam): riceve i testi per analisi e generazione dei CV e li inoltra al fornitore del modello. Se una richiesta non riesce può conservarne una copia per un massimo di 72 ore.</li>
             </ul>
             <p className="mt-2">
               Questi fornitori agiscono come responsabili del trattamento e trattano
@@ -128,8 +128,8 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-xl font-semibold text-white mb-2">6. Trasferimenti fuori dall&apos;UE</h2>
             <p>
-              Alcuni fornitori (es. hosting, pagamenti, AI) hanno sede o
-              infrastrutture negli Stati Uniti. I trasferimenti avvengono con le
+              Alcuni fornitori (es. hosting, pagamenti) hanno sede o
+              infrastrutture negli Stati Uniti; il fornitore AI ha sede in Vietnam. I trasferimenti avvengono con le
               garanzie previste dal GDPR (decisioni di adeguatezza o clausole
               contrattuali standard).
             </p>

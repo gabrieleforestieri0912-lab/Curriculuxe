@@ -1,9 +1,10 @@
 import type { InterviewFeedback, BulletRewrite, SummaryResult } from "@/lib/supabase/types";
 import { pseudonymize } from "@/lib/aiPrivacy";
 
-// Provider AI: gateway compatibile con le API OpenAI (chat/completions).
-// Nessun default: endpoint, modello e chiave vanno scelti esplicitamente, perche'
-// ricevono i testi degli utenti (serve un fornitore con DPA e senza training sui dati).
+// Provider AI: xKiro (API compatibile OpenAI). Basta AI_API_KEY; AI_API_URL e AI_MODEL
+// servono solo per cambiare fornitore o modello. Chi riceve i testi va indicato nella privacy.
+const DEFAULT_API_URL = "https://api.xkiro.com/v1/chat/completions";
+const DEFAULT_MODEL = "qwen/qwen3.5-plus:free";
 const AI_TIMEOUT_MS = 30_000;
 
 interface CallAIOptions {
@@ -14,9 +15,9 @@ interface CallAIOptions {
 }
 
 async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: boolean): Promise<string | null> {
-  const { AI_API_URL, AI_API_KEY, AI_MODEL } = process.env;
-  if (!AI_API_URL || !AI_API_KEY || !AI_MODEL) {
-    console.warn("AI_API_URL, AI_API_KEY o AI_MODEL non configurati: nessuna funzionalità AI attiva.");
+  const { AI_API_KEY } = process.env;
+  if (!AI_API_KEY) {
+    console.warn("AI_API_KEY non configurata: nessuna funzionalità AI attiva.");
     return null;
   }
 
@@ -25,14 +26,14 @@ async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
   try {
-    const response = await fetch(AI_API_URL, {
+    const response = await fetch(process.env.AI_API_URL || DEFAULT_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${AI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: AI_MODEL,
+        model: process.env.AI_MODEL || DEFAULT_MODEL,
         messages: [{ role: "user", content: text }],
         ...(json ? { response_format: { type: "json_object" } } : {}),
         max_tokens: opts?.maxTokens ?? (json ? 2000 : 1500),

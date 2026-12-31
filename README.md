@@ -238,11 +238,11 @@ Ogni cambio stato registra timestamp e note (storico consultabile via `GET /api/
 Configurabile in `.env`:
 
 ```bash
-# AI provider: qualsiasi endpoint compatibile OpenAI chat/completions.
-# Tutte e tre obbligatorie: senza, le funzioni AI restano spente (nessun default).
+# AI provider: xKiro. Senza la chiave le funzioni AI restano spente.
 AI_API_KEY=...
-AI_API_URL=https://<fornitore>/v1/chat/completions
-AI_MODEL=<modello>
+# Facoltative: per cambiare fornitore (compatibile OpenAI) o modello.
+AI_API_URL=https://api.xkiro.com/v1/chat/completions
+AI_MODEL=qwen/qwen3.5-plus:free
 ```
 
 Privacy (GDPR): il fornitore riceve i testi dei CV. Scegli un fornitore con
@@ -326,8 +326,8 @@ NEXT_PUBLIC_URL=http://localhost:3000
 
 # AI provider (endpoint compatibile OpenAI, vedi "AI Provider")
 AI_API_KEY=...
-AI_API_URL=https://<fornitore>/v1/chat/completions
-AI_MODEL=<modello>
+AI_API_URL=https://api.xkiro.com/v1/chat/completions
+AI_MODEL=qwen/qwen3.5-plus:free
 
 # Stripe
 STRIPE_SECRET_KEY=sk_test_...

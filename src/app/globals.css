@@ -315,6 +315,9 @@ body {
   border-radius: 4px;
 }
 
+/* Edge aggiunge un suo occhio nei campi password: resta solo il nostro. */
+input::-ms-reveal { display: none; }
+
 /* Rispetta chi preferisce animazioni ridotte: disattiva animazioni/
    transizioni non essenziali su tutto il sito. */
 @media (prefers-reduced-motion: reduce) {
