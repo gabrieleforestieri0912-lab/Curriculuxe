@@ -80,6 +80,7 @@ function ScoreRing({ score }: { score: number }) {
 export default function DiscoverPage() {
   const { t, lang } = useLanguage();
   const tDiscover = t.discover as Record<string, string>;
+  const tCommon = t.common as Record<string, string>;
   const router = useRouter();
 
   const [profile, setProfile] = useState("");
@@ -113,14 +114,14 @@ export default function DiscoverPage() {
         });
         const data = await res.json();
         if (!res.ok) {
-          setError(data.error || "Errore");
+          setError(data.error || "error");
           return;
         }
         setDigest(data.digest);
         setProfileSource(data.profileSource);
         setGeneratedAt(data.generatedAt);
       } catch {
-        setError("Errore di rete. Riprova.");
+        setError("networkError");
       } finally {
         setLoading(false);
       }
@@ -240,7 +241,7 @@ export default function DiscoverPage() {
                     </>
                   )}
                 </button>
-                {error && <p className="text-red-400 text-sm mt-3">{error}</p>}
+                {error && <p className="text-red-400 text-sm mt-3">{tCommon[error] || error}</p>}
               </div>
             </div>
           </motion.div>

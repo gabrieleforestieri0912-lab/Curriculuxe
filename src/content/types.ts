@@ -13,6 +13,7 @@ export interface ResourceMeta {
   /** Etichetta usata nelle tab del hub e nel menu Risorse. */
   navLabel: string;
   description: string;
+  en: { navLabel: string; description: string };
 }
 
 export interface GuideExample {

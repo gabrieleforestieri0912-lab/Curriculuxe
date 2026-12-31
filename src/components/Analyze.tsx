@@ -178,7 +178,7 @@ export default function Analyze({ initialResult = null, embedded = false }: Anal
       {!embedded && (
         <nav className="fixed top-0 left-0 right-0 z-50 glass-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href={navHref(lang, "/")} className="flex items-center gap-2">
               <Image
                 src="/curriculuxe.png"
                 alt="Logo Curriculuxe"
@@ -232,7 +232,7 @@ export default function Analyze({ initialResult = null, embedded = false }: Anal
                 <Link href={navHref(lang, "/register")} className="btn-primary px-8 py-3 rounded-full font-semibold text-white text-sm">
                   {tNav.register}
                 </Link>
-                <Link href="/login" className="btn-secondary px-8 py-3 rounded-full font-medium text-white text-sm">
+                <Link href={navHref(lang, "/login")} className="btn-secondary px-8 py-3 rounded-full font-medium text-white text-sm">
                   {tNav.login}
                 </Link>
               </div>
@@ -344,7 +344,7 @@ export default function Analyze({ initialResult = null, embedded = false }: Anal
                       <div>
                         <strong>{tA.noCredits}</strong><br />
                         {tA.fallbackLabel}.{" "}
-                        <Link href="/#pricing" className="underline font-medium text-yellow-300 hover:text-yellow-200">
+                        <Link href={navHref(lang, "/#pricing")} className="underline font-medium text-yellow-300 hover:text-yellow-200">
                           {tInterview.viewPricing}
                         </Link>
                       </div>

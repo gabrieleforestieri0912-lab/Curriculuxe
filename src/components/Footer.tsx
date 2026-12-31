@@ -28,7 +28,7 @@ export default function Footer() {
     },
     {
       title: tFooter.resources as string,
-      links: resources.map((resource) => ({ label: resource.navLabel, href: resource.href })),
+      links: resources.map((resource) => ({ label: lang === "en" ? resource.en.navLabel : resource.navLabel, href: resource.href })),
     },
     {
       title: tFooter.legal as string,
@@ -115,7 +115,7 @@ export default function Footer() {
               href="https://github.com/gabvertex"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Repository GitHub di Curriculuxe"
+              aria-label={tFooter.githubLabel}
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               className="text-zinc-600 hover:text-zinc-400 transition-colors"
@@ -128,7 +128,7 @@ export default function Footer() {
               href={navHref(lang, "/contatti")}
               className="text-xs font-semibold text-zinc-500 hover:text-zinc-300 transition-colors"
             >
-              Contatti
+              {tFooter.contact}
             </Link>
           </div>
         </motion.div>

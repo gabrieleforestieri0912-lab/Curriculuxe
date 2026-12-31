@@ -286,10 +286,9 @@ export function hasEnglishVersion(path: string): boolean {
 
 export function navHref(lang: string | undefined, path: string): string {
   if (lang !== "en") return path;
-  if (path.includes("#") || path.startsWith("mailto:") || path.startsWith("http")) {
-    return path;
-  }
-  const clean = path === "/" ? "/" : path.replace(/\/$/, "");
+  // Query e ancora restano in coda: `/login?next=...` -> `/en/login?next=...`.
+  const base = path.split(/[?#]/)[0];
+  const clean = base === "/" ? "/" : base.replace(/\/$/, "");
   if (!englishPaths.has(clean)) return path;
-  return clean === "/" ? "/en" : `/en${clean}`;
+  return `/en${clean === "/" ? "" : clean}${path.slice(base.length)}`;
 }

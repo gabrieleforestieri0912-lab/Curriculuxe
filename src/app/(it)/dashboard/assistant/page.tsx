@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Send, Plus, Sparkles, RotateCcw, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 import { MINI_CHAT_NAME } from "@/lib/miniChat";
 
 interface Message {
@@ -293,7 +294,7 @@ export default function AssistantPage() {
             <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">{T("emptyTitle")}</h1>
             <p className="text-zinc-400 max-w-xl mx-auto text-sm sm:text-base mb-2">{T("subtitle")}</p>
             {credits !== null && (
-              <p className="text-xs text-zinc-500 mb-6">{credits} crediti · {T("creditNote")}</p>
+              <p className="text-xs text-zinc-500 mb-6">{credits} {T("credits")} · {T("creditNote")}</p>
             )}
             <div className="grid sm:grid-cols-2 gap-2.5 text-left w-full">
               {suggestions.map((s) => (
@@ -318,7 +319,7 @@ export default function AssistantPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-white leading-tight truncate">{chatName}</p>
                 <p className="text-[11px] text-zinc-500 leading-tight mt-0.5 truncate">
-                  {credits !== null ? `${credits} crediti · ${T("creditNote")}` : T("subtitle")}
+                  {credits !== null ? `${credits} ${T("credits")} · ${T("creditNote")}` : T("subtitle")}
                 </p>
               </div>
               <button
@@ -382,7 +383,7 @@ export default function AssistantPage() {
         {noCredits && hasConversation && (
           <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 flex items-center justify-between gap-3">
             <span>{T("noCredits")}</span>
-            <Link href="/#pricing" className="font-semibold underline underline-offset-2 shrink-0">
+            <Link href={navHref(lang, "/#pricing")} className="font-semibold underline underline-offset-2 shrink-0">
               {T("noCreditsCta")}
             </Link>
           </div>

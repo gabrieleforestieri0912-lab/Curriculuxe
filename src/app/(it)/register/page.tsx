@@ -5,26 +5,13 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
+import { friendlyAuthError } from "@/lib/authErrors";
+import { navHref } from "@/lib/seo";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AuthBackdrop from "@/components/AuthBackdrop";
 
-function friendlyGoogleError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("provider") && m.includes("not enabled"))
-    return "Registrazione con Google non attiva: abilita il provider Google su Supabase (Authentication → Providers).";
-  if (m.includes("redirect") || m.includes("redirect_uri") || m.includes("redirect uri"))
-    return "URL di ritorno non autorizzato: aggiungi l'URL del sito nei Redirect URL di Supabase e nella console Google.";
-  if (m.includes("popup closed") || m.includes("cancelled") || m.includes("access_denied"))
-    return "Accesso con Google annullato. Riprova.";
-  if (m.includes("missing code") || m.includes("missing_code") || m.includes("code verifier") || m.includes("pkce"))
-    return "Sessione di registrazione scaduta: riprova a premere «Continua con Google».";
-  if (m.includes("configurazione supabase mancante"))
-    return "Configurazione Supabase mancante sul sito. Riprova più tardi.";
-  return message || "Registrazione con Google non riuscita. Riprova.";
-}
-
 export default function Register() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tAuth = t.auth as Record<string, string>;
   const tNav = (t as Record<string, Record<string, string>>).nav;
   const router = useRouter();
@@ -69,7 +56,7 @@ export default function Register() {
       // Redirect automatico a Google: se non parte, sblocca il bottone.
       setTimeout(() => setGoogleLoading(false), 8000);
     } catch (err) {
-      setError(friendlyGoogleError((err as Error).message));
+      setError(friendlyAuthError((err as Error).message, tAuth));
       setGoogleLoading(false);
     }
   };
@@ -78,13 +65,13 @@ export default function Register() {
     e.preventDefault();
     const errs: { name?: string; email?: string; password?: string } = {};
     if (!formData.name.trim()) {
-      errs.name = "Inserisci il tuo nome";
+      errs.name = tAuth.errorName;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = "Inserisci un indirizzo email valido";
+      errs.email = tAuth.errorInvalidEmail;
     }
     if (formData.password.length < 8) {
-      errs.password = "La password deve avere almeno 8 caratteri";
+      errs.password = tAuth.errorPassword8;
     }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -107,7 +94,7 @@ export default function Register() {
       localStorage.setItem("user", JSON.stringify(data.user));
       router.push(getNext());
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyAuthError((err as Error).message, tAuth));
     } finally {
       setLoading(false);
     }
@@ -126,7 +113,7 @@ export default function Register() {
       const reason = params.get("reason");
       setError(
         reason
-          ? friendlyGoogleError(decodeURIComponent(reason))
+          ? friendlyAuthError(decodeURIComponent(reason), tAuth)
           : (tAuth.errorGeneric as string)
       );
       window.history.replaceState(null, "", window.location.pathname);
@@ -139,7 +126,7 @@ export default function Register() {
       <AuthBackdrop />
       <div className="absolute top-6 left-6 z-50">
         <Link
-          href="/"
+          href={navHref(lang, "/")}
           className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
         >
           <svg
@@ -186,7 +173,7 @@ export default function Register() {
                 aria-invalid={!!fieldErrors.name}
                 aria-describedby={fieldErrors.name ? "name-error" : undefined}
                 className={`w-full bg-white/5 border rounded-lg px-4 py-3 text-white outline-none ${fieldErrors.name ? "border-red-500/60" : "border-white/10"}`}
-                placeholder="Mario Rossi"
+                placeholder={tAuth.namePlaceholder}
               />
               {fieldErrors.name && (
                 <p id="name-error" role="alert" className="text-red-400 text-xs mt-1">{fieldErrors.name}</p>
@@ -210,7 +197,7 @@ export default function Register() {
                 aria-invalid={!!fieldErrors.email}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
                 className={`w-full bg-white/5 border rounded-lg px-4 py-3 text-white outline-none ${fieldErrors.email ? "border-red-500/60" : "border-white/10"}`}
-                placeholder="la.tua@email.com"
+                placeholder={tAuth.emailPlaceholder}
               />
               {fieldErrors.email && (
                 <p id="email-error" role="alert" className="text-red-400 text-xs mt-1">{fieldErrors.email}</p>
@@ -240,7 +227,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Nascondi password" : "Mostra password"}
+                  aria-label={showPassword ? tAuth.hidePassword : tAuth.showPassword}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors p-1"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,7 +255,7 @@ export default function Register() {
               aria-busy={loading}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-full font-semibold text-sm transition-all glow-border disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Registrazione in corso..." : tAuth.registerButton}
+              {loading ? tAuth.registering : tAuth.registerButton}
             </motion.button>
           </form>
 
@@ -277,8 +264,8 @@ export default function Register() {
               <div className="w-full border-t border-white/10" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="bg-[#07070d] px-3 text-zinc-400">
-                o continua con
+              <span className="bg-[#0c0c15] px-3 text-zinc-400">
+                {tAuth.orContinueWith}
               </span>
             </div>
           </div>
@@ -311,7 +298,7 @@ export default function Register() {
               />
             </svg>
             {googleLoading
-              ? "Registrazione con Google..."
+              ? tAuth.googleLoading
               : tAuth.registerGoogle}
           </motion.button>
         </div>

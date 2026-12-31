@@ -6,16 +6,16 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface StatusConfig {
-  [key: string]: { label: string; color: string; icon: string };
+  [key: string]: { labelKey: string; color: string; icon: string };
 }
 
 const statusConfig: StatusConfig = {
-  draft: { label: "Bozza", color: "bg-yellow-500/20 text-yellow-400", icon: "M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" },
-  sent: { label: "Inviato", color: "bg-blue-500/20 text-blue-400", icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" },
-  interview: { label: "Colloquio", color: "bg-purple-500/20 text-purple-400", icon: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" },
-  offer: { label: "Offerta", color: "bg-emerald-500/20 text-emerald-400", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
-  rejected: { label: "Rifiutato", color: "bg-red-500/20 text-red-400", icon: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" },
-  accepted: { label: "Accettato", color: "bg-green-500/20 text-green-500", icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" },
+  draft: { labelKey: "statusDraft", color: "bg-yellow-500/20 text-yellow-400", icon: "M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" },
+  sent: { labelKey: "statusSent", color: "bg-blue-500/20 text-blue-400", icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" },
+  interview: { labelKey: "statusInterview", color: "bg-purple-500/20 text-purple-400", icon: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" },
+  offer: { labelKey: "statusOffer", color: "bg-emerald-500/20 text-emerald-400", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
+  rejected: { labelKey: "statusRejected", color: "bg-red-500/20 text-red-400", icon: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" },
+  accepted: { labelKey: "statusAccepted", color: "bg-green-500/20 text-green-500", icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" },
 };
 
 interface CVItem {
@@ -28,11 +28,11 @@ interface CVItem {
 }
 
 export default function CVListPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tDash = t.dashboard as Record<string, string>;
   const [cvs, setCvs] = useState<CVItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function CVListPage() {
         }
       } catch (err) {
         console.error("Error fetching CVs:", err);
-        setError("Errore nel caricamento dei CV");
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -126,9 +126,9 @@ export default function CVListPage() {
             </Link>
           </motion.div>
 
-          {error && (
+          {loadError && (
             <div className="bg-red-500/20 border border-red-500/30 text-red-400 p-4 rounded-xl mb-6">
-              {error}
+              {tDash.loadError}
             </div>
           )}
 
@@ -184,7 +184,7 @@ export default function CVListPage() {
                             {cv.name || tDash.withoutName}
                           </h3>
                           <p className="text-zinc-500 text-sm">
-                            {new Date(cv.createdAt || Date.now()).toLocaleDateString("it-IT")} &middot; Template: {cv.template || "moderno"}
+                            {new Date(cv.createdAt || Date.now()).toLocaleDateString(lang === "en" ? "en-US" : "it-IT")} &middot; Template: {cv.template || "moderno"}
                           </p>
                         </div>
                       </div>
@@ -198,7 +198,7 @@ export default function CVListPage() {
                         >
                           {Object.entries(statusConfig).map(([key, cfg]) => (
                             <option key={key} value={key} className="bg-zinc-900 text-white">
-                              {cfg.label}
+                              {tDash[cfg.labelKey]}
                             </option>
                           ))}
                         </select>

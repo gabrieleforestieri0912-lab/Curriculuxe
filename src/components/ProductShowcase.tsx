@@ -14,9 +14,17 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
+/** Testo con parti in grassetto marcate da `**`. */
+function RichText({ text }: { text: string }) {
+  return text.split("**").map((part, i) =>
+    i % 2 ? <strong key={i} className="text-slate-900 font-sans">{part}</strong> : part
+  );
+}
+
 export default function ProductShowcase() {
   const { t } = useLanguage();
   const tProductShowcase = t.productShowcase as Record<string, string>;
+  const { job1, job2, job3, criteria } = t.productShowcase as Record<string, string[]>;
   const [activeHighlight, setActiveHighlight] = useState<string | null>(null);
 
   return (
@@ -32,13 +40,13 @@ export default function ProductShowcase() {
           className="text-center mb-16"
         >
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-fuchsia-400 mb-3 px-3 py-1 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10">
-            L&apos;Esperienza Reale
+            {tProductShowcase.badge}
           </span>
           <h2 className="text-3xl sm:text-5xl font-bold text-white mb-6">
-            L&apos;analisi <span className="text-gradient">interattiva</span> sul tuo CV
+            {tProductShowcase.titleStart} <span className="text-gradient">{tProductShowcase.titleHighlight}</span> {tProductShowcase.titleEnd}
           </h2>
           <p className="text-zinc-400 text-lg max-w-2xl mx-auto leading-relaxed">
-            Passa il mouse sopra i badge dell&apos;AI per vedere in tempo reale quali parti del tuo curriculum vengono analizzate, valutate e migliorate.
+            {tProductShowcase.subtitle}
           </p>
         </motion.div>
 
@@ -70,7 +78,7 @@ export default function ProductShowcase() {
                   <div>
                     <h4 className="text-sm font-bold text-emerald-400">{tProductShowcase.strengths as string}</h4>
                     <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
-                      Strong technical skills and quantified experience bullets with business impact.
+                      {tProductShowcase.strengthsDesc}
                     </p>
                   </div>
                 </div>
@@ -82,19 +90,19 @@ export default function ProductShowcase() {
                   <div>
                     <h4 className="text-sm font-bold text-amber-400">{tProductShowcase.improvements as string}</h4>
                     <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
-                      Emphasize technical leadership and add production-level projects.
+                      {tProductShowcase.improvementsDesc}
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-white/5">
-                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2">Score Breakdown</p>
+                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2">{tProductShowcase.breakdown}</p>
                   <div className="flex gap-1.5 items-center flex-wrap gap-y-2">
                     <div className="h-1.5 w-8 sm:w-10 bg-violet-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-indigo-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-emerald-500 rounded-full" />
                     <div className="h-1.5 w-8 sm:w-10 bg-zinc-700 rounded-full" />
-                    <span className="text-[10px] text-zinc-400 font-semibold ml-2">91% of maximum</span>
+                    <span className="text-[10px] text-zinc-400 font-semibold ml-2">{tProductShowcase.ofMaximum}</span>
                   </div>
                 </div>
               </div>
@@ -120,12 +128,12 @@ export default function ProductShowcase() {
                     <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-emerald-400">Strong Bullet</h4>
+                    <h4 className="text-sm font-bold text-emerald-400">{tProductShowcase.strongBullet}</h4>
                     <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed bg-black/40 p-2.5 rounded-lg border border-white/5 italic">
-                      &ldquo;Optimized a Redis-backed caching layer, increasing cache hit rate from 38% to 91%, resulting in a 58% reduction in p95 latency and saving $11K in monthly infrastructure costs.&rdquo;
+                      &ldquo;{tProductShowcase.strongExample}&rdquo;
                     </p>
                     <p className="text-[10px] text-emerald-400 font-medium italic mt-1.5">
-                      Highly quantified, business impact, technical depth.
+                      {tProductShowcase.strongWhy}
                     </p>
                   </div>
                 </div>
@@ -135,15 +143,15 @@ export default function ProductShowcase() {
                     <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-amber-400">How to Improve</h4>
+                    <h4 className="text-sm font-bold text-amber-400">{tProductShowcase.howToImprove}</h4>
                     <div className="space-y-2 mt-2">
                       <div className="text-xs p-2 rounded bg-red-500/10 border border-red-500/20 text-red-300">
-                        <span className="font-bold text-[9px] uppercase tracking-wider block text-red-400">Weak</span>
-                        &ldquo;Developed a Spring Boot app with Docker on AWS EC2.&rdquo;
+                        <span className="font-bold text-[9px] uppercase tracking-wider block text-red-400">{tProductShowcase.weak}</span>
+                        &ldquo;{tProductShowcase.weakExample}&rdquo;
                       </div>
                       <div className="text-xs p-2 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
-                        <span className="font-bold text-[9px] uppercase tracking-wider block text-emerald-400">Better</span>
-                        &ldquo;Reduced deployment overhead by 40% through containerizing Spring Boot apps with Docker.&rdquo;
+                        <span className="font-bold text-[9px] uppercase tracking-wider block text-emerald-400">{tProductShowcase.better}</span>
+                        &ldquo;{tProductShowcase.betterExample}&rdquo;
                       </div>
                     </div>
                   </div>
@@ -183,7 +191,7 @@ export default function ProductShowcase() {
               <div className="flex justify-between items-baseline text-xs">
                 <div>
                   <span className="font-bold text-slate-900">Politecnico di Milano</span>
-                  <span className="text-slate-500 italic block">Laurea Magistrale in Ingegneria Informatica</span>
+                  <span className="text-slate-500 italic block">{tProductShowcase.degree}</span>
                 </div>
                 <div className="text-right text-[11px] text-slate-500 shrink-0 font-sans">
                   <span>2015 - 2020</span>
@@ -201,12 +209,12 @@ export default function ProductShowcase() {
                     <span className="font-bold text-slate-900">TechCorp S.p.A.</span>
                     <span className="text-slate-500 italic ml-2">Senior Full Stack Developer</span>
                   </div>
-                  <span className="text-[11px] text-slate-500 shrink-0 font-sans">2022 - Presente</span>
+                  <span className="text-[11px] text-slate-500 shrink-0 font-sans">{tProductShowcase.period1}</span>
                 </div>
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1">
-                  <li>Guidato lo sviluppo di una piattaforma SaaS utilizzata da oltre 50.000 utenti, architettando il sistema di microservizi con <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">Node.js</strong> e <strong className="text-slate-900 font-sans">AWS</strong>.</li>
-                  <li>Ridotto i tempi di deployment del 60% implementando pipeline CI/CD automatizzate con GitHub Actions e Docker.</li>
-                  <li>Mentoring di 4 sviluppatori junior e revisione del codice per garantire standard di qualità elevati.</li>
+                  {job1.map((bullet) => (
+                    <li key={bullet}><RichText text={bullet} /></li>
+                  ))}
                 </ul>
               </div>
 
@@ -230,11 +238,11 @@ export default function ProductShowcase() {
                 </div>
                 
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1 relative z-10">
-                  <li>Sviluppato e mantenuto applicazioni web enterprise utilizzando <strong className="text-slate-900 font-sans">React</strong>, <strong className="text-slate-900 font-sans">TypeScript</strong> e <strong className="text-slate-900 font-sans">Spring Boot</strong>.</li>
+                  <li><RichText text={job2[0]} /></li>
                   <li className={`transition-all duration-300 rounded p-0.5 ${activeHighlight === "redis" ? "bg-emerald-100/90 text-emerald-950 font-medium" : ""}`}>
-                    Implementato un sistema di caching con <strong className="text-slate-900 font-sans">Redis</strong>, migliorando le performance del 40% e riducendo i costi di infrastruttura del 25%.
+                    <RichText text={job2[1]} />
                   </li>
-                  <li>Coordinato la migrazione dal monolite all&apos;architettura a microservizi, riducendo il downtime del 90%.</li>
+                  <li><RichText text={job2[2]} /></li>
                 </ul>
               </div>
 
@@ -257,9 +265,9 @@ export default function ProductShowcase() {
                   <span className="text-[11px] text-slate-500 shrink-0 font-sans relative z-10">2018 - 2020</span>
                 </div>
                 <ul className="list-disc pl-4 text-[11px] leading-relaxed text-slate-700 space-y-1 relative z-10">
-                  <li>Realizzato siti web e applicazioni web per clienti enterprise utilizzando <strong className="text-slate-900 font-sans">React</strong> e <strong className="text-slate-900 font-sans">Node.js</strong>.</li>
+                  <li><RichText text={job3[0]} /></li>
                   <li className={`transition-all duration-300 rounded p-0.5 ${activeHighlight === "spring-weak" ? "bg-amber-100/90 text-amber-950 font-medium" : ""}`}>
-                    Sviluppata un&apos;app Spring Boot con Docker su AWS EC2, servendo oltre 30 stakeholder. <span className="text-[9px] font-bold text-amber-600 block sm:inline font-sans ml-1">(Rilevato: Migliorabile)</span>
+                    <RichText text={job3[1]} /> <span className="text-[9px] font-bold text-amber-600 block sm:inline font-sans ml-1">{tProductShowcase.detected}</span>
                   </li>
                 </ul>
               </div>
@@ -295,19 +303,19 @@ export default function ProductShowcase() {
                     <span className="text-[10px] text-zinc-500 font-bold uppercase">/ 100</span>
                   </div>
                 </div>
-                <h4 className="text-emerald-400 font-extrabold text-lg">Excellent Resume!</h4>
+                <h4 className="text-emerald-400 font-extrabold text-lg">{tProductShowcase.excellent}</h4>
               </div>
 
               <div className="space-y-3.5">
                 <div className="flex justify-between items-center text-xs text-zinc-400">
-                  <span className="font-medium">Category Breakdown</span>
+                  <span className="font-medium">{tProductShowcase.categories}</span>
                 </div>
                 {[
-                  { label: "ATS Compatibility", score: 25, max: 25, color: "bg-emerald-500" },
-                  { label: "Content Optimization", score: 32, max: 35, color: "bg-emerald-500" },
-                  { label: "Writing Style", score: 9, max: 10, color: "bg-emerald-500" },
-                  { label: "Job Description Match", score: 20, max: 25, color: "bg-amber-500" },
-                  { label: "Format Readiness", score: 5, max: 5, color: "bg-emerald-500" },
+                  { label: criteria[0], score: 25, max: 25, color: "bg-emerald-500" },
+                  { label: criteria[1], score: 32, max: 35, color: "bg-emerald-500" },
+                  { label: criteria[2], score: 9, max: 10, color: "bg-emerald-500" },
+                  { label: criteria[3], score: 20, max: 25, color: "bg-amber-500" },
+                  { label: criteria[4], score: 5, max: 5, color: "bg-emerald-500" },
                 ].map((crit, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-[11px] font-semibold text-zinc-300">
@@ -353,7 +361,7 @@ export default function ProductShowcase() {
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-fuchsia-500/20 hover:shadow-fuchsia-500/30 transition-all hover:scale-[1.02]"
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  Generate Bullet
+                  {tProductShowcase.generateBullet}
                 </button>
               </div>
             </motion.div>

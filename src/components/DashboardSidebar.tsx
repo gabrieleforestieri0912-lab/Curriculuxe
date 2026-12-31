@@ -21,6 +21,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 interface DashboardSidebarProps {
   onNavigate?: () => void;
@@ -34,10 +35,10 @@ interface SidebarItem {
 }
 
 export default function DashboardSidebar({ onNavigate }: DashboardSidebarProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tDash = t.dashboard as Record<string, string>;
   const tNav = t.nav as Record<string, string>;
-  const pathname = usePathname();
+  const pathname = usePathname()?.replace(/^\/en(?=\/|$)/, "");
 
   // L'area di lavoro è l'unico punto di navigazione post-login: qui vivono
   // sia gli strumenti CV sia tutte le risorse, senza dover tornare alla
@@ -67,10 +68,10 @@ export default function DashboardSidebar({ onNavigate }: DashboardSidebarProps) 
       items: [
         { label: (tNav.careerMarket as string) || "Career Market", href: "/career-market", icon: Briefcase, match: (p) => p.startsWith("/career-market") },
         { label: (tNav.templates as string) || "Template CV", href: "/templates", icon: FileText, match: (p) => p.startsWith("/templates") },
-        { label: "Guide", href: "/guides", icon: BookOpen, match: (p) => p.startsWith("/guides") },
-        { label: "Roadmap", href: "/roadmaps", icon: Map, match: (p) => p.startsWith("/roadmaps") },
-        { label: "Progetti", href: "/projects", icon: FolderKanban, match: (p) => p.startsWith("/projects") },
-        { label: "Salaries", href: "/salaries", icon: Banknote, match: (p) => p.startsWith("/salaries") },
+        { label: tNav.guides, href: "/guides", icon: BookOpen, match: (p) => p.startsWith("/guides") },
+        { label: tNav.roadmaps, href: "/roadmaps", icon: Map, match: (p) => p.startsWith("/roadmaps") },
+        { label: tNav.projects, href: "/projects", icon: FolderKanban, match: (p) => p.startsWith("/projects") },
+        { label: tNav.salaries, href: "/salaries", icon: Banknote, match: (p) => p.startsWith("/salaries") },
         { label: (tNav.compare as string) || "Confronta", href: "/compare", icon: GitCompare, match: (p) => p.startsWith("/compare") },
         { label: (tNav.mcp as string) || "Connect AI", href: "/mcp", icon: Plug, match: (p) => p.startsWith("/mcp") },
       ],
@@ -91,7 +92,7 @@ export default function DashboardSidebar({ onNavigate }: DashboardSidebarProps) 
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={navHref(lang, item.href)}
                   prefetch
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}

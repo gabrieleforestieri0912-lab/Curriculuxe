@@ -266,7 +266,7 @@ export default function Dashboard() {
                         <div key={idx} className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 p-4 hover:bg-white/10 transition-all cursor-pointer">
                           <div>
                             <p className="text-white font-medium">{item.fileName as string || "CV Analizzato"}</p>
-                            <p className="text-zinc-500 text-xs">{new Date(item.createdAt as string).toLocaleDateString('it-IT')}</p>
+                            <p className="text-zinc-500 text-xs">{new Date(item.createdAt as string).toLocaleDateString(lang === "en" ? "en-US" : "it-IT")}</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <span className={`text-sm font-bold ${Number(item.score) >= 80 ? 'text-emerald-400' : Number(item.score) >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>

@@ -780,7 +780,7 @@ function StepSkills({ ob, answers, setAnswers, selectedRole, customSkill, setCus
           {answers.skills.filter((s) => !(selectedRole?.skills || []).includes(s)).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-200">
               {s}
-              <button onClick={() => toggleSkill(s)} aria-label={`Rimuovi ${s}`} className="hover:text-white">
+              <button onClick={() => toggleSkill(s)} aria-label={`${T("removeSkill")} ${s}`} className="hover:text-white">
                 <X className="w-3.5 h-3.5" />
               </button>
             </span>

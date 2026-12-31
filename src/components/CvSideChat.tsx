@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Send, Sparkles, Loader2, CheckCheck } from "lucide-react";
 import Link from "next/link";
 import { MINI_CHAT_NAME } from "@/lib/miniChat";
+import { navHref } from "@/lib/seo";
 
 interface ChatMsg {
   role: "user" | "assistant";
@@ -183,7 +184,7 @@ export default function CvSideChat({ cvId, lang = "it", onCvUpdated }: CvSideCha
         {noCredits && (
           <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-200 flex items-center justify-between gap-2">
             <span>{en ? "Out of credits for chat." : "Crediti esauriti per la chat."}</span>
-            <Link href="/#pricing" className="font-semibold underline underline-offset-2 shrink-0">
+            <Link href={navHref(lang, "/#pricing")} className="font-semibold underline underline-offset-2 shrink-0">
               {en ? "Upgrade" : "Ricarica"}
             </Link>
           </div>

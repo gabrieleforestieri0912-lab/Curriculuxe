@@ -25,7 +25,7 @@ export default function HowItWorks() {
             {tHowItWorks.title as string}
           </h2>
           <p className="text-zinc-400 text-lg max-w-xl mx-auto">
-            Tre semplici passaggi per il curriculum perfetto.
+            {tHowItWorks.subtitle as string}
           </p>
         </motion.div>
 

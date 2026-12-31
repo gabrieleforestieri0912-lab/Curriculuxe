@@ -12,6 +12,7 @@ export const resources: ResourceMeta[] = [
     label: "Guide",
     navLabel: "Guide",
     description: "Guide operative per CV, ATS, cover letter, colloqui e negoziazione.",
+    en: { navLabel: "Guides", description: "Practical guides on resumes, ATS, cover letters, interviews and negotiation." },
   },
   {
     slug: "roadmaps",
@@ -19,6 +20,7 @@ export const resources: ResourceMeta[] = [
     label: "Roadmap di carriera",
     navLabel: "Roadmap di carriera",
     description: "Percorsi per ruolo con tappe, progetti e criteri di verifica.",
+    en: { navLabel: "Career roadmaps", description: "Role-by-role paths with milestones, projects and checks." },
   },
   {
     slug: "projects",
@@ -26,6 +28,7 @@ export const resources: ResourceMeta[] = [
     label: "Progetti da portfolio",
     navLabel: "Progetti da portfolio",
     description: "Progetti da costruire per dimostrare una skill nel CV.",
+    en: { navLabel: "Portfolio projects", description: "Projects to build to prove a skill on your resume." },
   },
   {
     slug: "salaries",
@@ -33,6 +36,7 @@ export const resources: ResourceMeta[] = [
     label: "Stipendi tech",
     navLabel: "Stipendi tech",
     description: "Fasce salariali dagli annunci verificati del Career Market.",
+    en: { navLabel: "Tech salaries", description: "Salary ranges from verified Career Market postings." },
   },
   {
     slug: "compare",
@@ -40,6 +44,7 @@ export const resources: ResourceMeta[] = [
     label: "Confronto",
     navLabel: "Confronto",
     description: "Cosa Curriculuxe fa, cosa no, e cosa fanno i builder generici.",
+    en: { navLabel: "Comparison", description: "What Curriculuxe does, what it doesn't, and what generic builders do." },
   },
   {
     slug: "about",
@@ -47,6 +52,7 @@ export const resources: ResourceMeta[] = [
     label: "Chi siamo",
     navLabel: "Chi siamo",
     description: "Missione, principi e come trattiamo i tuoi dati.",
+    en: { navLabel: "About us", description: "Mission, principles and how we handle your data." },
   },
 ];
 

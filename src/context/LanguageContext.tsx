@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getTranslations, defaultLanguage, supportedLanguages } from "@/lib/i18n";
+import { hasEnglishVersion } from "@/lib/seo";
 
 export const LANG_COOKIE = "curriculuxe-lang";
 const LANG_STORAGE_KEY = "curriculuxe:lang";
@@ -95,11 +96,6 @@ function persistLanguage(newLang: string) {
   } catch (_e) {
     // ignore
   }
-  try {
-    document.documentElement.lang = newLang;
-  } catch (_e) {
-    // ignore
-  }
 }
 
 /**
@@ -122,10 +118,15 @@ export function LanguageProvider({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  // Con `lang` la pagina vive sotto un URL localizzato (`/en/...`): la lingua
-  // arriva dal server, niente auto-detect, cosi' il crawler vede l'HTML giusto.
-  const [lang, setLang] = useState<string>(fixedLang || defaultLanguage);
+  const path = pathname || "/";
+  // Dove esistono le due versioni decide l'URL, cosi' il crawler vede l'HTML
+  // giusto. Dashboard e pagine senza gemella `/en` seguono la preferenza.
+  const urlLang =
+    !fixedLang || (fixedLang === defaultLanguage && !hasEnglishVersion(path)) ? null : fixedLang;
+  const isApp = path.startsWith("/dashboard");
+  const [preferred, setPreferred] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const lang = urlLang || preferred || defaultLanguage;
 
   useEffect(() => {
     try {
@@ -136,37 +137,36 @@ export function LanguageProvider({
     } catch (_e) {
       // ignore
     }
-    if (fixedLang) {
-      setReady(true);
-      return;
-    }
-    const saved = getSavedLanguage();
-    const next = saved || detectLanguageFromBrowser();
-    if (next !== defaultLanguage) setLang(next);
-    try {
-      document.documentElement.lang = next;
-    } catch (_e) {
-      // ignore
-    }
+    // Chi arriva da `/en` ritrova l'inglese anche in dashboard dopo il login.
+    if (fixedLang === "en") persistLanguage("en");
+    // Il browser si consulta solo nell'app: sulle pagine pubbliche i crawler
+    // (navigator in inglese) vedrebbero menu inglesi su contenuti italiani.
+    setPreferred(getSavedLanguage() || (isApp ? detectLanguageFromBrowser() : null));
     setReady(true);
-  }, [fixedLang]);
+  }, [fixedLang, isApp]);
+
+  useEffect(() => {
+    // Senza gemella `/en` il contenuto e' tradotto solo in dashboard, analyze e success.
+    const translated = isApp || path === "/analyze" || path === "/success";
+    document.documentElement.lang = urlLang || (translated ? lang : defaultLanguage);
+  }, [urlLang, isApp, path, lang]);
 
   const changeLanguage = useCallback(
     (newLang: string) => {
       if (!isSupportedLanguage(newLang)) return;
       persistLanguage(newLang);
-      if (fixedLang && newLang !== fixedLang) {
-        router.push(swapLanguagePath(pathname || "/", newLang));
-        return;
-      }
-      setLang(newLang);
+      setPreferred(newLang);
       fetch("/api/auth/language", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: newLang }),
+        keepalive: true,
       }).catch(() => {});
+      if (urlLang && newLang !== urlLang) {
+        router.push(swapLanguagePath(path, newLang));
+      }
     },
-    [fixedLang, pathname, router]
+    [urlLang, path, router]
   );
 
   const t = getTranslations(lang);

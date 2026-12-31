@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 export default function SuccessPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tSuccess = t.success as Record<string, string>;
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -93,7 +94,7 @@ export default function SuccessPage() {
 
           <h1 className="text-2xl font-bold text-white mb-4">{tSuccess.title}</h1>
           <p className="text-zinc-300 mb-6">
-            {creditsUpdated ? tSuccess.subtitle : (tSuccess as Record<string, string>).waitingCredits || "Stiamo confermando il pagamento..."}
+            {creditsUpdated ? tSuccess.subtitle : tSuccess.waitingCredits}
           </p>
 
           <div className="space-y-3">
@@ -104,7 +105,7 @@ export default function SuccessPage() {
               {tSuccess.backDashboard}
             </button>
             <button
-              onClick={() => router.push("/")}
+              onClick={() => router.push(navHref(lang, "/"))}
               className="btn-secondary w-full py-3 rounded-full font-medium"
             >
               {tSuccess.backHome}

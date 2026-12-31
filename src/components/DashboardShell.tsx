@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardSidebar from "@/components/DashboardSidebar";
+import { useLanguage } from "@/context/LanguageContext";
 
 /**
  * Guscio di tutte le pagine /dashboard/*: stesso sfondo della landing,
@@ -12,6 +13,7 @@ import DashboardSidebar from "@/components/DashboardSidebar";
  * usano padding superiore ridotto. Su mobile la sidebar diventa drawer.
  */
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -61,7 +63,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 <span className="text-sm font-bold text-white">Curriculuxe</span>
                 <button
                   onClick={() => setMobileOpen(false)}
-                  aria-label="Chiudi menu"
+                  aria-label={(t.nav as Record<string, string>).closeMenu}
                   className="p-2 rounded-xl bg-white/5 border border-white/10 text-zinc-400 hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />

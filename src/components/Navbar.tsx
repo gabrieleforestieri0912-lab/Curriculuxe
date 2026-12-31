@@ -24,7 +24,10 @@ import {
   GitCompare
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { languages } from "@/lib/i18n";
 import { navHref } from "@/lib/seo";
+import { resources } from "@/content/resources";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 interface UserData {
   name?: string;
@@ -50,9 +53,18 @@ interface NavLink {
   children?: NavChild[];
 }
 
+const RESOURCE_ICONS: Record<string, NavChild["icon"]> = {
+  guides: FileText,
+  roadmaps: Map,
+  projects: LayoutDashboard,
+  salaries: Banknote,
+  compare: GitCompare,
+  about: FileText,
+};
+
 export default function Navbar() {
   const router = useRouter();
-  const { t, lang } = useLanguage();
+  const { t, lang, changeLanguage } = useLanguage();
   const tNav = t.nav as Record<string, string>;
   const [user, setUser] = useState<UserData | null>(null);
   const [showMenu, setShowMenu] = useState(false);
@@ -141,7 +153,7 @@ export default function Navbar() {
     setUser(null);
     setShowMenu(false);
     setIsMobileOpen(false);
-    router.push("/login");
+    router.push(navHref(lang, "/login"));
   };
 
   const handleToggleMenu = () => {
@@ -188,14 +200,10 @@ export default function Navbar() {
     {
       label: (tNav.resources as string) || "Risorse",
       href: "/guides",
-      children: [
-        { label: "Guide", description: "CV, ATS, cover letter, colloqui e negoziazione", href: "/guides", icon: FileText },
-        { label: "Roadmap di carriera", description: "Tappe e criteri di verifica per ruolo", href: "/roadmaps", icon: Map },
-        { label: "Progetti da portfolio", description: "Cosa costruire per dimostrare una skill", href: "/projects", icon: LayoutDashboard },
-        { label: "Stipendi tech", description: "Fasce dagli annunci verificati, con fonte e n", href: "/salaries", icon: Banknote },
-        { label: "Confronto", description: "Cosa facciamo, cosa no, e cosa fanno i builder generici", href: "/compare", icon: GitCompare },
-        { label: "Chi siamo", description: "Missione, principi, privacy e contatti", href: "/about", icon: FileText },
-      ],
+      children: resources.map((resource) => {
+        const { navLabel, description } = lang === "en" ? resource.en : resource;
+        return { label: navLabel, description, href: resource.href, icon: RESOURCE_ICONS[resource.slug] };
+      }),
     },
     { label: tNav.pricing as string, href: "/pricing" },
   ];
@@ -219,7 +227,7 @@ export default function Navbar() {
     >
       <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
         <p style={{ color: "white", fontSize: "14px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {user?.name || "Utente"}
+          {user?.name || tNav.user}
         </p>
         <p style={{ color: "#a1a1aa", fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: "4px" }}>{user?.email}</p>
         {user?.credits !== undefined && (
@@ -275,7 +283,7 @@ export default function Navbar() {
             sotto la barra restando leggibile. */}
         <div className="max-w-7xl mx-auto rounded-full border border-white/10 bg-[#0b0b14]/80 backdrop-blur-xl shadow-lg shadow-black/30 px-4 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-3">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group min-w-0">
+          <Link href={navHref(lang, "/")} className="flex items-center gap-2 group min-w-0">
             <Image
               src="/curriculuxe.png"
               alt="Logo Curriculuxe"
@@ -392,6 +400,9 @@ export default function Navbar() {
 
           {/* Right action area */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden lg:block">
+              <LanguageSwitcher />
+            </div>
             {user ? (
               <div className="flex items-center gap-3">
                 {user.credits !== undefined && (
@@ -410,7 +421,7 @@ export default function Navbar() {
                     onClick={handleToggleMenu}
                     aria-haspopup="menu"
                     aria-expanded={showMenu}
-                    aria-label={user?.name ? `Menu utente di ${user.name}` : "Menu utente"}
+                    aria-label={user?.name ? `${tNav.userMenu}: ${user.name}` : tNav.userMenu}
                     className="w-8 h-8 rounded-full overflow-hidden border border-white/10 hover:border-fuchsia-500/40 transition-colors cursor-pointer flex items-center justify-center bg-zinc-800"
                   >
                     {user.picture ? (
@@ -436,7 +447,7 @@ export default function Navbar() {
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               aria-expanded={isMobileOpen}
               aria-controls={isMobileOpen ? "mobile-menu" : undefined}
-              aria-label={isMobileOpen ? "Chiudi menu" : "Apri menu"}
+              aria-label={isMobileOpen ? tNav.closeMenu : tNav.openMenu}
               className="md:hidden p-2 rounded-full bg-white/5 border border-white/8 text-zinc-400 hover:text-white transition-all"
             >
               {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -540,6 +551,23 @@ export default function Navbar() {
                       </Link>
                     );
                   })}
+                </div>
+
+                <div className="border-t border-white/5 pt-4 mt-2 grid grid-cols-2 gap-2">
+                  {Object.entries(languages).map(([code, language]) => (
+                    <button
+                      key={code}
+                      onClick={() => changeLanguage(code)}
+                      aria-pressed={lang === code}
+                      className={`p-3 rounded-xl border text-xs font-semibold transition-all ${
+                        lang === code
+                          ? "bg-indigo-500/15 border-indigo-500/30 text-white"
+                          : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {language.label}
+                    </button>
+                  ))}
                 </div>
 
                 {user && (

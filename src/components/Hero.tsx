@@ -12,17 +12,16 @@ import CvComposer from "@/components/CvComposer";
 import PillSelect from "@/components/PillSelect";
 
 const highlights = [
-  { value: "91/100", label: "Score ATS medio", tone: "text-emerald-300" },
-  { value: "< 2 min", label: "Per un CV ottimizzato", tone: "text-indigo-300" },
-  { value: "16", label: "Template ATS-safe", tone: "text-fuchsia-300" },
+  { value: "91/100", labelKey: "statAts", tone: "text-emerald-300" },
+  { value: "< 2 min", labelKey: "statTime", tone: "text-indigo-300" },
+  { value: "15", labelKey: "statTemplates", tone: "text-fuchsia-300" },
 ];
-
-const trustPoints = ["Gratis per iniziare", "Nessuna carta richiesta", "Export PDF incluso"];
 
 export default function Hero() {
   const router = useRouter();
   const { t, lang } = useLanguage();
   const tHero = t.hero as Record<string, string>;
+  const trustPoints = (t.hero as { trust: string[] }).trust;
   const [composerText, setComposerText] = useState("");
   const [composerMode, setComposerMode] = useState<"analyze" | "generate" | "interview">("analyze");
   const [composerTemplate, setComposerTemplate] = useState("moderno");
@@ -157,18 +156,18 @@ export default function Hero() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
               {highlights.map((item, index) => (
                 <motion.div
-                  key={item.label}
+                  key={item.labelKey}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.45 + index * 0.12 }}
                 >
                   <p className={`text-2xl sm:text-3xl font-bold ${item.tone}`}>{item.value}</p>
-                  <p className="text-zinc-400 text-xs sm:text-sm mt-1">{item.label}</p>
+                  <p className="text-zinc-400 text-xs sm:text-sm mt-1">{tHero[item.labelKey]}</p>
                 </motion.div>
               ))}
             </div>
             <p className="text-center text-zinc-500 text-xs mt-4">
-              {tHero.jobMatchTitle as string} · <Link href="#demo-reale" className="text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">guarda l&apos;esempio reale qui sotto</Link>
+              {tHero.jobMatchTitle as string} · <Link href="#demo-reale" className="text-fuchsia-300 hover:text-fuchsia-200 underline underline-offset-4">{tHero.seeExample}</Link>
             </p>
           </div>
         </motion.div>

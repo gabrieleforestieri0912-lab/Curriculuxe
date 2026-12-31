@@ -25,7 +25,7 @@ export default function FeedbackPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Errore durante l'invio");
+        throw new Error(data.error || tFeedback.sendError);
       }
 
       setStatus("success");

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 
 interface Questions {
   [key: string]: string[];
@@ -95,19 +96,19 @@ export default function InterviewPage() {
         const data = await res.json();
         let feedbackText = "";
         if (data.score) feedbackText += `**Score: ${data.score}/10**\n\n`;
-        if (data.strengths?.length) feedbackText += `\u2705 Punti di forza:\n${data.strengths.map((s: string) => `\u2022 ${s}`).join("\n")}\n\n`;
-        if (data.improvements?.length) feedbackText += `\uD83D\uDCA1 Aree di miglioramento:\n${data.improvements.map((s: string) => `\u2022 ${s}`).join("\n")}\n\n`;
-        if (data.starSuggestion) feedbackText += `\uD83D\uDCCC Metodo STAR:\n${data.starSuggestion}\n\n`;
-        if (data.improvedAnswer) feedbackText += `\u270D\uFE0F Versione migliorata:\n${data.improvedAnswer}`;
-        setFeedback(feedbackText || "Good answer! Consider using the STAR method for more impact.");
+        if (data.strengths?.length) feedbackText += `\u2705 ${tInterview.strengths}:\n${data.strengths.map((s: string) => `\u2022 ${s}`).join("\n")}\n\n`;
+        if (data.improvements?.length) feedbackText += `\uD83D\uDCA1 ${tInterview.improvements}:\n${data.improvements.map((s: string) => `\u2022 ${s}`).join("\n")}\n\n`;
+        if (data.starSuggestion) feedbackText += `\uD83D\uDCCC ${tInterview.starMethod}:\n${data.starSuggestion}\n\n`;
+        if (data.improvedAnswer) feedbackText += `\u270D\uFE0F ${tInterview.improvedAnswer}:\n${data.improvedAnswer}`;
+        setFeedback(feedbackText || tInterview.fallbackGood);
       } else if (res.status === 402) {
         setCreditsError(true);
         setFeedback(tInterview.noCredits);
       } else {
-        setFeedback("Try structuring your answer with the STAR method: Situation, Task, Action, Result.");
+        setFeedback(tInterview.fallbackStar);
       }
     } catch {
-      setFeedback("Focus on concrete examples and quantify your results when possible.");
+      setFeedback(tInterview.fallbackConcrete);
     }
 
     setHistory((prev) => [...prev, { q: questions[currentQuestion], a: answer }]);
@@ -268,7 +269,7 @@ export default function InterviewPage() {
 
                 {creditsError && (
                   <div className="mt-3 text-center">
-                    <Link href="/#pricing" className="underline font-medium text-pink-300 hover:text-pink-200 text-sm">
+                    <Link href={navHref(lang, "/#pricing")} className="underline font-medium text-pink-300 hover:text-pink-200 text-sm">
                       {tInterview.viewPricing}
                     </Link>
                   </div>

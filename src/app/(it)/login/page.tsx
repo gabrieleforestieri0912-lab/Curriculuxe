@@ -5,26 +5,13 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
+import { friendlyAuthError } from "@/lib/authErrors";
+import { navHref } from "@/lib/seo";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AuthBackdrop from "@/components/AuthBackdrop";
 
-function friendlyGoogleError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("provider") && m.includes("not enabled"))
-    return "Login con Google non attivo: abilita il provider Google su Supabase (Authentication → Providers).";
-  if (m.includes("redirect") || m.includes("redirect_uri") || m.includes("redirect uri"))
-    return "URL di ritorno non autorizzato: aggiungi l'URL del sito nei Redirect URL di Supabase e nella console Google.";
-  if (m.includes("popup closed") || m.includes("cancelled") || m.includes("access_denied"))
-    return "Accesso con Google annullato. Riprova.";
-  if (m.includes("missing code") || m.includes("missing_code") || m.includes("code verifier") || m.includes("pkce"))
-    return "Sessione di login scaduta: riprova a premere «Continua con Google».";
-  if (m.includes("configurazione supabase mancante"))
-    return "Configurazione Supabase mancante sul sito. Riprova più tardi.";
-  return message || "Accesso con Google non riuscito. Riprova.";
-}
-
 export default function Login() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const tAuth = t.auth as Record<string, string>;
   const tNav = (t as Record<string, Record<string, string>>).nav;
   const router = useRouter();
@@ -65,7 +52,7 @@ export default function Login() {
       // Redirect automatico a Google: se non parte, sblocca il bottone.
       setTimeout(() => setGoogleLoading(false), 8000);
     } catch (err) {
-      setError(friendlyGoogleError((err as Error).message));
+      setError(friendlyAuthError((err as Error).message, tAuth));
       setGoogleLoading(false);
     }
   };
@@ -74,10 +61,10 @@ export default function Login() {
     e.preventDefault();
     const errs: { email?: string; password?: string } = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = "Inserisci un indirizzo email valido";
+      errs.email = tAuth.errorInvalidEmail;
     }
     if (formData.password.length < 6) {
-      errs.password = "La password deve avere almeno 6 caratteri";
+      errs.password = tAuth.errorPassword;
     }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -100,7 +87,7 @@ export default function Login() {
       localStorage.setItem("user", JSON.stringify(data.user));
       router.push(getNext());
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyAuthError((err as Error).message, tAuth));
     } finally {
       setLoading(false);
     }
@@ -119,7 +106,7 @@ export default function Login() {
       const reason = params.get("reason");
       setError(
         reason
-          ? friendlyGoogleError(decodeURIComponent(reason))
+          ? friendlyAuthError(decodeURIComponent(reason), tAuth)
           : (tAuth.errorGeneric as string)
       );
       window.history.replaceState(null, "", window.location.pathname);
@@ -132,7 +119,7 @@ export default function Login() {
       <AuthBackdrop />
       <div className="absolute top-6 left-6 z-50">
         <Link
-          href="/"
+          href={navHref(lang, "/")}
           className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
         >
           <svg
@@ -179,7 +166,7 @@ export default function Login() {
                 aria-invalid={!!fieldErrors.email}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
                 className={`w-full bg-white/5 border rounded-lg px-4 py-3 text-white outline-none ${fieldErrors.email ? "border-red-500/60" : "border-white/10"}`}
-                placeholder="la.tua@email.com"
+                placeholder={tAuth.emailPlaceholder}
               />
               {fieldErrors.email && (
                 <p id="email-error" role="alert" className="text-red-400 text-xs mt-1">{fieldErrors.email}</p>
@@ -209,7 +196,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Nascondi password" : "Mostra password"}
+                  aria-label={showPassword ? tAuth.hidePassword : tAuth.showPassword}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors p-1"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -237,7 +224,7 @@ export default function Login() {
               aria-busy={loading}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-full font-semibold text-sm transition-all glow-border disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Accesso in corso..." : tAuth.loginButton}
+              {loading ? tAuth.loggingIn : tAuth.loginButton}
             </motion.button>
           </form>
 
@@ -246,8 +233,8 @@ export default function Login() {
               <div className="w-full border-t border-white/10" />
             </div>
             <div className="relative flex justify-center text-sm">
-                <span className="bg-[#07070d] px-3 text-zinc-400">
-                o continua con
+                <span className="bg-[#0c0c15] px-3 text-zinc-400">
+                {tAuth.orContinueWith}
               </span>
             </div>
           </div>
@@ -279,12 +266,12 @@ export default function Login() {
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l2.83-2.84C17.45 2.09 14.97 1 12 1 7.7 1 3.96 3.7 2.18 7.0l2.85 2.84C6.71 5.31 9.11 4.75 12 4.75z"
               />
             </svg>
-            {googleLoading ? "Accesso con Google..." : tAuth.loginGoogle}
+            {googleLoading ? tAuth.googleLoading : tAuth.loginGoogle}
           </motion.button>
 
           <p className="text-center text-sm text-zinc-400 mt-4">
             {tAuth.noAccount}{" "}
-            <Link href="/register" className="text-indigo-400 hover:underline">
+            <Link href={navHref(lang, "/register")} className="text-indigo-400 hover:underline">
               {tAuth.register}
             </Link>
           </p>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Cpu, CreditCard, ShieldCheck, Briefcase, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 import { faqIt, faqEn, type FAQCategory } from "@/lib/faq";
 
 const CATEGORIES: Array<{ id: FAQCategory | "all"; icon: typeof Cpu }> = [
@@ -143,7 +144,7 @@ export default function FAQ() {
                         <div className="px-5 sm:px-6 pb-5 pl-[3.25rem] sm:pl-[3.75rem]">
                           <p className="text-zinc-300 text-sm leading-relaxed">{item.a}</p>
                           <a
-                            href={cta.href}
+                            href={navHref(lang, cta.href)}
                             className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200 transition-colors"
                           >
                             {cta[locale]}

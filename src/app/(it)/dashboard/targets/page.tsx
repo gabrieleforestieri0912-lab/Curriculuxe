@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Trash2, ArrowLeft, Building2, BadgeCheck, AlertTriangle, ExternalLink, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import { navHref } from "@/lib/seo";
 import { listCatalogCompanies, getCompanyContext, TARGET_LIMITS } from "@/lib/companies";
 
 interface TargetRow {
@@ -183,7 +184,7 @@ export default function TargetsPage() {
             {targets.length >= limit && (
               <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 flex items-center justify-between gap-3">
                 <span>{T("limitReached")} ({limit}).</span>
-                <Link href="/#pricing" className="font-semibold underline underline-offset-2 shrink-0">
+                <Link href={navHref(lang, "/#pricing")} className="font-semibold underline underline-offset-2 shrink-0">
                   {T("upgrade")}
                 </Link>
               </div>

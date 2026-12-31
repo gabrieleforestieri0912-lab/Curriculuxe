@@ -1,6 +1,7 @@
 "use client";
 
 import { getTemplateById } from "@/lib/templates/cvTemplates";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface TemplatePreviewProps {
   templateId: string;
@@ -101,6 +102,7 @@ function HeaderPreview({ template: t }: { template: TemplateData }) {
 }
 
 function SidebarPreview({ template: t }: { template: TemplateData }) {
+  const tSample = useLanguage().t.templateSample as Record<string, string>;
   return (
     <div
       style={{
@@ -111,13 +113,13 @@ function SidebarPreview({ template: t }: { template: TemplateData }) {
         borderRight: "1px solid " + t.secondaryText + "20",
       } as React.CSSProperties}
     >
-      <SectionLabel text="Competenze" color={t.accentColor} />
+      <SectionLabel text={tSample.skills} color={t.accentColor} />
       <SkillsPreview template={t} compact />
       <div style={{ marginTop: 10 }}>
-        <SectionLabel text="Lingue" color={t.accentColor} />
+        <SectionLabel text={tSample.languages} color={t.accentColor} />
         <div style={{ fontSize: 7, color: t.textColor, marginTop: 3 }}>
-          <div>Italiano: Madrelingua</div>
-          <div>Inglese: C1</div>
+          <div>{tSample.language1}</div>
+          <div>{tSample.language2}</div>
         </div>
       </div>
     </div>
@@ -125,32 +127,33 @@ function SidebarPreview({ template: t }: { template: TemplateData }) {
 }
 
 function MainContent({ template: t }: { template: TemplateData }) {
+  const tSample = useLanguage().t.templateSample as Record<string, string>;
   return (
     <div style={{ flex: 1, padding: "10px 14px" }}>
-      <SectionLabel text="Profilo" color={t.accentColor} />
+      <SectionLabel text={tSample.profile} color={t.accentColor} />
       <div style={{ fontSize: 7, color: t.secondaryText, marginTop: 3, lineHeight: 1.5 }}>
-        Professionista con oltre 8 anni di esperienza nello sviluppo di applicazioni web enterprise.
+        {tSample.summary}
       </div>
 
       <div style={{ marginTop: 10 }}>
-        <SectionLabel text="Esperienza" color={t.accentColor} />
+        <SectionLabel text={tSample.experience} color={t.accentColor} />
         <div style={{ marginTop: 4 }}>
-          <ExperienceRow company="TechCorp Italia" role="Senior Developer" period="2021 - Presente" textColor={t.textColor} accentColor={t.accentColor} secondaryText={t.secondaryText} />
+          <ExperienceRow company="TechCorp Italia" role="Senior Developer" period={tSample.period} textColor={t.textColor} accentColor={t.accentColor} secondaryText={t.secondaryText} />
           <ExperienceRow company="Digital Agency" role="Full Stack Dev" period="2018 - 2021" textColor={t.textColor} accentColor={t.accentColor} secondaryText={t.secondaryText} />
         </div>
       </div>
 
       <div style={{ marginTop: 8 }}>
-        <SectionLabel text="Istruzione" color={t.accentColor} />
+        <SectionLabel text={tSample.education} color={t.accentColor} />
         <div style={{ fontSize: 7, color: t.textColor, marginTop: 3 }}>
           <span style={{ fontWeight: 600 }}>Politecnico di Milano</span>
-          <span style={{ color: t.secondaryText }}> — Laurea in Informatica, 2018</span>
+          <span style={{ color: t.secondaryText }}> — {tSample.degree}</span>
         </div>
       </div>
 
       {t.layout !== "two-column" && (
         <div style={{ marginTop: 8 }}>
-          <SectionLabel text="Competenze" color={t.accentColor} />
+          <SectionLabel text={tSample.skills} color={t.accentColor} />
           <SkillsPreview template={t} />
         </div>
       )}
