@@ -7,7 +7,7 @@ export type UsagePeriod = "daily" | "monthly";
 
 // Limiti mensili (atlas_turn: giornalieri) per piano. Il piano free è
 // volutamente stretto: pochi utilizzi di assaggio, poi upgrade o ricarica.
-const LIMITS: Record<string, Record<UsageFeature, number>> = {
+export const LIMITS: Record<string, Record<UsageFeature, number>> = {
   free: { tailoring: 2, cover_letter: 1, review: 3, atlas_turn: 0, behavioral: 0, system_design: 0, negotiation: 1 },
   starter: { tailoring: 30, cover_letter: 30, review: 25, atlas_turn: 50, behavioral: 50, system_design: 8, negotiation: 10 },
   pro: { tailoring: 150, cover_letter: 150, review: 100, atlas_turn: 200, behavioral: 200, system_design: 30, negotiation: 50 },

@@ -21,7 +21,9 @@ import {
   Award,
   Map,
   Banknote,
-  GitCompare
+  GitCompare,
+  LifeBuoy,
+  History
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { languages } from "@/lib/i18n";
@@ -200,10 +202,14 @@ export default function Navbar() {
     {
       label: (tNav.resources as string) || "Risorse",
       href: "/guides",
-      children: resources.map((resource) => {
-        const { navLabel, description } = lang === "en" ? resource.en : resource;
-        return { label: navLabel, description, href: resource.href, icon: RESOURCE_ICONS[resource.slug] };
-      }),
+      children: [
+        ...resources.map((resource) => {
+          const { navLabel, description } = lang === "en" ? resource.en : resource;
+          return { label: navLabel, description, href: resource.href, icon: RESOURCE_ICONS[resource.slug] };
+        }),
+        { label: tNav.docs as string, description: tNav.docsDesc as string, href: "/docs", icon: LifeBuoy },
+        { label: tNav.changelog as string, description: tNav.changelogDesc as string, href: "/changelog", icon: History },
+      ],
     },
     { label: tNav.pricing as string, href: "/pricing" },
   ];
@@ -281,7 +287,7 @@ export default function Navbar() {
         {/* Sfondo costante: niente flip al scroll, quindi nessun "salto" di
             opacita' / blur. Il blur e' sempre attivo, il contenuto scorre
             sotto la barra restando leggibile. */}
-        <div className="max-w-7xl mx-auto rounded-full border border-white/10 bg-[#0b0b14]/80 backdrop-blur-xl shadow-lg shadow-black/30 px-4 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto rounded-full border border-white/10 bg-[#0b0b14]/90 backdrop-blur-xl shadow-lg shadow-black/30 px-4 sm:px-7 py-3 sm:py-3.5 flex items-center justify-between gap-3">
           {/* Logo */}
           <Link href={navHref(lang, "/")} className="flex items-center gap-2 group min-w-0">
             <Image
@@ -340,7 +346,7 @@ export default function Navbar() {
                           className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50"
                         >
                           <div
-                            className={`rounded-2xl border border-white/10 bg-[#18181b]/95 backdrop-blur-xl shadow-lg shadow-black/30 p-2 ${
+                            className={`rounded-2xl border border-white/10 bg-[#18181b] shadow-lg shadow-black/30 p-2 ${
                               link.children.some((child) => child.description)
                                 ? "min-w-[320px]"
                                 : "min-w-[220px]"
@@ -464,7 +470,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: -8, height: 0 }}
                 animate={{ opacity: 1, y: 0, height: "auto" }}
                 exit={{ opacity: 0, y: -8, height: 0 }}
-                className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-lg shadow-black/30 overflow-hidden"
+                className="max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border border-white/10 bg-[#0b0b14] shadow-lg shadow-black/30"
               >
               <div className="px-6 py-6 space-y-4">
                 <div className="space-y-1">

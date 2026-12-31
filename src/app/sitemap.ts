@@ -2,6 +2,7 @@
 import { guides } from "@/content/guides";
 import { roadmaps } from "@/content/roadmaps";
 import { projects } from "@/content/projects";
+import { releases } from "@/content/changelog";
 import { jobCatalog } from "@/lib/jobs";
 import { absUrl, hasEnglishVersion } from "@/lib/seo";
 
@@ -28,6 +29,8 @@ const staticRoutes: Entry[] = [
   { path: "/roadmaps", priority: 0.7, changeFrequency: "monthly" },
   { path: "/salaries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/register", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/docs", priority: 0.6, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
+  { path: "/changelog", priority: 0.4, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
   { path: "/about", priority: 0.5, changeFrequency: "monthly" },
   { path: "/contatti", priority: 0.4, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
@@ -42,6 +45,8 @@ const englishRoutes: Entry[] = [
   { path: "/templates", priority: 0.8, changeFrequency: "monthly" },
   { path: "/mcp", priority: 0.7, changeFrequency: "monthly" },
   { path: "/register", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/docs", priority: 0.6, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
+  { path: "/changelog", priority: 0.4, changeFrequency: "monthly", lastModified: new Date(releases[0].date) },
   { path: "/about", priority: 0.5, changeFrequency: "monthly" },
 ];
 

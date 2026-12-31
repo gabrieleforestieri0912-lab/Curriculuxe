@@ -24,9 +24,9 @@ Le guide, il Career Market e i dati salariali sono disponibili solo in italiano.
 
 ## Prezzi
 - Free: analisi base + 3 crediti AI di prova
-- Starter: 4,99 €/mese — 50 crediti AI al mese (3,99 €/anno)
-- Pro: 6,99 €/mese — 500 crediti AI al mese (4,99 €/anno)
-- Enterprise: 9,99 €/mese — 2000 crediti AI al mese (6,99 €/anno)
+- Starter: 4,99 €/mese — 50 crediti AI al mese (3,99 €/mese con pagamento annuale)
+- Pro: 6,99 €/mese — 500 crediti AI al mese (4,99 €/mese con pagamento annuale)
+- Enterprise: 9,99 €/mese — 2000 crediti AI al mese (6,99 €/mese con pagamento annuale)
 
 ## Funzionalita (loop)
 1. Discover — digest giornaliero di offerte tra aziende verificate, con score 0-100
@@ -47,6 +47,8 @@ Le guide, il Career Market e i dati salariali sono disponibili solo in italiano.
 - [Confronta i tool](${absUrl("/compare")})
 - [Prezzi](${absUrl("/pricing")})
 - [MCP — Connect AI](${absUrl("/mcp")})
+- [Documentazione](${absUrl("/docs")})
+- [Changelog](${absUrl("/changelog")})
 - [Chi siamo](${absUrl("/about")})
 - [Registrati gratis](${absUrl("/register")})
 - [Privacy Policy](${absUrl("/privacy")})
@@ -61,7 +63,9 @@ ${guides.map((g) => `- [${g.title}](${absUrl(`/guides/${g.slug}`)})`).join("\n")
 - [Pricing](${absUrl("/en/pricing")})
 - [ATS-Friendly Resume Templates](${absUrl("/en/templates")})
 - [MCP — Connect AI](${absUrl("/en/mcp")})
-- [About](${absUrl("/about")})
+- [Documentation](${absUrl("/en/docs")})
+- [Changelog (EN)](${absUrl("/en/changelog")})
+- [About](${absUrl("/en/about")})
 - [Sign up free](${absUrl("/en/register")})
 
 ## MCP (Model Context Protocol)

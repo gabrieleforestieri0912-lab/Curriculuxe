@@ -18,6 +18,8 @@ import {
   Banknote,
   GitCompare,
   Plug,
+  LifeBuoy,
+  History,
   Settings,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -74,6 +76,8 @@ export default function DashboardSidebar({ onNavigate }: DashboardSidebarProps) 
         { label: tNav.salaries, href: "/salaries", icon: Banknote, match: (p) => p.startsWith("/salaries") },
         { label: (tNav.compare as string) || "Confronta", href: "/compare", icon: GitCompare, match: (p) => p.startsWith("/compare") },
         { label: (tNav.mcp as string) || "Connect AI", href: "/mcp", icon: Plug, match: (p) => p.startsWith("/mcp") },
+        { label: tNav.docs, href: "/docs", icon: LifeBuoy, match: (p) => p.startsWith("/docs") },
+        { label: tNav.changelog, href: "/changelog", icon: History, match: (p) => p.startsWith("/changelog") },
       ],
     },
   ];

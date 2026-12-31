@@ -274,6 +274,8 @@ const englishPaths = new Set([
   "/templates",
   "/mcp",
   "/about",
+  "/docs",
+  "/changelog",
   "/register",
   "/login",
 ]);

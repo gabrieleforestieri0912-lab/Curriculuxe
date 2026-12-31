@@ -55,6 +55,10 @@ const it: Record<string, unknown> = {
     roadmaps: "Roadmap",
     projects: "Progetti",
     salaries: "Stipendi",
+    docs: "Documentazione",
+    docsDesc: "Come funziona ogni parte di Curriculuxe.",
+    changelog: "Changelog",
+    changelogDesc: "Cosa è cambiato, e quando.",
   },
   common: {
     remove: "Rimuovi",
@@ -1074,6 +1078,10 @@ const en: Record<string, unknown> = {
     roadmaps: "Roadmaps",
     projects: "Projects",
     salaries: "Salaries",
+    docs: "Documentation",
+    docsDesc: "How every part of Curriculuxe works.",
+    changelog: "Changelog",
+    changelogDesc: "What changed, and when.",
   },
   common: {
     remove: "Remove",

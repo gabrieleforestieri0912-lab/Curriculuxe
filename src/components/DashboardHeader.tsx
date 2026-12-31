@@ -231,6 +231,8 @@ export default function DashboardHeader({
     if (pathname?.startsWith("/salaries")) return tNav.salaries;
     if (pathname?.startsWith("/compare")) return (tNav.compare as string) || "Confronta";
     if (pathname?.startsWith("/mcp")) return (tNav.mcp as string) || "Connect AI";
+    if (pathname?.startsWith("/docs")) return tNav.docs;
+    if (pathname?.startsWith("/changelog")) return tNav.changelog;
 
     return "Dashboard";
   })();

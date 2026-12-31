@@ -10,6 +10,7 @@ import { resources } from "@/content/resources";
 export default function Footer() {
   const { t, lang } = useLanguage();
   const tFooter = t.footer as Record<string, string>;
+  const tNav = t.nav as Record<string, string>;
 
   // Le etichette delle risorse arrivano da src/content/resources: sono le
   // stesse del menu e delle tab, quindi non possono divergere.
@@ -28,7 +29,11 @@ export default function Footer() {
     },
     {
       title: tFooter.resources as string,
-      links: resources.map((resource) => ({ label: lang === "en" ? resource.en.navLabel : resource.navLabel, href: resource.href })),
+      links: [
+        ...resources.map((resource) => ({ label: lang === "en" ? resource.en.navLabel : resource.navLabel, href: resource.href })),
+        { label: tNav.docs, href: "/docs" },
+        { label: tNav.changelog, href: "/changelog" },
+      ],
     },
     {
       title: tFooter.legal as string,
