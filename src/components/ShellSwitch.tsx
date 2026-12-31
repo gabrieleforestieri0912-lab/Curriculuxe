@@ -1,9 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import DashboardShell from "@/components/DashboardShell";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const noop = () => () => {};
+
+function hasCachedUser() {
+  try {
+    return Boolean(localStorage.getItem("user"));
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Guscio risorse sensibile al login.
@@ -15,14 +25,11 @@ import Footer from "@/components/Footer";
  * statiche restano intatte.
  */
 export default function ShellSwitch({ children }: { children: React.ReactNode }) {
-  // Lettura sincrona della cache: niente setState in effect per il valore iniziale.
-  const [loggedIn, setLoggedIn] = useState(() => {
-    try {
-      return Boolean(localStorage.getItem("user"));
-    } catch {
-      return false;
-    }
-  });
+  // Il primo render deve coincidere con l'HTML del server (guscio pubblico), altrimenti
+  // React scarta la pagina con l'errore #418: la cache si legge subito dopo.
+  const cached = useSyncExternalStore(noop, hasCachedUser, () => false);
+  const [rejected, setRejected] = useState(false);
+  const loggedIn = cached && !rejected;
 
   useEffect(() => {
     if (!loggedIn) return;
@@ -30,7 +37,7 @@ export default function ShellSwitch({ children }: { children: React.ReactNode })
     // Conferma server: se il cookie non è più valido, torna al guscio pubblico.
     fetch("/api/auth/me")
       .then((res) => {
-        if (!cancelled && !res.ok) setLoggedIn(false);
+        if (!cancelled && !res.ok) setRejected(true);
       })
       .catch(() => {
         // offline: resta il guscio scelto dalla cache

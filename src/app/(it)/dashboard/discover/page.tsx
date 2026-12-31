@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
@@ -77,6 +77,18 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
+const noop = () => () => {};
+
+function readSavedMarket(): string {
+  try {
+    const raw = localStorage.getItem("curriculuxe:job-prefs");
+    const market = raw ? (JSON.parse(raw) as { market?: unknown }).market : "";
+    return typeof market === "string" ? market : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function DiscoverPage() {
   const { t, lang } = useLanguage();
   const tDiscover = t.discover as Record<string, string>;
@@ -84,17 +96,11 @@ export default function DiscoverPage() {
   const router = useRouter();
 
   const [profile, setProfile] = useState("");
-  // Mercato iniziale dalle impostazioni (se l'utente l'ha scelto).
-  const [market, setMarket] = useState(() => {
-    try {
-      const raw = localStorage.getItem("curriculuxe:job-prefs");
-      if (!raw) return "";
-      const parsed = JSON.parse(raw) as { market?: unknown };
-      return typeof parsed.market === "string" ? parsed.market : "";
-    } catch {
-      return "";
-    }
-  });
+  // Mercato iniziale dalle impostazioni (se l'utente l'ha scelto), letto dopo il primo
+  // render: l'HTML del server non lo conosce.
+  const savedMarket = useSyncExternalStore(noop, readSavedMarket, () => "");
+  const [pickedMarket, setMarket] = useState<string | null>(null);
+  const market = pickedMarket ?? savedMarket;
   const [digest, setDigest] = useState<ScoredJob[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -130,13 +136,7 @@ export default function DiscoverPage() {
   );
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("curriculuxe:job-prefs");
-      const initialMarket = raw ? (JSON.parse(raw) as { market?: unknown }).market : "";
-      loadDigest("", typeof initialMarket === "string" ? initialMarket : "");
-    } catch {
-      loadDigest("", "");
-    }
+    loadDigest("", readSavedMarket());
   }, [loadDigest]);
 
   const handleRefresh = () => {
