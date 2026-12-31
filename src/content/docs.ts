@@ -210,6 +210,24 @@ export const docs: Record<"it" | "en", DocsText> = {
         open: { label: "Apri Discover", href: "/dashboard/discover" },
       },
       {
+        id: "agentcloud",
+        title: "Passare un CV ad AgentCloud",
+        blocks: [
+          { p: "AgentCloud è la piattaforma di agenti AI di Vertex Startup, che crea anche Curriculuxe. Se colleghi i due account, un agente può lavorare sul tuo CV: scrivere un post LinkedIn, un messaggio per un recruiter o le domande di un colloquio." },
+          {
+            list: [
+              ["Collegare", "Nelle impostazioni premi «Collega AgentCloud» e dai il consenso sul loro sito."],
+              ["Usare", "Apri un CV, premi «Passa a un agente», scegli l'agente e scrivi cosa deve fare."],
+              ["Cosa inviamo", "Il contenuto del CV e la tua richiesta. Nome, contatti e foto restano su Curriculuxe."],
+              ["Crediti", "Si usano quelli di AgentCloud, non quelli di Curriculuxe."],
+              ["Scollegare", "Dalle impostazioni, oppure eliminando la chiave «Curriculuxe» dal tuo account AgentCloud."],
+            ],
+          },
+          { note: "La risposta dell'agente non viene salvata e non modifica il CV: copiala prima di chiudere la finestra." },
+        ],
+        open: { label: "Apri le impostazioni", href: "/dashboard/settings" },
+      },
+      {
         id: "credits",
         title: "Crediti, piani e limiti",
         blocks: [
@@ -426,6 +444,24 @@ export const docs: Record<"it" | "en", DocsText> = {
           { p: "In settings you choose market, seniority and remote work only: Discover starts from those preferences." },
         ],
         open: { label: "Open Discover", href: "/dashboard/discover" },
+      },
+      {
+        id: "agentcloud",
+        title: "Handing a CV to AgentCloud",
+        blocks: [
+          { p: "AgentCloud is the AI agent platform by Vertex Startup, which also makes Curriculuxe. If you link the two accounts, an agent can work on your CV: write a LinkedIn post, a message to a recruiter or interview questions." },
+          {
+            list: [
+              ["Linking", "In settings press “Link AgentCloud” and give consent on their site."],
+              ["Using it", "Open a CV, press “Hand to an agent”, pick the agent and write what it should do."],
+              ["What we send", "The CV content and your request. Name, contact details and photo stay on Curriculuxe."],
+              ["Credits", "It uses your AgentCloud credits, not your Curriculuxe ones."],
+              ["Unlinking", "From settings, or by deleting the “Curriculuxe” key in your AgentCloud account."],
+            ],
+          },
+          { note: "The agent's answer is not saved and does not change your CV: copy it before closing the window." },
+        ],
+        open: { label: "Open settings", href: "/dashboard/settings" },
       },
       {
         id: "credits",

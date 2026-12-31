@@ -12,6 +12,7 @@ import CvHistoryPanel from "@/components/CvHistoryPanel";
 import CvSharePanel from "@/components/CvSharePanel";
 import { useCvAutosave, type SaveStatus } from "@/components/useCvAutosave";
 import CvTranslateButton from "@/components/CvTranslateButton";
+import AgentHandoff from "@/components/AgentHandoff";
 import CvLengthMeter from "@/components/CvLengthMeter";
 import { toCvDoc } from "@/lib/cvDoc";
 
@@ -302,6 +303,10 @@ export default function CVPage() {
                       <CvTranslateButton
                         cvId={String(params.id)}
                         language={doc.language}
+                        disabled={editor.status === "pending" || editor.status === "saving"}
+                      />
+                      <AgentHandoff
+                        cvId={String(params.id)}
                         disabled={editor.status === "pending" || editor.status === "saving"}
                       />
                     </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
+import { getConnection, revokeKey } from "@/lib/agentcloud";
 import { getRequestUser } from "@/lib/apiAuth";
 import { STRIPE } from "@/lib/stripe";
 
@@ -31,6 +32,9 @@ export async function GET(request: NextRequest) {
     const { data: rows, error } = await supabase.from(table).select("*").eq("userId", user.id);
     if (!error) data[table] = rows;
   }
+  // Solo l'account collegato: la chiave non si esporta.
+  const agentcloud = await getConnection(user.id);
+  if (agentcloud) data.agentcloud = { email: agentcloud.email };
 
   return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2), {
     headers: {
@@ -75,6 +79,10 @@ export async function DELETE(request: NextRequest) {
       }
     }
   }
+
+  // La riga del collegamento sparisce con l'utente; la chiave va spenta anche su AgentCloud.
+  const agentcloud = await getConnection(user.id);
+  if (agentcloud && !(await revokeKey(agentcloud.key))) console.warn("Chiave AgentCloud non revocata alla cancellazione");
 
   for (const table of USER_TABLES) {
     const { error } = await supabase.from(table).delete().eq("userId", user.id);

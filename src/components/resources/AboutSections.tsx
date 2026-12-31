@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { about } from "@/content/about";
-import type { SiteLang } from "@/lib/seo";
+import { maker, type SiteLang } from "@/lib/seo";
 
 /**
  * Contenuto della pagina Chi siamo, condiviso fra le due lingue.
@@ -105,6 +105,19 @@ export default function AboutSections({ lang }: { lang: SiteLang }) {
         >
           {lang === "en" ? "See the verified postings" : "Vedi gli annunci verificati"}
         </Link>
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-bold text-white mb-4">{content.makerTitle}</h2>
+        <p className="text-zinc-300 leading-relaxed">{content.makerBody}</p>
+        <a
+          href={maker.url}
+          target="_blank"
+          rel="noopener"
+          className="mt-4 inline-block text-sm font-semibold text-fuchsia-400 hover:text-fuchsia-300 transition-colors"
+        >
+          {lang === "en" ? "Visit Vertex Startup" : "Visita Vertex Startup"}
+        </a>
       </section>
 
       <section className="rounded-2xl border border-fuchsia-500/25 bg-fuchsia-500/[0.06] p-6">

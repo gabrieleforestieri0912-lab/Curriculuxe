@@ -363,7 +363,8 @@ Migrazioni da eseguire nel SQL Editor, in quest'ordine (tutte rieseguibili):
 1. `supabase-migration.sql` — tabelle di base
 2. `supabase-onboarding.sql`, `supabase-target-companies.sql`, `supabase-migration-usage-mcp.sql`, `supabase-migration-progress.sql`, `supabase-migration-interview-questions.sql`
 3. `supabase-migration-cv-builder.sql` — storico, sezioni, lingua e link pubblico dei CV
-4. `supabase-migration-security.sql` — sempre per ultima
+4. `supabase-migration-agentcloud.sql` — collegamento con AgentCloud
+5. `supabase-migration-security.sql` — sempre per ultima
 
 Tabelle principali:
 
@@ -395,6 +396,10 @@ Tabelle principali:
 | POST | `/api/cv/import` | CV da PDF/DOCX/LinkedIn |
 | GET/DELETE | `/api/account` | Esporta dati / elimina account |
 | POST | `/api/billing/portal` | Portale clienti Stripe |
+| GET/DELETE | `/api/agentcloud` | Stato / scollega AgentCloud |
+| POST | `/api/agentcloud/connect` | Avvia il consenso su AgentCloud (`/connect/curriculuxe`, PKCE) |
+| GET | `/api/agentcloud/callback` | Ritorno dal consenso, salva la chiave cifrata |
+| GET/POST | `/api/agentcloud/agents` | Elenco agenti / passa un CV a un agente |
 | GET | `/api/cv/[id]/versions` | Versioni per offerta |
 | POST | `/api/cv/analyze` | Analisi ATS |
 | POST | `/api/cv/generate` | Generazione CV |

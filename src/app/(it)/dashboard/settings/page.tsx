@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Download, LogOut, Trash2, UserRound } from "lucide-react";
+import AgentCloudSettings from "@/components/AgentCloudSettings";
 import { useLanguage } from "@/context/LanguageContext";
 import { navHref } from "@/lib/seo";
 import { languages } from "@/lib/i18n";
@@ -465,6 +466,8 @@ export default function SettingsPage() {
                 </span>
               </label>
             </motion.div>
+
+            <AgentCloudSettings />
 
             {/* Privacy e dati */}
             <motion.div

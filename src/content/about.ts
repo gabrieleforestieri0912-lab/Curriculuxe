@@ -19,6 +19,8 @@ export interface AboutContent {
   marketTitle: string;
   marketBody: string[];
   marketChecks: string[];
+  makerTitle: string;
+  makerBody: string;
   contactTitle: string;
   contactBody: string;
 }
@@ -109,6 +111,8 @@ export const about: Record<"it" | "en", AboutContent> = {
       "Gli annunci scaduti sono rimossi invece che lasciati a creare aspettative false",
       "Nessun posizionamento a pagamento: il posizionamento nell'elenco non si compra",
     ],
+    makerTitle: "Chi crea Curriculuxe",
+    makerBody: "Curriculuxe è creato da Vertex Startup, che sviluppa anche AgentCloud. I due prodotti si parlano: colleghi il tuo account e passi un CV a un agente.",
     contactTitle: "Parliamo",
     contactBody:
       "Domande, segnalazioni o richieste di cancellazione dei dati: scrivici dalla pagina contatti. Rispondiamo in italiano e in inglese.",
@@ -198,6 +202,8 @@ export const about: Record<"it" | "en", AboutContent> = {
       "Expired postings are removed instead of left to create false expectations",
       "No paid placement: position in the list cannot be bought",
     ],
+    makerTitle: "Who makes Curriculuxe",
+    makerBody: "Curriculuxe is made by Vertex Startup, which also builds AgentCloud. The two work together: link your account and hand a CV to an agent.",
     contactTitle: "Get in touch",
     contactBody:
       "Questions, reports or deletion requests: write from the contact page. We reply in English.",

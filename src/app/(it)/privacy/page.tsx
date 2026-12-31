@@ -114,6 +114,7 @@ export default function PrivacyPage() {
               <li><strong className="text-white">Vercel</strong> (hosting e analytics anonime): erogazione del sito.</li>
               <li><strong className="text-white">Stripe</strong> (pagamenti): gestione di checkout, abbonamenti e fatturazione.</li>
               <li><strong className="text-white">Resend</strong> (email): invio di comunicazioni di servizio.</li>
+              <li><strong className="text-white">AgentCloud</strong> (agenti AI di Vertex Startup): solo se lo colleghi e passi un CV a un agente. Riceve il contenuto del CV e la tua richiesta, senza nome, contatti e foto.</li>
               <li><strong className="text-white">Google</strong> (OAuth): autenticazione tramite il tuo account Google.</li>
               <li><strong className="text-white">Fornitore AI</strong>: elaborazione dei testi per analisi e generazione CV.</li>
             </ul>

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { navHref } from "@/lib/seo";
+import { maker, navHref } from "@/lib/seo";
 import { resources } from "@/content/resources";
 import { openCookiePreferences } from "@/components/CookieConsent";
 
@@ -112,7 +112,15 @@ export default function Footer() {
           className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
         >
           <p className="text-zinc-600 text-sm">
-            &copy; {new Date().getFullYear()} Curriculuxe. {tFooter.rights as string}
+            &copy; {new Date().getFullYear()} Curriculuxe. {tFooter.rights as string} {tFooter.madeBy}{" "}
+            <a
+              href={maker.url}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-zinc-400 hover:text-fuchsia-400 transition-colors"
+            >
+              {maker.name}
+            </a>
           </p>
           <div className="flex items-center gap-4">
             {/* Solo link verificabili: il repository GitHub e la pagina contatti.

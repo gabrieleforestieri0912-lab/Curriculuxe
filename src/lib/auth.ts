@@ -6,7 +6,7 @@ import type { User } from "@/lib/supabase/types";
 
 const DEV_FALLBACK_SECRET = "curriculuxe-dev-secret-change-in-production";
 
-function getJwtSecret(): string {
+export function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret && process.env.NODE_ENV === "production") {
     // In produzione un secret prevedibile rende i token forgiabili: meglio fallire.

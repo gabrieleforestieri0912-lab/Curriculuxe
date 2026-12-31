@@ -10,6 +10,9 @@ export const socialProfiles = {
   github: "https://github.com/gabvertex",
 };
 
+/** Chi crea Curriculuxe: firma nel footer, in Chi siamo e nei dati strutturati. */
+export const maker = { name: "Vertex Startup", url: "https://vertex-startup.vercel.app" };
+
 export type SiteLang = "it" | "en";
 
 export const siteLangs: SiteLang[] = ["it", "en"];
@@ -161,6 +164,7 @@ export function organizationSchema() {
     // I contatti passano dalla pagina /contatti: nessuna email personale
     // esposta nei dati strutturati.
     sameAs: [socialProfiles.github],
+    parentOrganization: { "@type": "Organization", ...maker },
   };
 }
 
