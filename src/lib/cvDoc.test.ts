@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cvFileName, splitItems, toCvDoc } from "@/lib/cvDoc";
+import { cvFileName, splitItems, hasPlaceholders, toCvDoc } from "@/lib/cvDoc";
 
 describe("toCvDoc", () => {
   it("unifica le varianti storiche dei campi", () => {
@@ -56,5 +56,13 @@ describe("foto profilo", () => {
     expect(showsPhoto(doc)).toBe(true);
     expect(showsPhoto({ ...doc, template: "ats" })).toBe(false);
     expect(showsPhoto({ ...doc, personalInfo: { ...doc.personalInfo, showPhoto: false } })).toBe(false);
+  });
+});
+
+describe("hasPlaceholders", () => {
+  it("riconosce le parti da completare e ignora le liste", () => {
+    const doc = (company: string) => toCvDoc({ summary: "Test", skills: "React, CSS", experience: [{ role: "Dev", company, period: "", description: "" }] });
+    expect(hasPlaceholders(doc("[Nome azienda]"))).toBe(true);
+    expect(hasPlaceholders(doc("Negozio Alfa"))).toBe(false);
   });
 });

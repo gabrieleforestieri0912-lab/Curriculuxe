@@ -7,7 +7,7 @@ const ai = vi.hoisted(() => ({ prompt: "" }));
 
 vi.mock("@/lib/apiAuth", () => ({ getRequestUser: () => ({ id: "u1" }) }));
 vi.mock("@/lib/credits", () => ({ consumeCredit: async () => ({ ok: true, credits: 2 }), refundCredit: vi.fn() }));
-vi.mock("@/lib/ai", () => ({
+vi.mock("@/lib/ai", () => ({ FACTS_RULE: "",
   callAIText: async (prompt: string) => {
     ai.prompt = prompt;
     return JSON.stringify({ reply: "Fatto", updates: { personalInfo: { name: "Ada", city: "Roma" } } });

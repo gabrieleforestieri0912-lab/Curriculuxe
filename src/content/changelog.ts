@@ -31,6 +31,7 @@ export const releases: Release[] = [
       ],
       improved: [
         "Se l'AI non risponde, il credito torna sul tuo saldo.",
+        "Se l'AI è occupata, la richiesta viene ripetuta da sola.",
         "Con il piano annuale ricevi subito i crediti di tutti i 12 mesi.",
         "Tutta l'interfaccia è tradotta, compresi i testi che restavano in italiano.",
         "Le sessioni scadono dopo 7 giorni.",
@@ -43,6 +44,7 @@ export const releases: Release[] = [
         "Chi ha già un abbonamento attivo non può più acquistarne per errore un secondo.",
         "L'accesso funziona anche per chi ha un nome con lettere accentate.",
         "Il Career Market diceva che gli annunci erano verificati: erano esempi, e ora è scritto chiaramente. Lo stesso vale per gli stipendi.",
+        "L'AI non inventa più numeri, aziende o contatti: dove manca un dato lascia uno spazio da completare.",
       ],
     },
     en: {
@@ -63,6 +65,7 @@ export const releases: Release[] = [
       ],
       improved: [
         "If the AI does not answer, the credit goes back to your balance.",
+        "If the AI is busy, the request is sent again automatically.",
         "On the yearly plan you get the credits for all 12 months right away.",
         "The whole interface is translated, including the text that stayed in Italian.",
         "Sessions expire after 7 days.",
@@ -75,6 +78,7 @@ export const releases: Release[] = [
         "If you already have an active subscription, you can no longer buy a second one by mistake.",
         "Signing in works for people with accented letters in their name.",
         "The Career Market said its postings were verified: they were samples, and it now says so clearly. The same goes for salaries.",
+        "The AI no longer makes up numbers, companies or contact details: where something is missing, it leaves a gap for you to fill.",
       ],
     },
   },

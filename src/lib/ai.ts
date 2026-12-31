@@ -6,12 +6,34 @@ import { pseudonymize } from "@/lib/aiPrivacy";
 const DEFAULT_API_URL = "https://api.xkiro.com/v1/chat/completions";
 const DEFAULT_MODEL = "qwen/qwen3.5-plus:free";
 const AI_TIMEOUT_MS = 30_000;
+const MAX_ATTEMPTS = 3;
+
+/** Regola comune a tutti i testi che parlano del candidato. */
+export const FACTS_RULE = `FATTI (vale più di ogni altra istruzione): usa solo fatti, numeri, strumenti, aziende, titoli e date presenti nei dati del candidato. Non inventarne e non stimarne: il candidato dovrà risponderne a un colloquio. Non attribuirgli competenze che compaiono solo nell'offerta. Dove un dato mancante renderebbe il testo più forte, lascia un segnaposto tra parentesi quadre che dica cosa inserire, es. "[di quanto sono calati i tempi?]".`;
+
+const METRIC = /[€$£]\s?(\d+(?:[.,]\d+)*)(?:\s?[kKmM]\b)?|(\d+(?:[.,]\d+)*)(?:\s?%|\s?[kKmM]?\s?€|x\b)/g;
+const digits = (n: string) => n.replace(/[.,]/g, "");
+
+/**
+ * Sostituisce con [X] percentuali, importi e moltiplicatori che non compaiono in `source`:
+ * il modello a volte li inventa anche se gli si dice di non farlo.
+ * shortcut: confronta solo le cifre, quindi "500K" scritto "500.000" viene coperto; se capita spesso, normalizzare le unita'.
+ */
+export function maskInventedMetrics(text: string, source: string): string {
+  const known = new Set((source.match(/\d+(?:[.,]\d+)*/g) ?? []).map(digits));
+  return text.replace(METRIC, (match, a?: string, b?: string) => {
+    const n = (a ?? b)!;
+    return known.has(digits(n)) ? match : match.replace(n, "[X]");
+  });
+}
 
 interface CallAIOptions {
   maxTokens?: number;
   temperature?: number;
   /** Lingua dei testi generati; i prompt sono in italiano. */
   lang?: string;
+  /** Dati veri del candidato: i numeri che non vi compaiono vengono tolti dalla risposta. */
+  source?: string;
 }
 
 async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: boolean): Promise<string | null> {
@@ -23,10 +45,8 @@ async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: 
 
   // Email e telefoni non lasciano mai il server: segnaposto all'andata, valori veri al ritorno.
   const { text, restore } = pseudonymize(prompt);
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-  try {
-    const response = await fetch(process.env.AI_API_URL || DEFAULT_API_URL, {
+  const send = () =>
+    fetch(process.env.AI_API_URL || DEFAULT_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -39,8 +59,17 @@ async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: 
         max_tokens: opts?.maxTokens ?? (json ? 2000 : 1500),
         temperature: opts?.temperature ?? (json ? 0.5 : 0.7),
       }),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
+
+  try {
+    let response = await send();
+    // xKiro accetta poche richieste insieme per tutto l'account: se e' occupato si aspetta e si riprova.
+    for (let attempt = 1; response.status === 429 && attempt < MAX_ATTEMPTS; attempt++) {
+      const seconds = Math.min(Number(response.headers.get("retry-after")) || 3, 8);
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 1000));
+      response = await send();
+    }
 
     if (!response.ok) {
       throw new Error(`AI provider HTTP error! status: ${response.status}`);
@@ -48,12 +77,12 @@ async function requestAI(prompt: string, opts: CallAIOptions | undefined, json: 
 
     const data = await response.json();
     const content = data?.choices?.[0]?.message?.content;
-    return typeof content === "string" && content.trim() ? restore(content) : null;
+    if (typeof content !== "string" || !content.trim()) return null;
+    const answer = restore(content);
+    return opts?.source === undefined ? answer : maskInventedMetrics(answer, opts.source);
   } catch (error) {
     console.warn("AI provider non disponibile:", error);
     return null;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 
@@ -63,7 +92,7 @@ export const callAIText = (prompt: string, opts?: CallAIOptions) => requestAI(pr
 const callAI = (prompt: string, opts?: CallAIOptions) =>
   requestAI(
     opts?.lang === "en"
-      ? `${prompt}\n\nLANGUAGE (overrides any language above): write every text value in English. Keep the JSON keys, and the values Alto, Medio and Basso, exactly as given.`
+      ? `${prompt}\n\nLANGUAGE (overrides any language above): write every text value in English, including the placeholders in square brackets (e.g. "[Company name]", "[Period]"). Keep the JSON keys, and the values Alto, Medio and Basso, exactly as given.`
       : prompt,
     opts,
     true
@@ -88,6 +117,8 @@ Analizza la risposta e fornisci:
 4. Un suggerimento su come applicare il metodo STAR (Situazione, Task, Azione, Risultato)
 5. Una versione migliorata della risposta
 
+${FACTS_RULE}
+
 Rispondi in formato JSON:
 {
   "score": <numero 1-10>,
@@ -98,7 +129,7 @@ Rispondi in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang });
+    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang, source: `${question} ${answer}` });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {
@@ -118,24 +149,26 @@ Bullet point originale: "${bullet}"
 Ruolo target: "${role}"
 Job Description: "${jobDescription || 'N/A'}"
 
-Riscrivi questo bullet point per massimizzare l'impatto:
-- Usa il formato: Azione + Strumento/Metodo + Risultato Misurabile
-- Aggiungi metriche e numeri dove possibile (es. "40%", "3x", "€500K")
+Riscrivi questo bullet point in modo più chiaro ed efficace:
+- Usa il formato: Azione + Strumento/Metodo + Risultato
+- Se il bullet non cita un risultato non sceglierlo tu: chiudi con il solo segnaposto "[quale risultato hai ottenuto? con un numero vero]"
 - Usa verbi d'azione forti
-- Allinea il linguaggio alla job description
-- Rendi l'esperienza più senior e d'impatto
+- La job description serve solo a scegliere le parole: non aggiungere attività, strumenti, standard o miglioramenti che il bullet non cita, nemmeno se l'offerta li chiede
+- Non gonfiare il ruolo o la responsabilità
+
+${FACTS_RULE}
 
 Rispondi in formato JSON:
 {
   "original": "<testo originale>",
-  "rewritten": "<versione riscritta con metriche e impatto>",
-  "metricsAdded": ["<es. Riduzione del 40% dei costi>", "<es. Gestione team di 5 persone>"],
+  "rewritten": "<versione riscritta, con segnaposto dove manca un dato>",
+  "metricsAdded": ["<solo numeri già presenti nel testo originale; lista vuota se non ce ne sono>"],
   "tone": "<senior/mid/junior>",
   "explanation": "<breve spiegazione delle modifiche>"
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1200, temperature: 0.6 });
+    const response = await callAI(prompt, { maxTokens: 1200, temperature: 0.6, source: bullet });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {
@@ -163,6 +196,8 @@ Genera un professional summary (2-4 frasi) per la sezione "Profilo" del CV che:
 - Comunichi il valore unico del candidato
 - Abbia un tono ${tone || 'professionale'} e orientato ai risultati
 
+${FACTS_RULE}
+
 Rispondi in formato JSON:
 {
   "summary": "<professional summary di 2-4 frasi>",
@@ -171,7 +206,7 @@ Rispondi in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1200, temperature: 0.6 });
+    const response = await callAI(prompt, { maxTokens: 1200, temperature: 0.6, source: `${JSON.stringify(experiences || [])} ${skills || ""}` });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {
@@ -183,20 +218,24 @@ Rispondi in formato JSON:
 const CV_SYSTEM_PROMPT = `Sei un resume writer professionista. Generi curriculum vitae COMPLETI e SOSTANZIOSI in formato JSON: un CV deve riempire almeno un'intera pagina, mai poche righe.
 
 REQUISITI MINIMI OBBLIGATORI (se mancano, il CV è inaccettabile):
-- "summary": professional summary di 3-4 frasi (minimo 40 parole), con anni di esperienza, settore, competenze chiave e valore distintivo.
-- "experience": MINIMO 2 voci (3 se il profilo indica 5+ anni di esperienza). OGNI voce ha una "description" di 3-5 frasi (minimo 40 parole) con risultati MISURABILI (percentuali, numeri, budget, dimensioni team, utenti). Mai descrizioni generiche di una riga.
-- "education": almeno 1 voce completa (istituzione, titolo, anno ed eventuali dettagli).
+- "summary": professional summary di 3-4 frasi (minimo 40 parole), con anni di esperienza, settore e competenze chiave. Niente risultati o meriti che la descrizione non cita.
+- "experience": MINIMO 2 voci (3 se il profilo indica 5+ anni di esperienza). OGNI voce ha una "description" di 3-5 frasi (minimo 40 parole) su attività, strumenti e responsabilità tipiche del ruolo descritto, più un segnaposto per il risultato, es. "[risultato ottenuto, con un numero vero]". Mai descrizioni generiche di una riga.
+- "education": almeno 1 voce; istituzione, titolo e anno solo se indicati, altrimenti segnaposto.
 - "skills": MINIMO 10 skill pertinenti al ruolo, separate da virgola.
-- "languages": livello per ogni lingua citata (mai voci vuote).
-- "certifications": pertinenti al settore, oppure stringa vuota (mai placeholder tipo "Cert1").
-- TOTALE: il CV completo deve superare le 350 parole. Sii concreto e specifico, mai generico.
+- "languages": solo le lingue indicate, con il livello se indicato e "[livello]" se manca.
+- "certifications": solo quelle indicate, altrimenti stringa vuota.
+- "personalInfo": solo i dati indicati, altrimenti stringa vuota. Mai nomi, email o telefoni di fantasia.
+- "company" e "period": se non indicati scrivi "[Nome azienda]" e "[Periodo]". Mai aziende di fantasia.
+- TOTALE: il CV completo deve superare le 250 parole. Sii concreto e specifico, mai generico.
+
+${FACTS_RULE}
 
 Il JSON deve avere questa struttura ESATTA:
 {
   "personalInfo": { "name": "", "email": "", "phone": "", "city": "" },
   "summary": "Professional summary di 3-4 frasi",
   "experience": [
-    { "company": "Nome Azienda", "role": "Ruolo", "period": "Mese Anno - Mese Anno", "description": "3-5 frasi con risultati misurabili" }
+    { "company": "Nome Azienda", "role": "Ruolo", "period": "Mese Anno - Mese Anno", "description": "3-5 frasi" }
   ],
   "education": [
     { "institution": "Università", "degree": "Titolo di Studio", "year": "Anno" }
@@ -233,20 +272,21 @@ export function isSubstantialCV(cv: Record<string, unknown> | null): boolean {
   if (countWords(cv.summary) < 35) return false;
   const skills = typeof cv.skills === "string" ? cv.skills.split(",").map((s) => s.trim()).filter(Boolean) : [];
   if (skills.length < 8) return false;
-  return cvWordCount(cv) >= 300;
+  // Una soglia piu' alta spinge il modello a riempire con cose non vere.
+  return cvWordCount(cv) >= 200;
 }
 
 export async function generateCVWithAI(prompt: string, lang?: string): Promise<Record<string, unknown> | null> {
   const userPrompt = `Descrizione del profilo: ${prompt}
 
-Genera un CV completo e professionale basato su questa descrizione. Dedici gli anni di esperienza citati (se non indicati, ipotizza un percorso credibile con almeno 2 ruoli in progressione) e includi:
-- Esperienze lavorative dettagliate con descrizioni di 3-5 frasi che includono risultati misurabili
+Genera un CV completo e professionale basato su questa descrizione. Usa gli anni di esperienza citati. Se i ruoli indicati sono meno di 2, aggiungi una voce da completare con azienda e periodo come segnaposto. Includi:
+- Esperienze lavorative dettagliate con descrizioni di 3-5 frasi
 - Almeno 10 skill tecniche e soft skills pertinenti
 - Un summary professionale convincente di 3-4 frasi
-- Istruzione appropriata e completa`;
+- Istruzione, con segnaposto per ciò che non è indicato`;
 
   try {
-    const first = await callAI(`${CV_SYSTEM_PROMPT}\n\n${userPrompt}`, { maxTokens: 4000, temperature: 0.7, lang });
+    const first = await callAI(`${CV_SYSTEM_PROMPT}\n\n${userPrompt}`, { maxTokens: 4000, temperature: 0.7, lang, source: prompt });
     if (first) {
       const parsed = JSON.parse(first) as Record<string, unknown>;
       if (isSubstantialCV(parsed)) return parsed;
@@ -254,8 +294,8 @@ Genera un CV completo e professionale basato su questa descrizione. Dedici gli a
     // Retry: il primo tentativo era troppo stringato, chiedi esplicitamente di espandere.
     console.warn("CV generato troppo stringato, retry con richiesta di espansione.");
     const retry = await callAI(
-      `${CV_SYSTEM_PROMPT}\n\n${userPrompt}\n\nIMPORTANTE: la bozza precedente era troppo corta. ESPANDI ogni sezione fino ai minimi richiesti (350+ parole totali, descrizioni da 3-5 frasi con metriche, minimo 10 skill).`,
-      { maxTokens: 4000, temperature: 0.7, lang }
+      `${CV_SYSTEM_PROMPT}\n\n${userPrompt}\n\nIMPORTANTE: la bozza precedente era troppo corta. ESPANDI ogni sezione fino ai minimi richiesti (250+ parole totali, descrizioni da 3-5 frasi, minimo 10 skill), sempre senza inventare numeri, aziende o date.`,
+      { maxTokens: 4000, temperature: 0.7, lang, source: prompt }
     );
     if (!retry) return null;
     const parsedRetry = JSON.parse(retry) as Record<string, unknown>;
@@ -376,7 +416,7 @@ Requisiti della cover letter:
 1. Deve citare 2-3 esperienze/risultati REALI del candidato, in modo specifico (azienda, ruolo, impatto), non generico.
 2. Deve collegare ogni esperienza citata ai requisiti dell'offerta.
 3. Massimo 200 parole, tono ${marketGuidance[market] || marketGuidance.italia}.
-4. Non inventare dati: usa solo quanto fornito. Se manca qualcosa, mantienilo generico ma credibile.
+4. Non inventare: niente numeri, risultati, responsabilità o competenze che non siano nei dati del candidato. Se un requisito dell'offerta non è coperto, non dire che lo è. Niente segnaposto: ciò che manca si omette.
 
 Rispondi SOLO in formato JSON:
 {
@@ -385,7 +425,7 @@ Rispondi SOLO in formato JSON:
 }`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang });
+    const response = await callAI(prompt, { maxTokens: 1500, temperature: 0.6, lang, source: `${JSON.stringify(cv)} ${jobDescription || ""}` });
     if (!response) return null;
     const parsed = JSON.parse(response);
     if (!parsed.coverLetter || !parsed.applicationEmail) return null;
@@ -441,12 +481,12 @@ Punti che il candidato vuole negoziare (es. RAL, bonus, equity, ferie, remote, b
 Genera:
 1. Un'email di negoziazione professionale e assertiva (mai aggressiva) in italiano, che:
    - ringrazia e mostra entusiasmo per il ruolo
-   - propone un range di compenso realistico basato su benchmark e sul profilo
+   - propone un range di compenso ragionevole rispetto a quello offerto e al profilo, senza citare statistiche o fonti
    - elenca 1-2 punti di negoziazione oltre alla RAL (bonus, equity, benefit, remote)
    - chiude con apertura al dialogo
 2. 4-5 talking points da usare in una call di negoziazione.
 3. Una proposta controfferta sintetica (una riga).
-4. 2-3 benchmark di mercato plausibili da citare.
+4. 2-3 dati di mercato da cercare prima della call, dicendo dove trovarli. Non scrivere cifre di mercato: non le conosci.
 
 Rispondi SOLO in formato JSON:
 {
@@ -454,7 +494,7 @@ Rispondi SOLO in formato JSON:
   "emailBody": "<corpo email completo>",
   "talkingPoints": ["<punto 1>", "<punto 2>", "<punto 3>", "<punto 4>"],
   "counterProposal": "<proposta in una riga>",
-  "benchmarks": ["<benchmark 1>", "<benchmark 2>", "<benchmark 3>"]
+  "benchmarks": ["<dato da cercare e dove 1>", "<dato da cercare e dove 2>"]
 }`;
 
   try {
@@ -666,6 +706,7 @@ REGOLE DI ACCURATEZZA (obbligatorie):
 - I punteggi devono essere coerenti tra loro e con il giudizio: un CV senza metriche non può superare 70 in atsScore; un CV senza keyword dell'offerta non può superare 60 in jobMatchScore.
 - "missingKeywords" deve contenere SOLO termini presenti nella Job Description e assenti nel CV.
 - "rewrittenBullets" devono riscrivere esperienze REALI del CV (stessa azienda/ruolo), mai inventarne di nuove.
+- ${FACTS_RULE}
 - Se non è fornita alcuna Job Description, valuta il CV in assoluto e metti jobMatchScore a null.
 
 Restituisci l'analisi ESCLUSIVAMENTE in formato JSON con questa esatta struttura:
@@ -715,7 +756,7 @@ ${cvText.substring(0, 4000)}
 RISPONDI SOLO CON IL JSON. NESSUN ALTRO TESTO.`;
 
   try {
-    const response = await callAI(prompt, { maxTokens: 3000, temperature: 0.3, lang });
+    const response = await callAI(prompt, { maxTokens: 3000, temperature: 0.3, lang, source: `${cvText} ${jobDescription || ""}` });
     if (!response) return null;
     return JSON.parse(response);
   } catch (error) {

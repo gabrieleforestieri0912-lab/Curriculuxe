@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { callAIText } from "@/lib/ai";
+import { callAIText, FACTS_RULE } from "@/lib/ai";
 import { getRequestUser } from "@/lib/apiAuth";
 import { consumeCredit, refundCredit } from "@/lib/credits";
 import { supabase } from "@/lib/supabase/client";
@@ -114,13 +114,13 @@ export async function POST(request: NextRequest) {
       ? `You are Atlas, an expert CV editor. You receive the user's CURRENT CV (JSON) and a change request.
 RULES:
 - Reply in English, concise (max ~120 words).
-- If the user asks for a change, apply it and put ONLY the changed fields in "updates" (allowed keys: summary, skills, languages, certifications, personalInfo, experience, education). Keep the same shape as the current CV. Never invent employers, degrees or dates: reuse what is already there unless the user provides new facts.
+- If the user asks for a change, apply it and put ONLY the changed fields in "updates" (allowed keys: summary, skills, languages, certifications, personalInfo, experience, education). Keep the same shape as the current CV. Never invent employers, degrees, dates, numbers or results: reuse what is already there unless the user provides new facts. If a result has no number, ask for it in "reply".
 - If no CV change is needed (question, advice), return "updates" as {} and answer helpfully.
 - Respond with ONLY a JSON object: {"reply": "...", "updates": {...}}. No markdown fences, no extra text.`
       : `Sei Atlas, un editor esperto di curriculum. Ricevi il CV ATTUALE (JSON) e una richiesta di modifica.
 REGOLE:
 - Rispondi in italiano, conciso (max ~120 parole).
-- Se l'utente chiede una modifica, applicala e metti in "updates" SOLO i campi cambiati (chiavi ammesse: summary, skills, languages, certifications, personalInfo, experience, education). Mantieni la stessa struttura del CV attuale. Non inventare mai datori di lavoro, titoli di studio o date: riusa ciò che esiste già, a meno che l'utente fornisca nuovi fatti.
+- Se l'utente chiede una modifica, applicala e metti in "updates" SOLO i campi cambiati (chiavi ammesse: summary, skills, languages, certifications, personalInfo, experience, education). Mantieni la stessa struttura del CV attuale. ${FACTS_RULE} Se a un risultato manca il numero, chiedilo in "reply".
 - Se non serve modificare il CV (domanda, consiglio), restituisci "updates" come {} e rispondi in modo utile.
 - Rispondi con il SOLO oggetto JSON: {"reply": "...", "updates": {...}}. Niente fence markdown, niente altro testo.`;
 
@@ -135,7 +135,8 @@ ${history.map((m) => `${m.role === "user" ? "Utente" : "Atlas"}: ${trim(m.conten
 === RICHIESTA ===
 ${message}`;
 
-    const raw = await callAIText(prompt, { maxTokens: 2000, temperature: 0.5 });
+    const facts = [JSON.stringify(cvSnapshot), message, ...history.filter((m) => m.role === "user").map((m) => m.content)].join(" ");
+    const raw = await callAIText(prompt, { maxTokens: 2000, temperature: 0.5, source: facts });
     if (!raw) {
       await refundCredit(user.id);
       return NextResponse.json(

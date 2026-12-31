@@ -14,7 +14,7 @@ import { useCvAutosave, type SaveStatus } from "@/components/useCvAutosave";
 import CvTranslateButton from "@/components/CvTranslateButton";
 import AgentHandoff from "@/components/AgentHandoff";
 import CvLengthMeter from "@/components/CvLengthMeter";
-import { toCvDoc } from "@/lib/cvDoc";
+import { hasPlaceholders, toCvDoc } from "@/lib/cvDoc";
 
 const STATUS_KEY: Record<SaveStatus, string> = {
   idle: "",
@@ -337,6 +337,12 @@ export default function CVPage() {
                       </button>
                     </div>
                   </div>
+
+                  {hasPlaceholders(doc) && (
+                    <p className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+                      {tE.placeholdersHint}
+                    </p>
+                  )}
 
                   {mode === "edit" && editor.doc ? (
                     <CvEditor doc={editor.doc} onChange={editor.setDoc} />

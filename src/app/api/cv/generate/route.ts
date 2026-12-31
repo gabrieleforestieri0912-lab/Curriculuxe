@@ -90,13 +90,13 @@ function buildFallbackCV(prompt: string, extractedInfo: Record<string, unknown>)
     const end = i === 0 ? "Presente" : String(now - i * 2);
     const start = String(now - (i + 1) * 2 - (i === levels.length - 1 ? years - levels.length * 2 : 0));
     return {
-      company: `Azienda ${category === "general" ? "di Settore" : "partner del settore"}`,
+      company: "[Nome azienda]",
       role: `${level} ${/sviluppatore|developer|engineer|frontend|backend|full stack/i.test(prompt) ? "Developer" : "Professionista"}`,
       period: `${start} - ${end}`,
       description:
         `Attività principali su ${mainSkill} con responsabilità crescenti su progetti seguiti end-to-end, dalla raccolta requisiti al rilascio. ` +
         `Collaborazione quotidiana con team interfunzionali e stakeholder per rispettare tempi e qualità concordati. ` +
-        `Contributo misurabile ai risultati del team con miglioramento costante di efficienza e qualità del lavoro svolto. ` +
+        `[Aggiungi qui un risultato ottenuto, con un numero vero.] ` +
         `Formazione continua e condivisione di best practice con i colleghi del reparto.`,
     };
   });
@@ -111,13 +111,13 @@ function buildFallbackCV(prompt: string, extractedInfo: Record<string, unknown>)
     experience,
     education: [
       {
-        institution: "Università",
-        degree: "Laurea",
-        year: String(now - years - 3),
+        institution: "[Istituto]",
+        degree: "[Titolo di studio]",
+        year: "[Anno]",
       },
     ],
     skills,
-    languages: "Italiano: Madrelingua, Inglese: B2",
+    languages: "",
     certifications: "",
   };
 }
@@ -169,8 +169,8 @@ export async function POST(request: NextRequest) {
       const aiResult = await generateCVWithAI(prompt, lang);
 
       if (aiResult && aiResult.summary) {
-        const defaultExp = { company: "Azienda di Settore", role: "Professionista", period: "2021 - Presente", description: "Esperienza rilevante nel settore con risultati dimostrabili." };
-        const defaultEdu = { institution: "Università", degree: "Laurea", year: "2018" };
+        const defaultExp = { company: "[Nome azienda]", role: "[Ruolo]", period: "[Periodo]", description: "[Attività svolte e risultati ottenuti]" };
+        const defaultEdu = { institution: "[Istituto]", degree: "[Titolo di studio]", year: "[Anno]" };
 
         cvData = {
           userId: userId || crypto.randomUUID(),
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
           experience: ((aiResult.experience as Array<unknown>)?.length > 0) ? aiResult.experience : [defaultExp],
           education: ((aiResult.education as Array<unknown>)?.length > 0) ? aiResult.education : [defaultEdu],
           skills: aiResult.skills || "Competenze trasversali",
-          languages: aiResult.languages || "Italiano: Madrelingua, Inglese: B2",
+          languages: aiResult.languages || "",
           certifications: aiResult.certifications || "",
           aiGenerated: true,
           applicationVersions: [],

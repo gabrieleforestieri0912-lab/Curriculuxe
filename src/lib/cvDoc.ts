@@ -177,6 +177,9 @@ export function splitItems(text: string): string[] {
 }
 
 /** Nome file sicuro per download: "CV-Mario-Rossi". */
+/** Vero se restano parti da completare tra parentesi quadre, es. "[Nome azienda]". */
+export const hasPlaceholders = (doc: CvDoc) => /\[\p{L}[^\]"{}]*\]/u.test(JSON.stringify(doc));
+
 export function cvFileName(doc: CvDoc): string {
   const base = doc.personalInfo.name.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `CV-${base || "Curriculum"}`;
